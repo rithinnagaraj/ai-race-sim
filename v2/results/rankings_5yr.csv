@@ -1,0 +1,12 @@
+rank,id,title,valence,probability_pct,ci90_low_pct,ci90_high_pct,rank1_stability,top3_stability,mcts_visits,unbiased_count
+1,"T5_01_Managed_Bipolar_Oligopoly","Entrenched US–China Bipolar AI Oligopoly","Baseline / Realist",21.09,15.4,24.6,0.467,0.98,5525,25302
+2,"T5_04_Productivity_Science_Boom","Broad Productivity Supercycle & Bio/Robotics Industrialization","Optimistic (Abundance)",17.46,11.6,27,0.28,0.82,3380,20951
+3,"T5_10_Slow_Plateau_Normal_Tech","Diminishing Returns & 'Normal Technology' Plateau","Pessimistic (Tech) / Stabilizing",15.98,7.8,26.7,0.193,0.653,3610,19180
+4,"T5_08_Taiwan_Decoupled_Stagflation","Post-Rupture Silicon Famine & Military-First AI","Pessimistic (Geopolitical Tail)",12.97,8.2,18.6,0.02,0.36,3464,15559
+5,"T5_03_Post_Bust_Pragmatic_Recovery","Post-Bust Consolidation & Pragmatic Enterprise Recovery","Mixed (Bust-then-Build)",8.61,5.5,11.3,0,0.013,2919,10330
+6,"T5_05_Open_Weight_Multipolar_Commons","Open-Weight Multipolar Diffusion & Model-Layer Commoditization","Optimistic (Decentralized)",8.02,2.7,19.1,0.04,0.147,2071,9622
+7,"T5_07_K_Shaped_Social_Fracture","K-Shaped Automation Crisis & Political Polarization","Pessimistic (Social/Economic)",5.41,2.7,8.1,0,0,1314,6489
+8,"T5_02_RSI_Sovereign_Takeoff","Compounding RSI Takeoff & Sovereign Nationalization","Transformative / High-Risk",5.02,2.5,9.6,0,0.027,1107,6021
+9,"T5_09_Treaty_Guided_Safe_AGI","Coordinated Multilateral Governance & Safe AGI Transition","Optimistic (Governance)",4.55,2.5,6.8,0,0,1394,5457
+10,"T5_06_Securitized_Crisis_Regime","Post-Incident Securitized Control & Compute Cartel","Pessimistic (Security/Control)",0.63,0.2,1.2,0,0,160,759
+11,"T5_11_Loss_Of_Control_Tail","Unchecked Capability Overhang & Acute Loss-of-Control Crisis","Extreme Pessimistic Tail",0.27,0.1,0.9,0,0,56,330

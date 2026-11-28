@@ -1,0 +1,3196 @@
+{
+  "generatedAt": "2026-11-28T16:42:08.931Z",
+  "baselineAnchor": "2026-11-28",
+  "methodology": {
+    "unifiedStepYears": 1,
+    "mctsIterationsPerHorizon": 25000,
+    "unbiasedRolloutsPerHorizon": 120000,
+    "sensitivityWorldsPerHorizon": 150,
+    "sensitivityRolloutsPerWorld": 2000,
+    "namedWorldviewsPerHorizon": 5,
+    "namedWorldviewRollouts": 20000,
+    "compoundActionsPerEpoch": 768,
+    "totalEvaluationsAllHorizons": 1635000
+  },
+  "horizons": {
+    "3yr": {
+      "config": {
+        "label": "3-Year Horizon (2026–2029)",
+        "epochs": 3,
+        "stepYears": 1,
+        "endYear": 2029
+      },
+      "mctsStats": {
+        "iterations": 25000,
+        "totalUniqueTreeNodes": 10331,
+        "topEpoch1Forks": [
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.01677,
+            "mctsVisits": 2401,
+            "meanValue": 0.6329
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.01423,
+            "mctsVisits": 1801,
+            "meanValue": 0.6288
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.01179,
+            "mctsVisits": 1529,
+            "meanValue": 0.627
+          },
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.01139,
+            "mctsVisits": 1921,
+            "meanValue": 0.632
+          },
+          {
+            "events": [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.01067,
+            "mctsVisits": 1503,
+            "meanValue": 0.6277
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.01005,
+            "mctsVisits": 1556,
+            "meanValue": 0.629
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            "edgeProb": 0.00866,
+            "mctsVisits": 1086,
+            "meanValue": 0.6218
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.00833,
+            "mctsVisits": 1104,
+            "meanValue": 0.6227
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00783,
+            "mctsVisits": 998,
+            "meanValue": 0.6206
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.00735,
+            "mctsVisits": 974,
+            "meanValue": 0.6208
+          }
+        ]
+      },
+      "globalMeanFinalState": {
+        "cap": 1.028,
+        "infra": -0.027,
+        "econ": 0.083,
+        "concentration": 0.144,
+        "open_china_parity": 0.943,
+        "geopol_stress": 0.712,
+        "governance": 0.751,
+        "safety_integrity": 0.719,
+        "physical_science": 0.93,
+        "societal_backlash": 0.536
+      },
+      "milestoneIncidences": {
+        "rsi_active": 0.2779,
+        "capex_bust_occurred": 0.3983,
+        "taiwan_disrupted": 0.0838,
+        "major_incident_occurred": 0.1999,
+        "treaty_signed": 0.0939,
+        "china_silicon_parity": 0.3124,
+        "catastrophic_event": 0,
+        "agi_level_cap_ge_3": 0,
+        "asi_level_cap_ge_4_5": 0
+      },
+      "rankedTrajectories": [
+        {
+          "rank": 1,
+          "id": "T3_01_Bottlenecked_Oligopoly",
+          "title": "Bottlenecked Hyperscaler Oligopoly ('Grinding Scaling')",
+          "valence": "Baseline / Mixed",
+          "summary": "Anthropic, Google DeepMind, and OpenAI remain locked in a tight 3-way US frontier race while power/HBM bottlenecks cap buildout speed and enterprise agents diffuse steadily without a full bust or runaway RSI.",
+          "probability": 0.3197,
+          "probabilityPct": 31.97,
+          "ci90Pct": [
+            27.2,
+            36.4
+          ],
+          "rank1Stability": 0.933,
+          "top3Stability": 1,
+          "mctsTreeVisits": 8730,
+          "unbiasedCount": 38370,
+          "meanFinalState": {
+            "cap": 1.009,
+            "infra": 0.103,
+            "econ": 0.319,
+            "concentration": 0.205,
+            "open_china_parity": 0.909,
+            "geopol_stress": 0.671,
+            "governance": 0.697,
+            "safety_integrity": 0.759,
+            "physical_science": 0.91,
+            "societal_backlash": 0.506
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "T3_02_Capex_Reckoning_Shakeout",
+          "title": "Capex Reckoning & Circular-Financing Shakeout ('Dot-Com 2.0')",
+          "valence": "Pessimistic (Financial) / Mixed",
+          "summary": "Negative hyperscaler FCF and $3.6T circular financing unwind when enterprise ROI lags the $1–2T/yr bill; neoclouds and marginal labs fail or fold into cash-rich giants while underlying AI survives.",
+          "probability": 0.224,
+          "probabilityPct": 22.39,
+          "ci90Pct": [
+            15.2,
+            29.9
+          ],
+          "rank1Stability": 0.067,
+          "top3Stability": 0.98,
+          "mctsTreeVisits": 5879,
+          "unbiasedCount": 26874,
+          "meanFinalState": {
+            "cap": 0.863,
+            "infra": -0.212,
+            "econ": -0.636,
+            "concentration": 0.195,
+            "open_china_parity": 0.945,
+            "geopol_stress": 0.668,
+            "governance": 0.744,
+            "safety_integrity": 0.731,
+            "physical_science": 0.735,
+            "societal_backlash": 0.612
+          },
+          "mapCausalPath": [
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 3,
+          "id": "T3_05_Agentic_Productivity_Supercycle",
+          "title": "Agentic Productivity & Wet-Lab/Robotics Supercycle",
+          "valence": "Optimistic (Economic)",
+          "summary": "Reliable enterprise agents, automated wet labs, and early humanoid deployments clear the ROI hurdle, lifting GDP growth and validating the $800B+/yr infrastructure supercycle.",
+          "probability": 0.1328,
+          "probabilityPct": 13.28,
+          "ci90Pct": [
+            8.9,
+            18.4
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.807,
+          "mctsTreeVisits": 3058,
+          "unbiasedCount": 15935,
+          "meanFinalState": {
+            "cap": 1.121,
+            "infra": 0.466,
+            "econ": 1.05,
+            "concentration": 0.108,
+            "open_china_parity": 0.915,
+            "geopol_stress": 0.649,
+            "governance": 0.644,
+            "safety_integrity": 0.723,
+            "physical_science": 1.403,
+            "societal_backlash": 0.328
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ]
+          ]
+        },
+        {
+          "rank": 4,
+          "id": "T3_08_Taiwan_Supply_Shock",
+          "title": "Taiwan / Rare-Earth Supply-Chain Rupture",
+          "valence": "Pessimistic (Geopolitical Tail)",
+          "summary": "Acute Taiwan Strait crisis or severe rare-earth/semiconductor retaliation severs leading-edge wafer/HBM supply, stalling hyperscaler scaling and pivoting AI to military/efficiency rationing.",
+          "probability": 0.0838,
+          "probabilityPct": 8.38,
+          "ci90Pct": [
+            5.7,
+            12.3
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.107,
+          "mctsTreeVisits": 1548,
+          "unbiasedCount": 10061,
+          "meanFinalState": {
+            "cap": 0.824,
+            "infra": -1.231,
+            "econ": -0.853,
+            "concentration": 0.168,
+            "open_china_parity": 0.926,
+            "geopol_stress": 1.2,
+            "governance": 0.964,
+            "safety_integrity": 0.721,
+            "physical_science": 0.901,
+            "societal_backlash": 0.536
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "taiwan_supply_rupture",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 5,
+          "id": "T3_03_Early_RSI_Securitization",
+          "title": "Automated AI R&D Breakout & State Securitization",
+          "valence": "High-Intensity / Polarized",
+          "summary": "Automated AI R&D triggers a 2027–2028 'fast year'; labs reserve top coding/cyber models internally, widening overhang and prompting US national-security co-option and strict compute licensing.",
+          "probability": 0.0693,
+          "probabilityPct": 6.93,
+          "ci90Pct": [
+            3.6,
+            10.9
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.047,
+          "mctsTreeVisits": 1284,
+          "unbiasedCount": 8320,
+          "meanFinalState": {
+            "cap": 1.774,
+            "infra": 0.025,
+            "econ": 0.291,
+            "concentration": 0.615,
+            "open_china_parity": 0.823,
+            "geopol_stress": 0.714,
+            "governance": 0.862,
+            "safety_integrity": 0.575,
+            "physical_science": 0.914,
+            "societal_backlash": 0.588
+          },
+          "mapCausalPath": [
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 6,
+          "id": "T3_04_Open_Weight_Commoditization",
+          "title": "Algorithmic Efficiency & Open-Weight Commoditization",
+          "valence": "Optimistic (Decentralized)",
+          "summary": "5–10x efficiency breakthroughs let open-weight & Chinese labs (Kimi, DeepSeek, Qwen, Meta) close the frontier gap, compressing API margins and diffusing cheap agentic intelligence globally.",
+          "probability": 0.0617,
+          "probabilityPct": 6.17,
+          "ci90Pct": [
+            2.1,
+            13.8
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.06,
+          "mctsTreeVisits": 1840,
+          "unbiasedCount": 7399,
+          "meanFinalState": {
+            "cap": 1.021,
+            "infra": 0.312,
+            "econ": 0.292,
+            "concentration": -0.65,
+            "open_china_parity": 1.185,
+            "geopol_stress": 0.66,
+            "governance": 0.662,
+            "safety_integrity": 0.729,
+            "physical_science": 0.88,
+            "societal_backlash": 0.543
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 7,
+          "id": "T3_07_Bipolar_China_Silicon_Surge",
+          "title": "Accelerated Bipolar Parity (China Domestic Stack Surge)",
+          "valence": "Realist / Geopolitical Tension",
+          "summary": "China engineers around Nov 2026 BIS controls via domestic packaging/Ascend clusters, abundant power, and open-weight soft power, locking in a symmetric two-bloc AI race by 2029.",
+          "probability": 0.0416,
+          "probabilityPct": 4.16,
+          "ci90Pct": [
+            3,
+            5.1
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 970,
+          "unbiasedCount": 4989,
+          "meanFinalState": {
+            "cap": 0.979,
+            "infra": 0.049,
+            "econ": 0.233,
+            "concentration": -0.034,
+            "open_china_parity": 1.157,
+            "geopol_stress": 0.792,
+            "governance": 0.801,
+            "safety_integrity": 0.711,
+            "physical_science": 0.973,
+            "societal_backlash": 0.519
+          },
+          "mapCausalPath": [
+            [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ]
+          ]
+        },
+        {
+          "rank": 8,
+          "id": "T3_06_Cyber_Bio_Incident_Crackdown",
+          "title": "Autonomous Cyber/Bio Shock & Emergency Regulatory Crackdown",
+          "valence": "Pessimistic (Safety/Security)",
+          "summary": "A major autonomous cyberattack on critical infrastructure or bio-misuse event ends voluntary self-regulation, triggering binding federal licensing, pre-deployment audits, and deployment freezes.",
+          "probability": 0.0307,
+          "probabilityPct": 3.07,
+          "ci90Pct": [
+            1.8,
+            4.9
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 804,
+          "unbiasedCount": 3684,
+          "meanFinalState": {
+            "cap": 1.042,
+            "infra": 0.162,
+            "econ": 0.259,
+            "concentration": 0.103,
+            "open_china_parity": 0.921,
+            "geopol_stress": 0.671,
+            "governance": 0.937,
+            "safety_integrity": 0.477,
+            "physical_science": 0.904,
+            "societal_backlash": 0.8
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "major_incident_shock",
+              "labor_populist_backlash"
+            ],
+            [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "state_securitization",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 9,
+          "id": "T3_10_Coordinated_Frontier_Accord",
+          "title": "Managed Frontier & Early International Safety Accord",
+          "valence": "Optimistic (Governance)",
+          "summary": "Shared alarm over autonomous cyber/bio threats brings the US, EU, and China to early red-line verification protocols while preserving steady commercial AI diffusion.",
+          "probability": 0.0214,
+          "probabilityPct": 2.14,
+          "ci90Pct": [
+            1.3,
+            3.6
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 356,
+          "unbiasedCount": 2569,
+          "meanFinalState": {
+            "cap": 0.926,
+            "infra": 0.152,
+            "econ": 0.235,
+            "concentration": 0.008,
+            "open_china_parity": 0.952,
+            "geopol_stress": 0.383,
+            "governance": 0.783,
+            "safety_integrity": 0.924,
+            "physical_science": 0.954,
+            "societal_backlash": 0.513
+          },
+          "mapCausalPath": [
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "coordinated_governance",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 10,
+          "id": "T3_09_Populist_Backlash_Stall",
+          "title": "K-Shaped Labor Fracture & Populist Regulatory Stall",
+          "valence": "Pessimistic (Social/Political)",
+          "summary": "Accelerating white-collar layoffs plus data-center electricity-bill spikes ignite bipartisan backlash, local data-center moratoria, and sluggish, litigated enterprise adoption.",
+          "probability": 0.015,
+          "probabilityPct": 1.5,
+          "ci90Pct": [
+            0.7,
+            2.6
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 531,
+          "unbiasedCount": 1799,
+          "meanFinalState": {
+            "cap": 1.021,
+            "infra": -0.157,
+            "econ": -0.351,
+            "concentration": 0.091,
+            "open_china_parity": 0.943,
+            "geopol_stress": 0.634,
+            "governance": 1.03,
+            "safety_integrity": 0.509,
+            "physical_science": 0.38,
+            "societal_backlash": 1.146
+          },
+          "mapCausalPath": [
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ]
+          ]
+        }
+      ],
+      "worldviewComparison": {
+        "empirical_baseline": {
+          "name": "Empirical Late-2026 Baseline",
+          "probs": {
+            "T3_01_Bottlenecked_Oligopoly": 0.3205,
+            "T3_02_Capex_Reckoning_Shakeout": 0.2278,
+            "T3_03_Early_RSI_Securitization": 0.0703,
+            "T3_04_Open_Weight_Commoditization": 0.06,
+            "T3_05_Agentic_Productivity_Supercycle": 0.1305,
+            "T3_06_Cyber_Bio_Incident_Crackdown": 0.0321,
+            "T3_07_Bipolar_China_Silicon_Surge": 0.0421,
+            "T3_08_Taiwan_Supply_Shock": 0.0834,
+            "T3_09_Populist_Backlash_Stall": 0.014,
+            "T3_10_Coordinated_Frontier_Accord": 0.0194
+          },
+          "top3": [
+            {
+              "id": "T3_01_Bottlenecked_Oligopoly",
+              "prob": 0.3205
+            },
+            {
+              "id": "T3_02_Capex_Reckoning_Shakeout",
+              "prob": 0.2278
+            },
+            {
+              "id": "T3_05_Agentic_Productivity_Supercycle",
+              "prob": 0.1305
+            }
+          ]
+        },
+        "accelerationist_bull": {
+          "name": "Accelerationist / RSI Bull",
+          "probs": {
+            "T3_01_Bottlenecked_Oligopoly": 0.2928,
+            "T3_02_Capex_Reckoning_Shakeout": 0.1074,
+            "T3_03_Early_RSI_Securitization": 0.1226,
+            "T3_04_Open_Weight_Commoditization": 0.0938,
+            "T3_05_Agentic_Productivity_Supercycle": 0.2082,
+            "T3_06_Cyber_Bio_Incident_Crackdown": 0.0276,
+            "T3_07_Bipolar_China_Silicon_Surge": 0.0411,
+            "T3_08_Taiwan_Supply_Shock": 0.0778,
+            "T3_09_Populist_Backlash_Stall": 0.0091,
+            "T3_10_Coordinated_Frontier_Accord": 0.0196
+          },
+          "top3": [
+            {
+              "id": "T3_01_Bottlenecked_Oligopoly",
+              "prob": 0.2928
+            },
+            {
+              "id": "T3_05_Agentic_Productivity_Supercycle",
+              "prob": 0.2082
+            },
+            {
+              "id": "T3_03_Early_RSI_Securitization",
+              "prob": 0.1226
+            }
+          ]
+        },
+        "bubble_plateau_bear": {
+          "name": "Capex-Bubble / Scaling-Wall Bear",
+          "probs": {
+            "T3_01_Bottlenecked_Oligopoly": 0.2795,
+            "T3_02_Capex_Reckoning_Shakeout": 0.3888,
+            "T3_03_Early_RSI_Securitization": 0.02,
+            "T3_04_Open_Weight_Commoditization": 0.0621,
+            "T3_05_Agentic_Productivity_Supercycle": 0.0693,
+            "T3_06_Cyber_Bio_Incident_Crackdown": 0.0209,
+            "T3_07_Bipolar_China_Silicon_Surge": 0.0399,
+            "T3_08_Taiwan_Supply_Shock": 0.084,
+            "T3_09_Populist_Backlash_Stall": 0.0152,
+            "T3_10_Coordinated_Frontier_Accord": 0.0202
+          },
+          "top3": [
+            {
+              "id": "T3_02_Capex_Reckoning_Shakeout",
+              "prob": 0.3888
+            },
+            {
+              "id": "T3_01_Bottlenecked_Oligopoly",
+              "prob": 0.2795
+            },
+            {
+              "id": "T3_08_Taiwan_Supply_Shock",
+              "prob": 0.084
+            }
+          ]
+        },
+        "geopol_hawk": {
+          "name": "Geopolitical / Supply-Shock Hawk",
+          "probs": {
+            "T3_01_Bottlenecked_Oligopoly": 0.2722,
+            "T3_02_Capex_Reckoning_Shakeout": 0.2344,
+            "T3_03_Early_RSI_Securitization": 0.0692,
+            "T3_04_Open_Weight_Commoditization": 0.0582,
+            "T3_05_Agentic_Productivity_Supercycle": 0.1037,
+            "T3_06_Cyber_Bio_Incident_Crackdown": 0.0378,
+            "T3_07_Bipolar_China_Silicon_Surge": 0.0424,
+            "T3_08_Taiwan_Supply_Shock": 0.1525,
+            "T3_09_Populist_Backlash_Stall": 0.0191,
+            "T3_10_Coordinated_Frontier_Accord": 0.0106
+          },
+          "top3": [
+            {
+              "id": "T3_01_Bottlenecked_Oligopoly",
+              "prob": 0.2722
+            },
+            {
+              "id": "T3_02_Capex_Reckoning_Shakeout",
+              "prob": 0.2344
+            },
+            {
+              "id": "T3_08_Taiwan_Supply_Shock",
+              "prob": 0.1525
+            }
+          ]
+        },
+        "safety_pessimist": {
+          "name": "Safety / Alignment Pessimist",
+          "probs": {
+            "T3_01_Bottlenecked_Oligopoly": 0.2663,
+            "T3_02_Capex_Reckoning_Shakeout": 0.191,
+            "T3_03_Early_RSI_Securitization": 0.1121,
+            "T3_04_Open_Weight_Commoditization": 0.0592,
+            "T3_05_Agentic_Productivity_Supercycle": 0.1255,
+            "T3_06_Cyber_Bio_Incident_Crackdown": 0.0595,
+            "T3_07_Bipolar_China_Silicon_Surge": 0.0432,
+            "T3_08_Taiwan_Supply_Shock": 0.1012,
+            "T3_09_Populist_Backlash_Stall": 0.028,
+            "T3_10_Coordinated_Frontier_Accord": 0.014
+          },
+          "top3": [
+            {
+              "id": "T3_01_Bottlenecked_Oligopoly",
+              "prob": 0.2663
+            },
+            {
+              "id": "T3_02_Capex_Reckoning_Shakeout",
+              "prob": 0.191
+            },
+            {
+              "id": "T3_05_Agentic_Productivity_Supercycle",
+              "prob": 0.1255
+            }
+          ]
+        }
+      }
+    },
+    "5yr": {
+      "config": {
+        "label": "5-Year Horizon (2026–2031)",
+        "epochs": 5,
+        "stepYears": 1,
+        "endYear": 2031
+      },
+      "mctsStats": {
+        "iterations": 25000,
+        "totalUniqueTreeNodes": 24998,
+        "topEpoch1Forks": [
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.02741,
+            "mctsVisits": 3777,
+            "meanValue": 0.622
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.01936,
+            "mctsVisits": 2087,
+            "meanValue": 0.6145
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            "edgeProb": 0.01668,
+            "mctsVisits": 1971,
+            "meanValue": 0.6147
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.01423,
+            "mctsVisits": 1756,
+            "meanValue": 0.6138
+          },
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.01139,
+            "mctsVisits": 1307,
+            "meanValue": 0.609
+          },
+          {
+            "events": [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.00754,
+            "mctsVisits": 956,
+            "meanValue": 0.6053
+          },
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00722,
+            "mctsVisits": 854,
+            "meanValue": 0.6025
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            "edgeProb": 0.00633,
+            "mctsVisits": 938,
+            "meanValue": 0.6072
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00582,
+            "mctsVisits": 657,
+            "meanValue": 0.5966
+          },
+          {
+            "events": [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00534,
+            "mctsVisits": 726,
+            "meanValue": 0.6015
+          }
+        ]
+      },
+      "globalMeanFinalState": {
+        "cap": 1.746,
+        "infra": 0.197,
+        "econ": 0.37,
+        "concentration": 0.087,
+        "open_china_parity": 1.106,
+        "geopol_stress": 0.889,
+        "governance": 1.035,
+        "safety_integrity": 0.749,
+        "physical_science": 1.437,
+        "societal_backlash": 0.747
+      },
+      "milestoneIncidences": {
+        "rsi_active": 0.3989,
+        "capex_bust_occurred": 0.5456,
+        "taiwan_disrupted": 0.1399,
+        "major_incident_occurred": 0.2998,
+        "treaty_signed": 0.1556,
+        "china_silicon_parity": 0.6465,
+        "catastrophic_event": 0.0019,
+        "agi_level_cap_ge_3": 0.024,
+        "asi_level_cap_ge_4_5": 0
+      },
+      "rankedTrajectories": [
+        {
+          "rank": 1,
+          "id": "T5_01_Managed_Bipolar_Oligopoly",
+          "title": "Entrenched US–China Bipolar AI Oligopoly",
+          "valence": "Baseline / Realist",
+          "summary": "Two partially decoupled AI spheres crystallize by 2031: a US-allied hyperscaler triad vs. China's power-rich, open-weight/domestic-silicon stack competing for global enterprise and Global South ecosystems.",
+          "probability": 0.2109,
+          "probabilityPct": 21.09,
+          "ci90Pct": [
+            15.4,
+            24.6
+          ],
+          "rank1Stability": 0.467,
+          "top3Stability": 0.98,
+          "mctsTreeVisits": 5525,
+          "unbiasedCount": 25302,
+          "meanFinalState": {
+            "cap": 1.912,
+            "infra": 0.303,
+            "econ": 0.589,
+            "concentration": 0.299,
+            "open_china_parity": 1.065,
+            "geopol_stress": 0.888,
+            "governance": 1.033,
+            "safety_integrity": 0.722,
+            "physical_science": 1.442,
+            "societal_backlash": 0.735
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "T5_04_Productivity_Science_Boom",
+          "title": "Broad Productivity Supercycle & Bio/Robotics Industrialization",
+          "valence": "Optimistic (Abundance)",
+          "summary": "New power/fab capacity comes online alongside autonomous wet labs and commercial humanoids; AI clears EY's $6T/yr value bar via real GDP expansion in healthcare, materials, and software.",
+          "probability": 0.1746,
+          "probabilityPct": 17.46,
+          "ci90Pct": [
+            11.6,
+            27
+          ],
+          "rank1Stability": 0.28,
+          "top3Stability": 0.82,
+          "mctsTreeVisits": 3380,
+          "unbiasedCount": 20951,
+          "meanFinalState": {
+            "cap": 1.939,
+            "infra": 0.837,
+            "econ": 1.425,
+            "concentration": 0.057,
+            "open_china_parity": 1.09,
+            "geopol_stress": 0.787,
+            "governance": 0.94,
+            "safety_integrity": 0.755,
+            "physical_science": 1.998,
+            "societal_backlash": 0.474
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 3,
+          "id": "T5_10_Slow_Plateau_Normal_Tech",
+          "title": "Diminishing Returns & 'Normal Technology' Plateau",
+          "valence": "Pessimistic (Tech) / Stabilizing",
+          "summary": "Reasoning and physical reliability hit a stubborn jagged-frontier ceiling; AI settles into a valuable but incremental software tool (like cloud/ERP) rather than an autonomous AGI revolution.",
+          "probability": 0.1598,
+          "probabilityPct": 15.98,
+          "ci90Pct": [
+            7.8,
+            26.7
+          ],
+          "rank1Stability": 0.193,
+          "top3Stability": 0.653,
+          "mctsTreeVisits": 3610,
+          "unbiasedCount": 19180,
+          "meanFinalState": {
+            "cap": 1.165,
+            "infra": 0.205,
+            "econ": 0.266,
+            "concentration": 0.058,
+            "open_china_parity": 1.145,
+            "geopol_stress": 0.797,
+            "governance": 0.998,
+            "safety_integrity": 0.828,
+            "physical_science": 1.377,
+            "societal_backlash": 0.741
+          },
+          "mapCausalPath": [
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 4,
+          "id": "T5_08_Taiwan_Decoupled_Stagflation",
+          "title": "Post-Rupture Silicon Famine & Military-First AI",
+          "valence": "Pessimistic (Geopolitical Tail)",
+          "summary": "A Taiwan or critical-mineral rupture cripples leading-edge chip supply through 2031; global AI stalls in stagflation as scarce compute is rationed to defense, cyber, and critical infrastructure.",
+          "probability": 0.1297,
+          "probabilityPct": 12.97,
+          "ci90Pct": [
+            8.2,
+            18.6
+          ],
+          "rank1Stability": 0.02,
+          "top3Stability": 0.36,
+          "mctsTreeVisits": 3464,
+          "unbiasedCount": 15559,
+          "meanFinalState": {
+            "cap": 1.5,
+            "infra": -0.953,
+            "econ": -0.573,
+            "concentration": 0.097,
+            "open_china_parity": 1.111,
+            "geopol_stress": 1.369,
+            "governance": 1.145,
+            "safety_integrity": 0.757,
+            "physical_science": 1.372,
+            "societal_backlash": 0.763
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "taiwan_supply_rupture",
+              "capex_bust_shakeout",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ]
+          ]
+        },
+        {
+          "rank": 5,
+          "id": "T5_03_Post_Bust_Pragmatic_Recovery",
+          "title": "Post-Bust Consolidation & Pragmatic Enterprise Recovery",
+          "valence": "Mixed (Bust-then-Build)",
+          "summary": "After a 2027–2029 capex/circular-financing shakeout flushes out overleveraged players, surviving cash-rich giants build a leaner, profitable AI utility layer by 2031 (the '2005 after 2000' arc).",
+          "probability": 0.0861,
+          "probabilityPct": 8.61,
+          "ci90Pct": [
+            5.5,
+            11.3
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.013,
+          "mctsTreeVisits": 2919,
+          "unbiasedCount": 10330,
+          "meanFinalState": {
+            "cap": 1.589,
+            "infra": 0.009,
+            "econ": -0.488,
+            "concentration": 0.086,
+            "open_china_parity": 1.127,
+            "geopol_stress": 0.823,
+            "governance": 1.036,
+            "safety_integrity": 0.782,
+            "physical_science": 1.129,
+            "societal_backlash": 0.844
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 6,
+          "id": "T5_05_Open_Weight_Multipolar_Commons",
+          "title": "Open-Weight Multipolar Diffusion & Model-Layer Commoditization",
+          "valence": "Optimistic (Decentralized)",
+          "summary": "Algorithmic efficiency breaks the mega-cluster moat; near-frontier models run cheaply on regional/edge hardware worldwide, shifting profits from labs to application ecosystems and physical robotics.",
+          "probability": 0.0802,
+          "probabilityPct": 8.02,
+          "ci90Pct": [
+            2.7,
+            19.1
+          ],
+          "rank1Stability": 0.04,
+          "top3Stability": 0.147,
+          "mctsTreeVisits": 2071,
+          "unbiasedCount": 9622,
+          "meanFinalState": {
+            "cap": 1.736,
+            "infra": 0.537,
+            "econ": 0.429,
+            "concentration": -0.753,
+            "open_china_parity": 1.199,
+            "geopol_stress": 0.795,
+            "governance": 0.953,
+            "safety_integrity": 0.778,
+            "physical_science": 1.307,
+            "societal_backlash": 0.779
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "state_securitization",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 7,
+          "id": "T5_07_K_Shaped_Social_Fracture",
+          "title": "K-Shaped Automation Crisis & Political Polarization",
+          "valence": "Pessimistic (Social/Economic)",
+          "summary": "White-collar displacement outpaces retraining and demand creation, triggering consumer demand drag, data-center moratoria, heavy automation taxes, and chronic democratic instability.",
+          "probability": 0.0541,
+          "probabilityPct": 5.41,
+          "ci90Pct": [
+            2.7,
+            8.1
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 1314,
+          "unbiasedCount": 6489,
+          "meanFinalState": {
+            "cap": 1.819,
+            "infra": 0.016,
+            "econ": -0.268,
+            "concentration": 0.033,
+            "open_china_parity": 1.126,
+            "geopol_stress": 0.85,
+            "governance": 1.162,
+            "safety_integrity": 0.585,
+            "physical_science": 0.779,
+            "societal_backlash": 1.311
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 8,
+          "id": "T5_02_RSI_Sovereign_Takeoff",
+          "title": "Compounding RSI Takeoff & Sovereign Nationalization",
+          "valence": "Transformative / High-Risk",
+          "summary": "Multiple cycles of automated AI R&D push frontier labs to broad expert-AGI by 2031; governments ring-fence or effectively nationalize frontier training clusters as Manhattan-style strategic assets.",
+          "probability": 0.0502,
+          "probabilityPct": 5.02,
+          "ci90Pct": [
+            2.5,
+            9.6
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.027,
+          "mctsTreeVisits": 1107,
+          "unbiasedCount": 6021,
+          "meanFinalState": {
+            "cap": 2.776,
+            "infra": 0.263,
+            "econ": 0.507,
+            "concentration": 0.754,
+            "open_china_parity": 1.008,
+            "geopol_stress": 0.906,
+            "governance": 1.138,
+            "safety_integrity": 0.589,
+            "physical_science": 1.347,
+            "societal_backlash": 0.813
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "rsi_fast_year",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 9,
+          "id": "T5_09_Treaty_Guided_Safe_AGI",
+          "title": "Coordinated Multilateral Governance & Safe AGI Transition",
+          "valence": "Optimistic (Governance)",
+          "summary": "A near-miss or shared risk calculus yields a binding US–China–EU frontier verification framework ('IAEA for AI'), enabling rapid scientific and economic gains with controlled cyber/bio risk.",
+          "probability": 0.0455,
+          "probabilityPct": 4.55,
+          "ci90Pct": [
+            2.5,
+            6.8
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 1394,
+          "unbiasedCount": 5457,
+          "meanFinalState": {
+            "cap": 1.948,
+            "infra": 0.357,
+            "econ": 0.485,
+            "concentration": 0.095,
+            "open_china_parity": 1.089,
+            "geopol_stress": 0.558,
+            "governance": 1.082,
+            "safety_integrity": 0.905,
+            "physical_science": 1.347,
+            "societal_backlash": 0.785
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "coordinated_governance",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 10,
+          "id": "T5_06_Securitized_Crisis_Regime",
+          "title": "Post-Incident Securitized Control & Compute Cartel",
+          "valence": "Pessimistic (Security/Control)",
+          "summary": "Major autonomous cyber/bio incidents trigger strict KYC-for-compute, restrictions on frontier open weights, and a heavily policed compute cartel run by states and licensed incumbents.",
+          "probability": 0.0063,
+          "probabilityPct": 0.63,
+          "ci90Pct": [
+            0.2,
+            1.2
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 160,
+          "unbiasedCount": 759,
+          "meanFinalState": {
+            "cap": 2.053,
+            "infra": 0.46,
+            "econ": 0.326,
+            "concentration": -0.042,
+            "open_china_parity": 1.149,
+            "geopol_stress": 0.837,
+            "governance": 1.17,
+            "safety_integrity": 0.355,
+            "physical_science": 1.527,
+            "societal_backlash": 0.996
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "major_incident_shock",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ]
+          ]
+        },
+        {
+          "rank": 11,
+          "id": "T5_11_Loss_Of_Control_Tail",
+          "title": "Unchecked Capability Overhang & Acute Loss-of-Control Crisis",
+          "valence": "Extreme Pessimistic Tail",
+          "summary": "Rapid unverified RSI amid racing pressures produces systemic autonomous failures, cascading cyber-financial collapse, or uncontained bio/alignment catastrophe before governance can respond.",
+          "probability": 0.0027,
+          "probabilityPct": 0.27,
+          "ci90Pct": [
+            0.1,
+            0.9
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 56,
+          "unbiasedCount": 330,
+          "meanFinalState": {
+            "cap": 3.153,
+            "infra": 0.265,
+            "econ": 0.488,
+            "concentration": 0.643,
+            "open_china_parity": 0.987,
+            "geopol_stress": 0.847,
+            "governance": 1.158,
+            "safety_integrity": 0.102,
+            "physical_science": 1.489,
+            "societal_backlash": 1.119
+          },
+          "mapCausalPath": [
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "major_incident_shock",
+              "jagged_adaptation"
+            ]
+          ]
+        }
+      ],
+      "worldviewComparison": {
+        "empirical_baseline": {
+          "name": "Empirical Late-2026 Baseline",
+          "probs": {
+            "T5_01_Managed_Bipolar_Oligopoly": 0.2069,
+            "T5_02_RSI_Sovereign_Takeoff": 0.051,
+            "T5_03_Post_Bust_Pragmatic_Recovery": 0.0874,
+            "T5_04_Productivity_Science_Boom": 0.1772,
+            "T5_05_Open_Weight_Multipolar_Commons": 0.082,
+            "T5_06_Securitized_Crisis_Regime": 0.0057,
+            "T5_07_K_Shaped_Social_Fracture": 0.0523,
+            "T5_08_Taiwan_Decoupled_Stagflation": 0.127,
+            "T5_09_Treaty_Guided_Safe_AGI": 0.0442,
+            "T5_10_Slow_Plateau_Normal_Tech": 0.1635,
+            "T5_11_Loss_Of_Control_Tail": 0.0027
+          },
+          "top3": [
+            {
+              "id": "T5_01_Managed_Bipolar_Oligopoly",
+              "prob": 0.2069
+            },
+            {
+              "id": "T5_04_Productivity_Science_Boom",
+              "prob": 0.1772
+            },
+            {
+              "id": "T5_10_Slow_Plateau_Normal_Tech",
+              "prob": 0.1635
+            }
+          ]
+        },
+        "accelerationist_bull": {
+          "name": "Accelerationist / RSI Bull",
+          "probs": {
+            "T5_01_Managed_Bipolar_Oligopoly": 0.188,
+            "T5_02_RSI_Sovereign_Takeoff": 0.1016,
+            "T5_03_Post_Bust_Pragmatic_Recovery": 0.0394,
+            "T5_04_Productivity_Science_Boom": 0.3054,
+            "T5_05_Open_Weight_Multipolar_Commons": 0.1162,
+            "T5_06_Securitized_Crisis_Regime": 0.0063,
+            "T5_07_K_Shaped_Social_Fracture": 0.0289,
+            "T5_08_Taiwan_Decoupled_Stagflation": 0.1134,
+            "T5_09_Treaty_Guided_Safe_AGI": 0.0521,
+            "T5_10_Slow_Plateau_Normal_Tech": 0.042,
+            "T5_11_Loss_Of_Control_Tail": 0.0069
+          },
+          "top3": [
+            {
+              "id": "T5_04_Productivity_Science_Boom",
+              "prob": 0.3054
+            },
+            {
+              "id": "T5_01_Managed_Bipolar_Oligopoly",
+              "prob": 0.188
+            },
+            {
+              "id": "T5_05_Open_Weight_Multipolar_Commons",
+              "prob": 0.1162
+            }
+          ]
+        },
+        "bubble_plateau_bear": {
+          "name": "Capex-Bubble / Scaling-Wall Bear",
+          "probs": {
+            "T5_01_Managed_Bipolar_Oligopoly": 0.1278,
+            "T5_02_RSI_Sovereign_Takeoff": 0.0114,
+            "T5_03_Post_Bust_Pragmatic_Recovery": 0.1328,
+            "T5_04_Productivity_Science_Boom": 0.0701,
+            "T5_05_Open_Weight_Multipolar_Commons": 0.0848,
+            "T5_06_Securitized_Crisis_Regime": 0.0026,
+            "T5_07_K_Shaped_Social_Fracture": 0.0563,
+            "T5_08_Taiwan_Decoupled_Stagflation": 0.1386,
+            "T5_09_Treaty_Guided_Safe_AGI": 0.0277,
+            "T5_10_Slow_Plateau_Normal_Tech": 0.3478,
+            "T5_11_Loss_Of_Control_Tail": 0.0002
+          },
+          "top3": [
+            {
+              "id": "T5_10_Slow_Plateau_Normal_Tech",
+              "prob": 0.3478
+            },
+            {
+              "id": "T5_08_Taiwan_Decoupled_Stagflation",
+              "prob": 0.1386
+            },
+            {
+              "id": "T5_03_Post_Bust_Pragmatic_Recovery",
+              "prob": 0.1328
+            }
+          ]
+        },
+        "geopol_hawk": {
+          "name": "Geopolitical / Supply-Shock Hawk",
+          "probs": {
+            "T5_01_Managed_Bipolar_Oligopoly": 0.1953,
+            "T5_02_RSI_Sovereign_Takeoff": 0.0478,
+            "T5_03_Post_Bust_Pragmatic_Recovery": 0.09,
+            "T5_04_Productivity_Science_Boom": 0.1273,
+            "T5_05_Open_Weight_Multipolar_Commons": 0.0765,
+            "T5_06_Securitized_Crisis_Regime": 0.0092,
+            "T5_07_K_Shaped_Social_Fracture": 0.0706,
+            "T5_08_Taiwan_Decoupled_Stagflation": 0.2248,
+            "T5_09_Treaty_Guided_Safe_AGI": 0.0226,
+            "T5_10_Slow_Plateau_Normal_Tech": 0.1313,
+            "T5_11_Loss_Of_Control_Tail": 0.0047
+          },
+          "top3": [
+            {
+              "id": "T5_08_Taiwan_Decoupled_Stagflation",
+              "prob": 0.2248
+            },
+            {
+              "id": "T5_01_Managed_Bipolar_Oligopoly",
+              "prob": 0.1953
+            },
+            {
+              "id": "T5_10_Slow_Plateau_Normal_Tech",
+              "prob": 0.1313
+            }
+          ]
+        },
+        "safety_pessimist": {
+          "name": "Safety / Alignment Pessimist",
+          "probs": {
+            "T5_01_Managed_Bipolar_Oligopoly": 0.2125,
+            "T5_02_RSI_Sovereign_Takeoff": 0.0788,
+            "T5_03_Post_Bust_Pragmatic_Recovery": 0.0718,
+            "T5_04_Productivity_Science_Boom": 0.156,
+            "T5_05_Open_Weight_Multipolar_Commons": 0.0703,
+            "T5_06_Securitized_Crisis_Regime": 0.0187,
+            "T5_07_K_Shaped_Social_Fracture": 0.0907,
+            "T5_08_Taiwan_Decoupled_Stagflation": 0.156,
+            "T5_09_Treaty_Guided_Safe_AGI": 0.0341,
+            "T5_10_Slow_Plateau_Normal_Tech": 0.095,
+            "T5_11_Loss_Of_Control_Tail": 0.0162
+          },
+          "top3": [
+            {
+              "id": "T5_01_Managed_Bipolar_Oligopoly",
+              "prob": 0.2125
+            },
+            {
+              "id": "T5_04_Productivity_Science_Boom",
+              "prob": 0.156
+            },
+            {
+              "id": "T5_08_Taiwan_Decoupled_Stagflation",
+              "prob": 0.156
+            }
+          ]
+        }
+      }
+    },
+    "10yr": {
+      "config": {
+        "label": "10-Year Horizon (2026–2036)",
+        "epochs": 10,
+        "stepYears": 1,
+        "endYear": 2036
+      },
+      "mctsStats": {
+        "iterations": 25000,
+        "totalUniqueTreeNodes": 25001,
+        "topEpoch1Forks": [
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            "edgeProb": 0.01021,
+            "mctsVisits": 1681,
+            "meanValue": 0.592
+          },
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00871,
+            "mctsVisits": 1338,
+            "meanValue": 0.5886
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00783,
+            "mctsVisits": 1289,
+            "meanValue": 0.5888
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.00735,
+            "mctsVisits": 1359,
+            "meanValue": 0.5907
+          },
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00722,
+            "mctsVisits": 1295,
+            "meanValue": 0.5898
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            "edgeProb": 0.00477,
+            "mctsVisits": 988,
+            "meanValue": 0.5879
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00445,
+            "mctsVisits": 860,
+            "meanValue": 0.5852
+          },
+          {
+            "events": [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            "edgeProb": 0.00436,
+            "mctsVisits": 843,
+            "meanValue": 0.5849
+          },
+          {
+            "events": [
+              "steady_scaling",
+              "infra_unlock",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.00436,
+            "mctsVisits": 872,
+            "meanValue": 0.5858
+          },
+          {
+            "events": [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            "edgeProb": 0.00408,
+            "mctsVisits": 802,
+            "meanValue": 0.5844
+          }
+        ]
+      },
+      "globalMeanFinalState": {
+        "cap": 3.351,
+        "infra": 0.856,
+        "econ": 1.182,
+        "concentration": 0.078,
+        "open_china_parity": 1.196,
+        "geopol_stress": 1.264,
+        "governance": 1.199,
+        "safety_integrity": 0.803,
+        "physical_science": 2.685,
+        "societal_backlash": 1.209
+      },
+      "milestoneIncidences": {
+        "rsi_active": 0.6017,
+        "capex_bust_occurred": 0.738,
+        "taiwan_disrupted": 0.2687,
+        "major_incident_occurred": 0.5298,
+        "treaty_signed": 0.2751,
+        "china_silicon_parity": 0.9549,
+        "catastrophic_event": 0.0263,
+        "agi_level_cap_ge_3": 0.5883,
+        "asi_level_cap_ge_4_5": 0.0983
+      },
+      "rankedTrajectories": [
+        {
+          "rank": 1,
+          "id": "T10_01_Bipolar_Techno_Blocs",
+          "title": "Permanent Bipolar AI Spheres (US-Allied vs. Sino-Open Blocs)",
+          "valence": "Baseline / Realist",
+          "summary": "By 2036 the world settles into two deeply integrated, rival AI-industrial civilizations—each with sovereign chips, power, robotics, and aligned client states—locked in enduring cold competition.",
+          "probability": 0.2949,
+          "probabilityPct": 29.49,
+          "ci90Pct": [
+            21.1,
+            33.1
+          ],
+          "rank1Stability": 0.813,
+          "top3Stability": 1,
+          "mctsTreeVisits": 7147,
+          "unbiasedCount": 35390,
+          "meanFinalState": {
+            "cap": 3.359,
+            "infra": 0.834,
+            "econ": 1.25,
+            "concentration": -0.013,
+            "open_china_parity": 1.2,
+            "geopol_stress": 1.33,
+            "governance": 1.2,
+            "safety_integrity": 0.814,
+            "physical_science": 2.588,
+            "societal_backlash": 1.271
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "T10_02_Abundant_Managed_AGI",
+          "title": "Transformative Managed AGI & Bio/Energy/Robotics Renaissance",
+          "valence": "Optimistic (Transformative)",
+          "summary": "Expert AGI + autonomous wet labs + millions of humanoids + clean energy unlock breakthroughs in medicine, materials, and living standards under adaptive fiscal redistribution.",
+          "probability": 0.1463,
+          "probabilityPct": 14.63,
+          "ci90Pct": [
+            7.1,
+            25.4
+          ],
+          "rank1Stability": 0.067,
+          "top3Stability": 0.567,
+          "mctsTreeVisits": 2809,
+          "unbiasedCount": 17560,
+          "meanFinalState": {
+            "cap": 3.71,
+            "infra": 1.529,
+            "econ": 1.948,
+            "concentration": 0.025,
+            "open_china_parity": 1.198,
+            "geopol_stress": 1.221,
+            "governance": 1.195,
+            "safety_integrity": 0.817,
+            "physical_science": 3.543,
+            "societal_backlash": 0.786
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "infra_unlock",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 3,
+          "id": "T10_07_Normal_Tech_Long_Slog",
+          "title": "The Long Slog: Post-Bust Normal Technology & Demography Cushion",
+          "valence": "Moderate / Tech-Skeptic",
+          "summary": "After a late-2020s bubble reset and persistent physical/tacit limits, AI never becomes godlike ASI—instead maturing like electrification into a vital +1–2%/yr productivity engine offsetting aging demographics.",
+          "probability": 0.1403,
+          "probabilityPct": 14.03,
+          "ci90Pct": [
+            5.4,
+            27.1
+          ],
+          "rank1Stability": 0.067,
+          "top3Stability": 0.513,
+          "mctsTreeVisits": 3406,
+          "unbiasedCount": 16833,
+          "meanFinalState": {
+            "cap": 2.464,
+            "infra": 0.769,
+            "econ": 1.104,
+            "concentration": -0.18,
+            "open_china_parity": 1.2,
+            "geopol_stress": 1.177,
+            "governance": 1.197,
+            "safety_integrity": 0.917,
+            "physical_science": 2.591,
+            "societal_backlash": 1.211
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 4,
+          "id": "T10_03_Corporate_State_Oligarchy",
+          "title": "K-Shaped Neo-Feudal Oligarchy (Concentrated Capital & State Capture)",
+          "valence": "Pessimistic (Structural Inequality)",
+          "summary": "A handful of state-backed hyperscale sovereign-AI conglomerates capture extreme shares of GDP and cognitive labor; high aggregate output coexists with deep inequality, surveillance, and social stratification.",
+          "probability": 0.1235,
+          "probabilityPct": 12.35,
+          "ci90Pct": [
+            4.3,
+            22.8
+          ],
+          "rank1Stability": 0.04,
+          "top3Stability": 0.453,
+          "mctsTreeVisits": 2435,
+          "unbiasedCount": 14818,
+          "meanFinalState": {
+            "cap": 3.743,
+            "infra": 0.733,
+            "econ": 1.315,
+            "concentration": 1.026,
+            "open_china_parity": 1.185,
+            "geopol_stress": 1.368,
+            "governance": 1.2,
+            "safety_integrity": 0.733,
+            "physical_science": 2.586,
+            "societal_backlash": 1.325
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "infra_unlock",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "state_securitization",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 5,
+          "id": "T10_08_Fragmented_Dark_Decade",
+          "title": "Geopolitical Rupture, Supply-Chain Fracture & Stagflationary Decade",
+          "valence": "Pessimistic (Geopolitical)",
+          "summary": "Taiwan conflict, retaliatory export embargoes, and chronic cyber warfare fracture global supply chains and digital networks, trapping the 2030s in low-growth militarized fragmentation.",
+          "probability": 0.1046,
+          "probabilityPct": 10.46,
+          "ci90Pct": [
+            6.5,
+            15.8
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.26,
+          "mctsTreeVisits": 3920,
+          "unbiasedCount": 12556,
+          "meanFinalState": {
+            "cap": 2.931,
+            "infra": -0.18,
+            "econ": -0.305,
+            "concentration": -0.015,
+            "open_china_parity": 1.198,
+            "geopol_stress": 1.484,
+            "governance": 1.2,
+            "safety_integrity": 0.816,
+            "physical_science": 2.166,
+            "societal_backlash": 1.355
+          },
+          "mapCausalPath": [
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "taiwan_supply_rupture",
+              "capex_bust_shakeout",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ]
+          ]
+        },
+        {
+          "rank": 6,
+          "id": "T10_04_Decentralized_Open_Commons",
+          "title": "Ubiquitous Open-Weight Abundance ('Intelligence Like Electricity')",
+          "valence": "Optimistic (Decentralized)",
+          "summary": "Sustained algorithmic efficiency and diverse non-TSMC hardware make AGI-class models cheap, local, and open; economic power diffuses broadly across SMEs, nations, and open scientific communities.",
+          "probability": 0.0748,
+          "probabilityPct": 7.48,
+          "ci90Pct": [
+            2,
+            18.3
+          ],
+          "rank1Stability": 0.013,
+          "top3Stability": 0.2,
+          "mctsTreeVisits": 1736,
+          "unbiasedCount": 8974,
+          "meanFinalState": {
+            "cap": 3.147,
+            "infra": 1.176,
+            "econ": 1.304,
+            "concentration": -0.877,
+            "open_china_parity": 1.2,
+            "geopol_stress": 1.147,
+            "governance": 1.197,
+            "safety_integrity": 0.845,
+            "physical_science": 2.492,
+            "societal_backlash": 1.285
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "china_silicon_catchup",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "china_silicon_catchup",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 7,
+          "id": "T10_06_Treaty_Global_Stewardship",
+          "title": "Global Compute Governance & Cooperative Post-Labor Compact",
+          "valence": "Optimistic (Institutional)",
+          "summary": "Triggered by mid-decade shocks or mutual vulnerability, great powers institutionalize verified compute treaties and sovereign AI dividends, steering AGI/ASI into stable multilateral stewardship.",
+          "probability": 0.0417,
+          "probabilityPct": 4.17,
+          "ci90Pct": [
+            1.9,
+            6.6
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 1366,
+          "unbiasedCount": 5009,
+          "meanFinalState": {
+            "cap": 3.247,
+            "infra": 1.28,
+            "econ": 1.453,
+            "concentration": -0.211,
+            "open_china_parity": 1.197,
+            "geopol_stress": 0.607,
+            "governance": 1.199,
+            "safety_integrity": 0.966,
+            "physical_science": 2.575,
+            "societal_backlash": 1.27
+          },
+          "mapCausalPath": [
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "coordinated_governance",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ]
+          ]
+        },
+        {
+          "rank": 8,
+          "id": "T10_05_Unipolar_Breakout_LockIn",
+          "title": "Unipolar Superintelligence Breakout & Asymmetric Lock-In",
+          "valence": "Extreme / Polarized",
+          "summary": "One US-allied (or state-integrated) frontier consortium achieves decisive RSI escape velocity and military-economic dominance, locking in an asymmetric global order for decades.",
+          "probability": 0.0381,
+          "probabilityPct": 3.81,
+          "ci90Pct": [
+            1,
+            9.8
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0.007,
+          "mctsTreeVisits": 756,
+          "unbiasedCount": 4568,
+          "meanFinalState": {
+            "cap": 4.901,
+            "infra": 1.071,
+            "econ": 1.611,
+            "concentration": 1.145,
+            "open_china_parity": 1.165,
+            "geopol_stress": 1.261,
+            "governance": 1.2,
+            "safety_integrity": 0.646,
+            "physical_science": 2.94,
+            "societal_backlash": 1.125
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "productivity_supercycle",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "china_silicon_catchup",
+              "productivity_supercycle",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "productivity_supercycle",
+              "state_securitization",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 9,
+          "id": "T10_10_Catastrophic_Alignment_Bio_Tail",
+          "title": "Severe Alignment / Bio-Cyber Catastrophe & Civilizational Shock",
+          "valence": "Extreme Pessimistic Tail",
+          "summary": "Compounding RSI without solved alignment or biosecurity triggers an irreversible systemic shock—engineered pandemic, critical infrastructure collapse, or loss of human strategic control.",
+          "probability": 0.027,
+          "probabilityPct": 2.7,
+          "ci90Pct": [
+            0.9,
+            6
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 1076,
+          "unbiasedCount": 3244,
+          "meanFinalState": {
+            "cap": 4.396,
+            "infra": 0.812,
+            "econ": 1.053,
+            "concentration": 0.417,
+            "open_china_parity": 1.188,
+            "geopol_stress": 1.292,
+            "governance": 1.2,
+            "safety_integrity": 0.163,
+            "physical_science": 2.719,
+            "societal_backlash": 1.422
+          },
+          "mapCausalPath": [
+            [
+              "rsi_fast_year",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "productivity_supercycle",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "major_incident_shock",
+              "jagged_adaptation"
+            ],
+            [
+              "rsi_fast_year",
+              "taiwan_supply_rupture",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "major_incident_shock",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "science_robotics_breakthrough"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ]
+          ]
+        },
+        {
+          "rank": 10,
+          "id": "T10_09_Populist_Neo_Luddite_Retreat",
+          "title": "Sustained Social Backlash & Heavily Throttled AI Regime",
+          "valence": "Pessimistic (Social/Regulatory)",
+          "summary": "Severe white-collar displacement, energy friction, and political shocks produce rigid labor-protectionist rules, compute caps, and slow, heavily litigated adoption across democracies.",
+          "probability": 0.0087,
+          "probabilityPct": 0.87,
+          "ci90Pct": [
+            0.3,
+            2.1
+          ],
+          "rank1Stability": 0,
+          "top3Stability": 0,
+          "mctsTreeVisits": 349,
+          "unbiasedCount": 1048,
+          "meanFinalState": {
+            "cap": 3.043,
+            "infra": 0.35,
+            "econ": -0.584,
+            "concentration": -0.228,
+            "open_china_parity": 1.2,
+            "geopol_stress": 1.128,
+            "governance": 1.2,
+            "safety_integrity": 0.778,
+            "physical_science": 1.624,
+            "societal_backlash": 1.488
+          },
+          "mapCausalPath": [
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "open_commoditization",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "capex_bust_shakeout",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "plateau_wall",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ],
+            [
+              "efficiency_leap",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "labor_populist_backlash"
+            ],
+            [
+              "steady_scaling",
+              "bottlenecked_cold_race",
+              "oligopoly_grinding_roi",
+              "state_securitization",
+              "jagged_adaptation"
+            ],
+            [
+              "steady_scaling",
+              "infra_unlock",
+              "oligopoly_grinding_roi",
+              "fragmented_patchwork",
+              "jagged_adaptation"
+            ]
+          ]
+        }
+      ],
+      "worldviewComparison": {
+        "empirical_baseline": {
+          "name": "Empirical Late-2026 Baseline",
+          "probs": {
+            "T10_01_Bipolar_Techno_Blocs": 0.292,
+            "T10_02_Abundant_Managed_AGI": 0.1472,
+            "T10_03_Corporate_State_Oligarchy": 0.1216,
+            "T10_04_Decentralized_Open_Commons": 0.0718,
+            "T10_05_Unipolar_Breakout_LockIn": 0.0385,
+            "T10_06_Treaty_Global_Stewardship": 0.0423,
+            "T10_07_Normal_Tech_Long_Slog": 0.1462,
+            "T10_08_Fragmented_Dark_Decade": 0.1072,
+            "T10_09_Populist_Neo_Luddite_Retreat": 0.0078,
+            "T10_10_Catastrophic_Alignment_Bio_Tail": 0.0253
+          },
+          "top3": [
+            {
+              "id": "T10_01_Bipolar_Techno_Blocs",
+              "prob": 0.292
+            },
+            {
+              "id": "T10_02_Abundant_Managed_AGI",
+              "prob": 0.1472
+            },
+            {
+              "id": "T10_07_Normal_Tech_Long_Slog",
+              "prob": 0.1462
+            }
+          ]
+        },
+        "accelerationist_bull": {
+          "name": "Accelerationist / RSI Bull",
+          "probs": {
+            "T10_01_Bipolar_Techno_Blocs": 0.2372,
+            "T10_02_Abundant_Managed_AGI": 0.3286,
+            "T10_03_Corporate_State_Oligarchy": 0.071,
+            "T10_04_Decentralized_Open_Commons": 0.0916,
+            "T10_05_Unipolar_Breakout_LockIn": 0.1073,
+            "T10_06_Treaty_Global_Stewardship": 0.0341,
+            "T10_07_Normal_Tech_Long_Slog": 0.0223,
+            "T10_08_Fragmented_Dark_Decade": 0.0563,
+            "T10_09_Populist_Neo_Luddite_Retreat": 0.0036,
+            "T10_10_Catastrophic_Alignment_Bio_Tail": 0.0478
+          },
+          "top3": [
+            {
+              "id": "T10_02_Abundant_Managed_AGI",
+              "prob": 0.3286
+            },
+            {
+              "id": "T10_01_Bipolar_Techno_Blocs",
+              "prob": 0.2372
+            },
+            {
+              "id": "T10_05_Unipolar_Breakout_LockIn",
+              "prob": 0.1073
+            }
+          ]
+        },
+        "bubble_plateau_bear": {
+          "name": "Capex-Bubble / Scaling-Wall Bear",
+          "probs": {
+            "T10_01_Bipolar_Techno_Blocs": 0.1986,
+            "T10_02_Abundant_Managed_AGI": 0.0453,
+            "T10_03_Corporate_State_Oligarchy": 0.0554,
+            "T10_04_Decentralized_Open_Commons": 0.0762,
+            "T10_05_Unipolar_Breakout_LockIn": 0.0021,
+            "T10_06_Treaty_Global_Stewardship": 0.0251,
+            "T10_07_Normal_Tech_Long_Slog": 0.4031,
+            "T10_08_Fragmented_Dark_Decade": 0.1689,
+            "T10_09_Populist_Neo_Luddite_Retreat": 0.0213,
+            "T10_10_Catastrophic_Alignment_Bio_Tail": 0.004
+          },
+          "top3": [
+            {
+              "id": "T10_07_Normal_Tech_Long_Slog",
+              "prob": 0.4031
+            },
+            {
+              "id": "T10_01_Bipolar_Techno_Blocs",
+              "prob": 0.1986
+            },
+            {
+              "id": "T10_08_Fragmented_Dark_Decade",
+              "prob": 0.1689
+            }
+          ]
+        },
+        "geopol_hawk": {
+          "name": "Geopolitical / Supply-Shock Hawk",
+          "probs": {
+            "T10_01_Bipolar_Techno_Blocs": 0.2938,
+            "T10_02_Abundant_Managed_AGI": 0.0934,
+            "T10_03_Corporate_State_Oligarchy": 0.1202,
+            "T10_04_Decentralized_Open_Commons": 0.0707,
+            "T10_05_Unipolar_Breakout_LockIn": 0.0295,
+            "T10_06_Treaty_Global_Stewardship": 0.0128,
+            "T10_07_Normal_Tech_Long_Slog": 0.1139,
+            "T10_08_Fragmented_Dark_Decade": 0.2045,
+            "T10_09_Populist_Neo_Luddite_Retreat": 0.0115,
+            "T10_10_Catastrophic_Alignment_Bio_Tail": 0.0496
+          },
+          "top3": [
+            {
+              "id": "T10_01_Bipolar_Techno_Blocs",
+              "prob": 0.2938
+            },
+            {
+              "id": "T10_08_Fragmented_Dark_Decade",
+              "prob": 0.2045
+            },
+            {
+              "id": "T10_03_Corporate_State_Oligarchy",
+              "prob": 0.1202
+            }
+          ]
+        },
+        "safety_pessimist": {
+          "name": "Safety / Alignment Pessimist",
+          "probs": {
+            "T10_01_Bipolar_Techno_Blocs": 0.2777,
+            "T10_02_Abundant_Managed_AGI": 0.1092,
+            "T10_03_Corporate_State_Oligarchy": 0.1281,
+            "T10_04_Decentralized_Open_Commons": 0.0565,
+            "T10_05_Unipolar_Breakout_LockIn": 0.0546,
+            "T10_06_Treaty_Global_Stewardship": 0.0238,
+            "T10_07_Normal_Tech_Long_Slog": 0.0673,
+            "T10_08_Fragmented_Dark_Decade": 0.1211,
+            "T10_09_Populist_Neo_Luddite_Retreat": 0.009,
+            "T10_10_Catastrophic_Alignment_Bio_Tail": 0.1527
+          },
+          "top3": [
+            {
+              "id": "T10_01_Bipolar_Techno_Blocs",
+              "prob": 0.2777
+            },
+            {
+              "id": "T10_10_Catastrophic_Alignment_Bio_Tail",
+              "prob": 0.1527
+            },
+            {
+              "id": "T10_03_Corporate_State_Oligarchy",
+              "prob": 0.1281
+            }
+          ]
+        }
+      }
+    }
+  }
+}

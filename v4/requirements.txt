@@ -1,0 +1,4 @@
+# Verified working pins for NVIDIA L4 (24 GB VRAM) CUDA 12/13 Linux VM
+jax[cuda12]==0.6.2
+optax==0.2.9
+numpy==2.2.6

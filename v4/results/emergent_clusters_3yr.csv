@@ -1,0 +1,8 @@
+rank,cluster_id,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured
+1,E_3,"K-Shaped Labor Polarization + Inference-Saturated Fleet + Open-Weight Commoditization",21.36,13999,2.537,571.041,203.197,0.456,0.004,0.198,0.657,0.011
+2,E_6,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",20.45,13401,2.933,639.998,203.333,0.413,0.005,0.198,0.801,0.012
+3,E_7,"Training-Heavy Compute Allocation + Broadly Absorbed Labor Transition + US Frontier Lead",16.87,11054,2.828,516.032,201.221,0.457,0.016,0.195,0.774,0.013
+4,E_1,"Architectural Scaling Plateau (Normal Tech) + Broadly Absorbed Labor Transition + Training-Heavy Compute Allocation",12.62,8271,2.476,458.35,200.066,0.502,0.016,0.194,0.604,0.014
+5,E_2,"Populist Backlash & Regulatory Drag + Eroded Alignment Margin + Multilateral Compute Governance",10.41,6825,2.65,568.056,200.844,0.444,0.007,0.197,0.675,0.022
+6,E_5,"Bipolar US–China Parity + Open-Weight Commoditization + K-Shaped Labor Polarization",9.53,6244,2.61,570.361,202.613,0.448,0.005,0.198,0.455,0.012
+7,E_4,"Taiwan Silicon Rupture & Stagflation + Severe Capex Bust & Credit Contagion + Bipolar US–China Parity",8.76,5742,2.67,479.515,202.272,0.571,0.354,0.194,0.272,0.999

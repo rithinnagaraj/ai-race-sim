@@ -1,0 +1,11 @@
+rank,id,title,valence,probability_pct,ci90_low_pct,ci90_high_pct,rank1_stability,top3_stability,mcts_visits,unbiased_count
+1,"T10_01_Bipolar_Techno_Blocs","Permanent Bipolar AI Spheres (US-Allied vs. Sino-Open Blocs)","Baseline / Realist",29.49,21.1,33.1,0.813,1,7147,35390
+2,"T10_02_Abundant_Managed_AGI","Transformative Managed AGI & Bio/Energy/Robotics Renaissance","Optimistic (Transformative)",14.63,7.1,25.4,0.067,0.567,2809,17560
+3,"T10_07_Normal_Tech_Long_Slog","The Long Slog: Post-Bust Normal Technology & Demography Cushion","Moderate / Tech-Skeptic",14.03,5.4,27.1,0.067,0.513,3406,16833
+4,"T10_03_Corporate_State_Oligarchy","K-Shaped Neo-Feudal Oligarchy (Concentrated Capital & State Capture)","Pessimistic (Structural Inequality)",12.35,4.3,22.8,0.04,0.453,2435,14818
+5,"T10_08_Fragmented_Dark_Decade","Geopolitical Rupture, Supply-Chain Fracture & Stagflationary Decade","Pessimistic (Geopolitical)",10.46,6.5,15.8,0,0.26,3920,12556
+6,"T10_04_Decentralized_Open_Commons","Ubiquitous Open-Weight Abundance ('Intelligence Like Electricity')","Optimistic (Decentralized)",7.48,2,18.3,0.013,0.2,1736,8974
+7,"T10_06_Treaty_Global_Stewardship","Global Compute Governance & Cooperative Post-Labor Compact","Optimistic (Institutional)",4.17,1.9,6.6,0,0,1366,5009
+8,"T10_05_Unipolar_Breakout_LockIn","Unipolar Superintelligence Breakout & Asymmetric Lock-In","Extreme / Polarized",3.81,1,9.8,0,0.007,756,4568
+9,"T10_10_Catastrophic_Alignment_Bio_Tail","Severe Alignment / Bio-Cyber Catastrophe & Civilizational Shock","Extreme Pessimistic Tail",2.7,0.9,6,0,0,1076,3244
+10,"T10_09_Populist_Neo_Luddite_Retreat","Sustained Social Backlash & Heavily Throttled AI Regime","Pessimistic (Social/Regulatory)",0.87,0.3,2.1,0,0,349,1048

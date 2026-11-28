@@ -1,0 +1,8 @@
+rank,cluster_id,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured
+1,E_6,"Multilateral Compute Governance",27.59,18083,3.757,1539.651,349.377,0.437,0,0.372,0.092,0.003
+2,E_1,"Architectural Scaling Plateau (Normal Tech) + Open-Weight Commoditization + Training-Heavy Compute Allocation",15.81,10362,3.085,1249.323,340.079,0.465,0,0.373,0.051,0.012
+3,E_7,"Low-Friction Enterprise Diffusion + High Alignment Assurance + Unregulated Racing Regime",14.06,9215,3.519,1516.025,346.354,0.484,0.001,0.369,0.052,0.081
+4,E_5,"High-ROI Post-Normalization Expansion + AL5 RSI / Frontier Breakout + Closed-Weight Oligopoly Moat",12.04,7889,4.813,1744.53,351.461,0.448,0.004,0.364,0.128,0.149
+5,E_2,"Taiwan Silicon Rupture & Stagflation + Severe Capex Bust & Credit Contagion + Broadly Absorbed Labor Transition",11.23,7361,3.615,1285.281,314.903,0.584,0.012,0.356,0.029,0.63
+6,E_3,"Taiwan Silicon Rupture & Stagflation + Unregulated Racing Regime + K-Shaped Labor Polarization",11.03,7229,3.942,1474.262,347.639,0.455,0.06,0.376,-0.02,0.987
+7,E_4,"Taiwan Silicon Rupture & Stagflation + Architectural Scaling Plateau (Normal Tech) + Unregulated Racing Regime",8.24,5397,3.149,1188.585,338.17,0.5,0.06,0.378,-0.032,0.985

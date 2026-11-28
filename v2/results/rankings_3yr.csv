@@ -1,0 +1,11 @@
+rank,id,title,valence,probability_pct,ci90_low_pct,ci90_high_pct,rank1_stability,top3_stability,mcts_visits,unbiased_count
+1,"T3_01_Bottlenecked_Oligopoly","Bottlenecked Hyperscaler Oligopoly ('Grinding Scaling')","Baseline / Mixed",31.97,27.2,36.4,0.933,1,8730,38370
+2,"T3_02_Capex_Reckoning_Shakeout","Capex Reckoning & Circular-Financing Shakeout ('Dot-Com 2.0')","Pessimistic (Financial) / Mixed",22.39,15.2,29.9,0.067,0.98,5879,26874
+3,"T3_05_Agentic_Productivity_Supercycle","Agentic Productivity & Wet-Lab/Robotics Supercycle","Optimistic (Economic)",13.28,8.9,18.4,0,0.807,3058,15935
+4,"T3_08_Taiwan_Supply_Shock","Taiwan / Rare-Earth Supply-Chain Rupture","Pessimistic (Geopolitical Tail)",8.38,5.7,12.3,0,0.107,1548,10061
+5,"T3_03_Early_RSI_Securitization","Automated AI R&D Breakout & State Securitization","High-Intensity / Polarized",6.93,3.6,10.9,0,0.047,1284,8320
+6,"T3_04_Open_Weight_Commoditization","Algorithmic Efficiency & Open-Weight Commoditization","Optimistic (Decentralized)",6.17,2.1,13.8,0,0.06,1840,7399
+7,"T3_07_Bipolar_China_Silicon_Surge","Accelerated Bipolar Parity (China Domestic Stack Surge)","Realist / Geopolitical Tension",4.16,3,5.1,0,0,970,4989
+8,"T3_06_Cyber_Bio_Incident_Crackdown","Autonomous Cyber/Bio Shock & Emergency Regulatory Crackdown","Pessimistic (Safety/Security)",3.07,1.8,4.9,0,0,804,3684
+9,"T3_10_Coordinated_Frontier_Accord","Managed Frontier & Early International Safety Accord","Optimistic (Governance)",2.14,1.3,3.6,0,0,356,2569
+10,"T3_09_Populist_Backlash_Stall","K-Shaped Labor Fracture & Populist Regulatory Stall","Pessimistic (Social/Political)",1.5,0.7,2.6,0,0,531,1799

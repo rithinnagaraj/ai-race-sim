@@ -1,0 +1,8 @@
+rank,cluster_id,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured
+1,E_2,"High-ROI Post-Normalization Expansion + K-Shaped Labor Polarization + Inference-Saturated Fleet",22.13,14501,3.052,997.214,260.991,0.439,0.001,0.247,0.45,0.011
+2,E_1,"Architectural Scaling Plateau (Normal Tech) + Open-Weight Commoditization + High Alignment Assurance",17.63,11556,2.659,843.832,259.558,0.479,0.002,0.246,0.349,0.019
+3,E_6,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",16.47,10794,3.521,1059.322,259.896,0.423,0.003,0.245,0.566,0.013
+4,E_5,"Populist Backlash & Regulatory Drag + Multilateral Compute Governance + Eroded Alignment Margin",14.52,9513,2.956,933.866,255.645,0.445,0.002,0.246,0.432,0.015
+5,E_7,"Training-Heavy Compute Allocation + Broadly Absorbed Labor Transition + Low-Friction Enterprise Diffusion",14.14,9266,3.008,793.464,255.507,0.5,0.006,0.238,0.463,0.012
+6,E_3,"Taiwan Silicon Rupture & Stagflation + Severe Capex Bust & Credit Contagion + Bipolar US–China Parity",7.84,5137,3.232,885.553,258.88,0.524,0.201,0.243,0.143,0.998
+7,E_4,"Taiwan Silicon Rupture & Stagflation + Severe Capex Bust & Credit Contagion + Architectural Scaling Plateau (Normal Tech)",7.28,4769,2.772,724.274,257.742,0.604,0.22,0.239,0.08,0.998

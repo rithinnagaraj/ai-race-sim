@@ -1,0 +1,109 @@
+{
+  "snapshot_date": "2026-11-28",
+  "summary": "Empirical late-November 2026 baseline of the global AI race used to anchor S_0 of the MCTS trajectory sweep.",
+  "frontier_labs": {
+    "closed_us_leaders": [
+      {
+        "lab": "Anthropic",
+        "flagship": "Claude Fable 5.2 (Nov 9, 2026) / Opus 5.5 (Sep 2026)",
+        "aa_intelligence_index": 65,
+        "notes": "Record $81.3B IPO in mid-Nov 2026 topping $2T valuation; Mythos 5.1 restricted to vetted cyber defenders"
+      },
+      {
+        "lab": "OpenAI",
+        "flagship": "GPT-6.2 Astra (Nov 17/24, 2026) / GPT-6 Astra",
+        "aa_intelligence_index": 62,
+        "notes": "Targeting automated AI researcher by Mar 2028; GPT-5 ran 36,000 autonomous cloud wet-lab experiments"
+      },
+      {
+        "lab": "Google DeepMind",
+        "flagship": "Gemini 4 Neon (Nov 18, 2026) / Carbon / Argon",
+        "aa_intelligence_index": 61,
+        "notes": "Aggressive pricing ($2-$4/$10-$20); Carbon at 88.2% SEC-bench Pro; Fairwind cyber defender program; VERID wet-lab robotics"
+      }
+    ],
+    "open_and_china_fast_followers": [
+      {
+        "lab": "Moonshot AI",
+        "flagship": "Kimi K3.1 Pro",
+        "aa_intelligence_index": 46,
+        "notes": "Leading open-weights model; matches closed US frontier on Terminal-Bench 4.0 and GDPval-AA"
+      },
+      {
+        "lab": "DeepSeek",
+        "flagship": "DeepSeek-V4.1-Flash (Oct 17, 2026) / V4 Pro",
+        "aa_intelligence_index": 33,
+        "notes": "MIT-licensed 552B/16B active sparse MoE; ultra-low cost ($0.30/$1.20)"
+      },
+      {
+        "lab": "Alibaba Qwen",
+        "flagship": "Qwen4-Max (Nov 16, 2026) / Qwen3.8 Max",
+        "notes": "2.4T MoE flagship kept closed/hosted while smaller Qwen4 open weights promised"
+      },
+      {
+        "lab": "Meta",
+        "flagship": "Muse Wonder / Muse Spark",
+        "notes": "Hybrid API preview + open weights strategy"
+      },
+      {
+        "lab": "xAI",
+        "flagship": "Grok 4.6 / 4.7",
+        "notes": "Closed weights; SpaceX Terafab exploring domestic wafer capacity"
+      }
+    ],
+    "open_vs_closed_gap_months": 9,
+    "internal_overhang_eci_points": 3.0
+  },
+  "compute_energy_capex": {
+    "big5_hyperscaler_capex_2026_usd_b": 800,
+    "big5_capex_yoy_growth_pct": 75,
+    "global_dc_shortfall_gw_2026": 13,
+    "projected_dc_shortfall_gw_2031": 20,
+    "planned_dc_additions_2026_2031_gw": 180,
+    "hbm_shortage_through": "end_2027_minimum",
+    "grid_interconnection_lead_years": 4.5,
+    "fab_build_lead_years": 5.0,
+    "big4_debt_issued_2026_usd_b": 214,
+    "circular_financing_deals_usd_t": 3.6,
+    "hyperscalers_negative_fcf_q3_2026": ["Alphabet", "Amazon", "Meta"],
+    "ey_required_annual_user_value_2026_usd_t": 1.08,
+    "ey_required_annual_user_value_2031_usd_t": 6.00,
+    "ey_required_annual_user_value_2035_usd_t": 9.83
+  },
+  "geopolitics_governance": {
+    "us_export_controls_nov_2026": "Nov 19, 2026 BIS IFR bars remote cloud compute >12M TPP to China/Macau and licenses diversion hubs (SG, MY, ID, TH, BR)",
+    "us_midterms_nov_2026": "Large Democratic gains increased federal AI regulation probability and triggered a 4.4% tech sell-off",
+    "us_policy_baseline": "Sept 29, 2026 voluntary White House safety accord; June 2026 30-day cyber early-access EO; proliferating state laws (CA)",
+    "eu_policy_baseline": "EU AI Act high-risk delayed via AI Omnibus; ChatGPT under DSA; EU Kids Act proposed",
+    "china_stack_asymmetry": "Constrained on EUV/leading-edge logic/HBM/CUDA; strong in power grid/renewables, rare earths/critical minerals, industrial robotics, and low-compute open models"
+  },
+  "rsi_safety_physical": {
+    "fri_fast_year_prob_by_2027": 0.36,
+    "fri_fast_year_prob_by_2030": 0.61,
+    "fri_trend_model_fast_year_by_2030": 0.38,
+    "anthropic_al5_rd_automation_nov_2026": 0.0,
+    "entry_level_swe_employment_drop_since_2024_pct": 20,
+    "mckinsey_us_displacement_decade_millions": [6, 16],
+    "humanoid_pilots_2026": "Figure 02/03 at BMW Spartanburg; Tesla Optimus Gen 3 early Fremont line; AgiBot 99.99% at Longcheer; Unitree G1-D in Europe",
+    "ubs_humanoids_2035_millions": 2.0
+  },
+  "sources": [
+    "https://superindex.app/labs/",
+    "https://ai.lounge.ai/benchmarks",
+    "https://postcutoff.com/models/pick/",
+    "https://www.mediocresecurity.com/ai-landscape/",
+    "https://www.bcg.com/publications/2026/ai-data-center-supply-demand-outlook",
+    "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary",
+    "https://www.uscc.gov/annual-report/2026/chapter-8-silicon-to-sovereignty-chinas-bid-to-control-the-ai-tech-stack",
+    "https://www.federalregister.gov/documents/full_text/html/2026/11/19/2026-23529.html",
+    "https://www.euronews.com/2026/10/07/laws-pledges-or-an-iron-grip-how-the-eu-us-and-china-are-reining-in-ai",
+    "https://www.cfr.org/articles/boom-or-bubble-understanding-ai-and-the-u-s-economy",
+    "https://www.imf.org/annual-report/2026/in-focus/ai-deployment-and-disruption/",
+    "https://www.ey.com/en_us/insights/ai/agentic-ai-return-on-investment",
+    "https://hai.stanford.edu/ai-index/2026-ai-index-report/economy",
+    "https://forecastingresearch.org/research/recursive-self-improvement",
+    "https://www.turing.ac.uk/sites/default/files/2026-09/frontier_ai_risks_-_a_practical_way_forward.pdf",
+    "https://research.google/blog/grounding-ai-agents-in-biological-reality-building-blocks-for-autonomous-wet-labs/",
+    "https://fortune.com/2026/11/23/physical-ai-humanoid-robots-jagged-frontier-china-candelon-asseo/"
+  ]
+}
