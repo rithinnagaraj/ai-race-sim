@@ -48,7 +48,7 @@ Full metrics, centroids, medoid paths, MCTS forks, rare-event tails, and Sobol d
 | [`v3/`](v3/) | Multi-core CPU Node.js (`worker_threads`) Stock-Flow + 6-agent QRE game-theoretic prototype with 2022–2026 hindcast validator and unsupervised clustering. |
 | [`v2/`](v2/) | Baseline annual-step MCTS + 1.635M-rollout Monte Carlo + 5-worldview Bayesian sensitivity engine (`mcts_engine.mjs`), empirical November 2026 anchor (`baseline_2026.json`), and ranked trajectory catalog (`v2/results/FULL_TRAJECTORY_CATALOG.md`). |
 | [`scripts/`](scripts/) | Static schema, import, delimiter, and Linux LF verification script (`verify_v4_static.mjs`). |
-| [`docs/`](docs/) | Proposed architecture roadmap for the next-generation engine ([`docs/V5_PLAN.md`](docs/V5_PLAN.md)). |
+| [`docs/`](docs/) | Proposed `v5` engine & physics roadmap ([`docs/V5_PLAN.md`](docs/V5_PLAN.md)) and scientific validation / peer-review protocol ([`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md)). |
 
 ---
 
