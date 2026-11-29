@@ -22,6 +22,7 @@ from config import (
     NUM_ACTIONS,
     AGENT_NAMES,
     EVAL_ACTION_TEMP,
+    MacroState,
     PolicyIntervention,
     no_intervention,
     initial_state_2026_q4,
@@ -125,6 +126,7 @@ class RolloutBatch(NamedTuple):
     values: jnp.ndarray
     rewards: jnp.ndarray
     dones: jnp.ndarray
+    last_values: jnp.ndarray  # Terminal-step bootstrap V(s_T) for M4 time-limit truncation fix!
 
 
 POPULATION_ARCHETYPES: Tuple[Tuple[str, Tuple[float, float, float, float, float]], ...] = (
@@ -151,25 +153,28 @@ def evaluate_nashconv_guard(
     key: jax.Array,
     horizon_quarters: int = 40,
     num_envs: int = 512,
-    br_updates: int = 30,
+    br_updates: int = 45,
     intervention: PolicyIntervention | None = None,
     gamma: float = 0.96,
     gae_lambda: float = 0.95,
     clip_eps: float = 0.20,
     lr: float = 6e-4,
     hidden_dim: int = 64,
+    init_state_pool: MacroState | None = None,
 ) -> Dict:
     """
-    True RL Best-Response NashConv Convergence Guard (v5.1):
-    - Evaluates BOTH warm-started AND freshly-initialized best-responders per agent (taking max
-      return so warm-start cannot remain trapped in a local basin).
-    - Anneals BR entropy from `0.02 -> 0.002` and evaluates exact `gamma`-discounted cumulative
-      returns `sum_t (gamma**t) * r_t` on a paired held-out key so training & eval objectives match!
+    Approximate IPPO Best-Response Stability Check (v5.3):
+    - Honest framing: IPPO has no theoretical Nash equilibrium guarantee; this measures
+      single-agent RL best-response gain (`eps_i`) from BOTH warm-started and fresh-init networks.
+    - Reports reward-shift-invariant dispersion-normalized exploitability `mean_i(eps_i / std(J_i))`
+      alongside raw NashConv, and bootstraps `V(s_T)` at time-limit truncation (M4).
     """
     if intervention is None:
         intervention = no_intervention()
+    if init_state_pool is None:
+        init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
     n_post = posterior_particles.shape[0]
-    init_s = initial_state_2026_q4()
+    n_init = int(init_state_pool.quarter.shape[0])
     discounts = jnp.power(gamma, jnp.arange(horizon_quarters, dtype=jnp.float32))[:, None]  # (T, 1)
 
     optimizer = optax.chain(optax.clip_by_global_norm(0.5), optax.adam(lr, eps=1e-5))
@@ -177,10 +182,11 @@ def evaluate_nashconv_guard(
     @jax.jit
     def collect_br_rollout(br_net: ActorCriticParams, agent_idx: jnp.ndarray, roll_key: jax.Array, br_temp: jnp.ndarray):
         eff_team = _replace_agent_net(team_params, agent_idx, br_net)
-        k_pidx, k_scan = jax.random.split(roll_key)
+        k_pidx, k_sidx, k_scan, k_last = jax.random.split(roll_key, 4)
         p_idx = jax.random.randint(k_pidx, shape=(num_envs,), minval=0, maxval=n_post)
+        s_idx = jax.random.randint(k_sidx, shape=(num_envs,), minval=0, maxval=n_init)
         env_params = params_from_vector(posterior_particles[p_idx])
-        init_states = jax.tree.map(lambda x: jnp.broadcast_to(x[None, ...], (num_envs,) + x.shape), init_s)
+        init_states = jax.tree.map(lambda x: x[s_idx], init_state_pool)
         step_keys = jax.random.split(k_scan, horizon_quarters)
 
         def scan_step(states, sk):
@@ -188,7 +194,6 @@ def evaluate_nashconv_guard(
             obs = jax.vmap(lambda st, pr, k: build_agent_observations(st, pr, k, intervention))(
                 states, env_params, jax.random.split(k_obs, num_envs)
             )
-            # Sample all 7 agents at EVAL_ACTION_TEMP, then optionally override agent_idx at br_temp
             def act_one(o, k):
                 logits, vals = forward_all_agents(eff_team, o)
                 temps = jnp.full((NUM_AGENTS, 1), EVAL_ACTION_TEMP, dtype=jnp.float32).at[agent_idx, 0].set(br_temp)
@@ -207,13 +212,18 @@ def evaluate_nashconv_guard(
             )
             return next_states, (obs[:, agent_idx, :], acts[:, agent_idx], lps[:, agent_idx], vals[:, agent_idx], rews[:, agent_idx])
 
-        _, (obs_i, act_i, lp_i, val_i, rew_i) = jax.lax.scan(scan_step, init_states, step_keys)
-        return obs_i, act_i, lp_i, val_i, rew_i
+        final_states, (obs_i, act_i, lp_i, val_i, rew_i) = jax.lax.scan(scan_step, init_states, step_keys)
+        final_obs = jax.vmap(lambda st, pr, k: build_agent_observations(st, pr, k, intervention))(
+            final_states, env_params, jax.random.split(k_last, num_envs)
+        )
+        _, last_val_i = jax.vmap(lambda o: forward_single_agent(br_net, o))(final_obs[:, agent_idx, :])
+        return obs_i, act_i, lp_i, val_i, rew_i, last_val_i
 
     @jax.jit
-    def br_ppo_step(br_net: ActorCriticParams, opt_st, obs_i, act_i, lp_i, val_i, rew_i, ent_c: jnp.ndarray, upd_key):
+    def br_ppo_step(br_net: ActorCriticParams, opt_st, obs_i, act_i, lp_i, val_i, rew_i, last_v_i, ent_c: jnp.ndarray, upd_key):
         T = rew_i.shape[0]
-        dones = jnp.zeros((T, num_envs), dtype=jnp.float32).at[-1].set(1.0)
+        # True time-limit truncation: dones=0 and bootstrap GAE from V(s_T) = last_v_i!
+        dones = jnp.zeros((T, num_envs), dtype=jnp.float32)
 
         def gae_body(carry, t_in):
             gae_next, next_v = carry
@@ -223,7 +233,7 @@ def evaluate_nashconv_guard(
             gae = delta + gamma * gae_lambda * nd * gae_next
             return (gae, v), gae
 
-        init_c = (jnp.zeros((num_envs,), dtype=jnp.float32), jnp.zeros((num_envs,), dtype=jnp.float32))
+        init_c = (jnp.zeros((num_envs,), dtype=jnp.float32), last_v_i)
         _, adv_rev = jax.lax.scan(gae_body, init_c, (rew_i[::-1], val_i[::-1], dones[::-1]))
         adv = adv_rev[::-1]
         ret = adv + val_i
@@ -270,6 +280,7 @@ def evaluate_nashconv_guard(
         return br_net, opt_st
 
     epsilons = {}
+    std_norm_eps = {}
     base_returns = {}
     br_returns = {}
     total_nashconv = 0.0
@@ -290,41 +301,50 @@ def evaluate_nashconv_guard(
                 k_r, k_u, k_tr = jax.random.split(k_tr, 3)
                 frac = u / max(1, br_updates - 1)
                 ent_c = jnp.asarray(0.020 + frac * (0.002 - 0.020), dtype=jnp.float32)
-                obs_i, act_i, lp_i, val_i, rew_i = collect_br_rollout(net, a_arr, k_r, t_one)
-                net, ost = br_ppo_step(net, ost, obs_i, act_i, lp_i, val_i, rew_i, ent_c, k_u)
+                obs_i, act_i, lp_i, val_i, rew_i, lv_i = collect_br_rollout(net, a_arr, k_r, t_one)
+                net, ost = br_ppo_step(net, ost, obs_i, act_i, lp_i, val_i, rew_i, lv_i, ent_c, k_u)
             return net
 
         br_warm = train_br(base_net_i, k_warm)
         br_fresh = train_br(init_single_agent_net(k_fresh_init, hidden_dim=hidden_dim), k_fresh_tr)
 
         # Paired-seed exact GAMMA-DISCOUNTED return comparison (matches PPO objective!)
-        _, _, _, _, base_rew = collect_br_rollout(base_net_i, a_arr, k_eval, t_one)
-        _, _, _, _, br_w_rew = collect_br_rollout(br_warm, a_arr, k_eval, t_greedy)
-        _, _, _, _, br_f_rew = collect_br_rollout(br_fresh, a_arr, k_eval, t_greedy)
+        _, _, _, _, base_rew, _ = collect_br_rollout(base_net_i, a_arr, k_eval, t_one)
+        _, _, _, _, br_w_rew, _ = collect_br_rollout(br_warm, a_arr, k_eval, t_greedy)
+        _, _, _, _, br_f_rew, _ = collect_br_rollout(br_fresh, a_arr, k_eval, t_greedy)
 
-        j_base = float(jnp.mean(jnp.sum(base_rew * discounts, axis=0)))
+        base_ep = jnp.sum(base_rew * discounts, axis=0)
+        j_base = float(jnp.mean(base_ep))
+        std_base = float(jnp.std(base_ep))
         j_br = max(
             float(jnp.mean(jnp.sum(br_w_rew * discounts, axis=0))),
             float(jnp.mean(jnp.sum(br_f_rew * discounts, axis=0))),
         )
         eps_i = max(0.0, j_br - j_base)
+        # Reward-shift-invariant exploitability normalized by baseline episode return dispersion std(J_i)!
+        std_norm_i = eps_i / max(0.10, std_base)
 
         epsilons[a_name] = round(eps_i, 4)
+        std_norm_eps[a_name] = round(std_norm_i, 3)
         base_returns[a_name] = round(j_base, 3)
         br_returns[a_name] = round(j_br, 3)
         total_nashconv += eps_i
         total_abs_base += max(0.5, abs(j_base))
 
     norm_exploit_pct = (total_nashconv / max(1e-6, total_abs_base)) * 100.0
-    gate_status = "PASS" if norm_exploit_pct <= 12.0 else "WARN_HIGH_EXPLOITABILITY"
+    mean_std_norm = float(sum(std_norm_eps.values()) / max(1, len(std_norm_eps)))
+    gate_status = "PASS" if (norm_exploit_pct <= 12.0 and mean_std_norm <= 0.35) else "WARN_HIGH_EXPLOITABILITY"
     return {
+        "method": "approximate_ippo_best_response_stability",
         "discount_gamma": gamma,
         "nashconv_total": round(total_nashconv, 4),
         "mean_exploitability": round(total_nashconv / NUM_AGENTS, 4),
+        "mean_std_normalized_exploitability": round(mean_std_norm, 3),
         "normalized_exploitability_pct": round(norm_exploit_pct, 2),
         "gate_status": gate_status,
         "br_updates_per_agent": br_updates,
         "exploitability_by_agent": epsilons,
+        "std_normalized_exploitability_by_agent": std_norm_eps,
         "baseline_returns": base_returns,
         "best_response_returns": br_returns,
     }
@@ -339,17 +359,19 @@ def _collect_marl_rollouts_jit(
     posterior_particles: jnp.ndarray,
     archetype_w: jnp.ndarray,
     intervention: PolicyIntervention,
+    init_state_pool: MacroState,
     roll_key: jax.Array,
     horizon_quarters: int,
     num_envs: int,
 ):
-    """Module-level JIT rollout collector (compiles ONCE per (horizon, num_envs) across all seeds & do() interventions!)."""
+    """Module-level JIT rollout collector with Stage-1 initial-state sampling (H1) & Q40 V(s_T) bootstrap (M4)!"""
     n_post = posterior_particles.shape[0]
-    init_s = initial_state_2026_q4()
-    k_pidx, k_scan = jax.random.split(roll_key)
+    n_init = init_state_pool.quarter.shape[0]
+    k_pidx, k_sidx, k_scan, k_last = jax.random.split(roll_key, 4)
     p_idx = jax.random.randint(k_pidx, shape=(num_envs,), minval=0, maxval=n_post)
+    s_idx = jax.random.randint(k_sidx, shape=(num_envs,), minval=0, maxval=n_init)
     env_params = params_from_vector(posterior_particles[p_idx])
-    init_states = jax.tree.map(lambda x: jnp.broadcast_to(x[None, ...], (num_envs,) + x.shape), init_s)
+    init_states = jax.tree.map(lambda x: x[s_idx], init_state_pool)
     step_keys = jax.random.split(k_scan, horizon_quarters)
 
     def scan_step(states, step_k):
@@ -368,14 +390,29 @@ def _collect_marl_rollouts_jit(
         rewards = 0.25 * jax.vmap(lambda s1, s2, a, pr: compute_agent_rewards(s1, s2, a, pr, archetype_w))(
             states, next_states, actions, env_params
         )
+        # Time-limit truncation (NOT universe-ending terminal state): dones stay 0.0 and GAE bootstraps V(s_T)!
         dones = jnp.zeros((num_envs,), dtype=jnp.float32)
         return next_states, (obs, actions, log_probs, values, rewards, dones)
 
     final_states, (obs_t, act_t, lp_t, val_t, rew_t, done_t) = jax.lax.scan(
         scan_step, init_states, step_keys
     )
-    done_t = done_t.at[-1].set(1.0)
-    return RolloutBatch(obs=obs_t, actions=act_t, log_probs=lp_t, values=val_t, rewards=rew_t, dones=done_t), final_states
+    final_obs = jax.vmap(lambda st, pr, k: build_agent_observations(st, pr, k, intervention))(
+        final_states, env_params, jax.random.split(k_last, num_envs)
+    )
+    _, last_values = jax.vmap(lambda o: forward_all_agents(params_net, o))(final_obs)
+    return (
+        RolloutBatch(
+            obs=obs_t,
+            actions=act_t,
+            log_probs=lp_t,
+            values=val_t,
+            rewards=rew_t,
+            dones=done_t,
+            last_values=last_values,
+        ),
+        final_states,
+    )
 
 
 @functools.partial(jax.jit, static_argnames=("num_envs", "gamma", "gae_lambda", "clip_eps", "ppo_epochs", "num_minibatches"))
@@ -393,7 +430,7 @@ def _ppo_update_jit(
     ppo_epochs: int,
     num_minibatches: int,
 ):
-    """Module-level JIT PPO update (zero recompilations across seeds, archetypes, LRs & do() interventions!)."""
+    """Module-level JIT PPO update with proper time-limit bootstrap `V(s_T) = batch.last_values` (M4)!"""
     T = batch.rewards.shape[0]
 
     def gae_body(carry, t_inputs):
@@ -406,7 +443,7 @@ def _ppo_update_jit(
 
     init_carry = (
         jnp.zeros((num_envs, NUM_AGENTS), dtype=jnp.float32),
-        jnp.zeros((num_envs, NUM_AGENTS), dtype=jnp.float32),
+        batch.last_values,
     )
     _, adv_rev = jax.lax.scan(gae_body, init_carry, (batch.rewards[::-1], batch.values[::-1], batch.dones[::-1]))
     advantages = adv_rev[::-1]
@@ -482,11 +519,14 @@ def train_single_population_seed(
     init_team: ActorCriticParams | None = None,
     intervention: PolicyIntervention | None = None,
     run_nashconv: bool = True,
-    nashconv_br_updates: int = 30,
+    nashconv_br_updates: int = 45,
     nashconv_num_envs: int = 512,
+    init_state_pool: MacroState | None = None,
 ) -> Tuple[ActorCriticParams, Dict]:
     if intervention is None:
         intervention = no_intervention()
+    if init_state_pool is None:
+        init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
 
     key = jax.random.PRNGKey(seed)
     k_net, k_train = jax.random.split(key, 2)
@@ -504,7 +544,7 @@ def train_single_population_seed(
         ent_c = jnp.asarray(ent_coef_start + frac * (ent_coef_end - ent_coef_start), dtype=jnp.float32)
         lr_now = jnp.asarray(lr * (1.0 - 0.75 * frac), dtype=jnp.float32)
         batch, _ = _collect_marl_rollouts_jit(
-            team_params, posterior_particles, archetype_w, intervention, k_roll,
+            team_params, posterior_particles, archetype_w, intervention, init_state_pool, k_roll,
             horizon_quarters=horizon_quarters, num_envs=num_envs,
         )
         team_params, opt_state, (pg_l, v_l, ent_l, kl_l, mean_ret) = _ppo_update_jit(
@@ -524,7 +564,7 @@ def train_single_population_seed(
 
     k_diag, k_nc = jax.random.split(jax.random.fold_in(k_train, 555))
     final_batch, _ = _collect_marl_rollouts_jit(
-        team_params, posterior_particles, archetype_w, intervention, k_diag,
+        team_params, posterior_particles, archetype_w, intervention, init_state_pool, k_diag,
         horizon_quarters=horizon_quarters, num_envs=num_envs,
     )
     act_np = jax.device_get(final_batch.actions)
@@ -544,6 +584,7 @@ def train_single_population_seed(
             br_updates=nashconv_br_updates,
             intervention=intervention,
             hidden_dim=hidden_dim,
+            init_state_pool=init_state_pool,
         )
 
     return team_params, {
@@ -564,9 +605,10 @@ def train_marl_population(
     horizon_quarters: int = 40,
     num_envs: int = 2048,
     num_updates: int = 220,
-    nashconv_br_updates: int = 40,
+    nashconv_br_updates: int = 80,
     nashconv_num_envs: int = 1024,
     base_seed: int = 1000,
+    init_state_pool: MacroState | None = None,
 ) -> Tuple[ActorCriticParams, List[Dict]]:
     pop_list = []
     logs = []
@@ -581,6 +623,7 @@ def train_marl_population(
             run_nashconv=True,
             nashconv_br_updates=nashconv_br_updates,
             nashconv_num_envs=nashconv_num_envs,
+            init_state_pool=init_state_pool,
         )
         pop_list.append(tp)
         logs.append(log)
@@ -597,6 +640,7 @@ def finetune_population_under_intervention(
     num_envs: int = 512,
     finetune_updates: int = 30,
     base_seed: int = 7000,
+    init_state_pool: MacroState | None = None,
 ) -> ActorCriticParams:
     n_pop = jax.tree.leaves(base_population)[0].shape[0]
     adapted_list = []
@@ -609,12 +653,13 @@ def finetune_population_under_intervention(
             horizon_quarters=horizon_quarters,
             num_envs=num_envs,
             num_updates=finetune_updates,
-            lr=2.5e-4,
-            ent_coef_start=0.025,
-            ent_coef_end=0.015,
+            lr=1.2e-4,
+            ent_coef_start=0.020,
+            ent_coef_end=0.018,
             init_team=init_tp,
             intervention=intervention,
             run_nashconv=False,
+            init_state_pool=init_state_pool,
         )
         adapted_list.append(tp_adapted)
     return jax.tree.map(lambda *xs: jnp.stack(xs, axis=0), *adapted_list)

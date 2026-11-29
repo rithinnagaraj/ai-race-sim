@@ -1,0 +1,17 @@
+# Historical Calibration Series — Sources & Measurement Provenance
+
+`v5/data/historical_2022_2026.csv` contains 16 quarterly anchor observations (`2023-Q1` through `2026-Q4`) used in Stage 1A SMC calibration and Stage 1B in-model parameter-sensitivity checks.
+
+> [!IMPORTANT]
+> **Epistemic Disclosure:** Several 2025–2026 quarterly values are quarterly interpolations from semi-annual / annual public disclosures, and three columns (`us_code_math`, `hbm_adequacy`, `us_open_gap`) are **model-scale proxy indices** rather than raw market filings. In addition, structural equations in `sfc_physics.py` were developed with knowledge of 2022–2026 empirical trends; therefore Stage 1B is framed strictly as an **in-model parameter-only temporal holdout**, not an untouched out-of-sample forecast backtest.
+
+| Column | Type | Unit | Measurement Basis / Reference | SMC `sigma` |
+|---|---|---|---|---:|
+| `capex_annual` | Market Observable | `$B/yr` | Annualized combined Big-5 hyperscaler (MSFT, GOOGL, AMZN, META, ORCL) capital expenditures from quarterly SEC 10-Q/10-K filings & consensus run-rate tracking | `75.0` |
+| `gw_energized` | Market Observable | `GW` | Global commercial + hyperscale energized data-center IT load (IEA Electricity Reports, Synergy Research, SemiAnalysis DC power trackers; includes ~40 GW pre-2023 legacy base) | `10.5` |
+| `ai_revenue_annual` | Market Observable (estimated) | `$B/yr` | Annualized direct AI API, foundation-model subscription, and AI-attributable cloud inference/training revenue run-rate (public lab disclosures + cloud AI disclosures) | `38.0` |
+| `log_token_price` | Market Observable (indexed) | `log index` | Natural log of quality-adjusted frontier API $/MTok price normalized to `0.00` (`index = 1.0`) at `2026-Q4` (Epoch AI / Artificial Analysis inference cost trackers) | `0.40` |
+| `us_code_math` | Model Proxy Index | `0–10 index` | Monotone composite index mapping SWE-bench Verified, AIME/FrontierMath, and METR autonomous coding task-horizon doublings onto the model's `0–10` scale (`0.25` at GPT-3.5 Q4 2022 → `2.35` at late-2026 frontier) | `0.28` |
+| `hbm_adequacy` | Model Proxy Index | `ratio` | Ratio of available HBM3e/HBM4 packaging & stack supply to frontier accelerator demand (`1.0` = balanced, `<0.80` = allocation-constrained; SK Hynix/Micron/TSMC CoWoS utilization trackers) | `0.085` |
+| `us_open_gap` | Model Proxy Index | `index diff` | Capability gap on model scale between leading US closed frontier models and leading open-weight models (Llama/DeepSeek/Qwen/Mistral Elo & coding-benchmark lag) | `0.14` |
+| `displacement_rate` | Macro Estimate | `share` | Estimated cumulative net share of exposed white-collar/junior technical roles displaced without immediate reabsorption (BLS/entry-level SWE hiring & task-exposure studies) | `0.012` |

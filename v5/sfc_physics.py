@@ -117,6 +117,7 @@ def step_quarter(
     soft_jumps: bool = False,
     micro_feedback: Tuple[jnp.ndarray, jnp.ndarray] | None = None,
     intervention: PolicyIntervention | None = None,
+    historical_mode: bool = False,
 ) -> MacroState:
     if intervention is None:
         intervention = no_intervention()
@@ -152,8 +153,9 @@ def step_quarter(
         + macro_shock
         + 0.0022 * (s.gdp_ai_lift_pct - 0.45)
         - 0.009 * micro_def_in
-        - 0.012 * s.taiwan_trade_shock,
-        -0.065,
+        - 0.012 * s.taiwan_trade_shock
+        - 0.022 * s.catastrophic_failure,
+        -0.075,
         0.045,
     )
 
@@ -222,22 +224,23 @@ def step_quarter(
     # =========================================================================
     # 2. LEVERAGE-GATED NEOCLOUD / LAB-SOLVENCY DEBT-ROLLOVER CLIFF (SMOOTH!)
     # =========================================================================
-    # Gated by leverage_ratio so early low-debt 2023 never triggers false-positive cliffs,
-    # while post-2026 leveraged buildout genuinely hits the cliff under ROI shortfalls or stagflation!
+    # Recalibrated center (0.19) & lev_gate (0.50) so baseline Q4 2026 starts calm (~0.008),
+    # while FOMO overbuild + ROI misses / rate spikes / Taiwan stagflation endogenously trigger credit cliffs!
     nominal_rate_now = jnp.maximum(0.005, real_rate + inflation_rate + sovereign_term_premium)
-    lev_gate = jax.nn.sigmoid((d["leverage_ratio"] - 0.62) * 6.5)
-    rate_stress = jnp.maximum(0.0, nominal_rate_now - 0.050) * 10.5
-    solvency_deficit = jnp.maximum(0.0, 0.78 - d["roi_coverage"])
-    circ_leverage_excess = jnp.maximum(0.0, d["leverage_ratio"] - 0.85) * (s.circular_financing_stock / 900.0)
+    lev_gate = jax.nn.sigmoid((d["leverage_ratio"] - 0.50) * 6.0)
+    rate_stress = jnp.maximum(0.0, nominal_rate_now - 0.048) * 10.5
+    solvency_deficit = jnp.maximum(0.0, 0.85 - d["roi_coverage"])
+    circ_leverage_excess = jnp.maximum(0.0, d["leverage_ratio"] - 0.58) * (s.circular_financing_stock / 500.0)
     raw_refi_index = (
         lev_gate * p.credit_crunch_sensitivity * (0.55 * solvency_deficit + 0.48 * rate_stress + 0.24 * circ_leverage_excess)
         + 0.32 * micro_def_in
-        + 0.18 * a_fin[3] * lev_gate
+        + 0.16 * a_fin[3] * lev_gate
         + 0.14 * s.taiwan_trade_shock * lev_gate
-        - 0.12 * a_mid[1]
+        + 0.22 * s.catastrophic_failure
+        - 0.10 * a_mid[1]
     )
-    # Steep smooth logistic sigmoid (~2.5% transition band) centered at 0.26
-    refinancing_cliff_stress = jax.nn.sigmoid((raw_refi_index - 0.26) / 0.025)
+    # Smooth logistic sigmoid centered at 0.19 (width 0.032)
+    refinancing_cliff_stress = jax.nn.sigmoid((raw_refi_index - 0.19) / 0.032)
 
     # =========================================================================
     # 3. HAWKES SELF-EXCITING CRISIS JUMPS (FINANCIAL, CYBER/BIO, DUAL TAIWAN)
@@ -280,7 +283,12 @@ def step_quarter(
     p_geo = (1.0 - jnp.exp(-hawkes_geo)) * (1.0 - s.taiwan_ruptured)
 
     u_jumps = jax.random.uniform(keys[3], shape=(3,), dtype=jnp.float32)
-    if soft_jumps:
+    if historical_mode:
+        # Suppress unobserved 2023-2026 crisis jumps cleanly during historical calibration
+        fin_jump = jnp.asarray(0.0, dtype=jnp.float32)
+        cyb_jump = jnp.asarray(0.0, dtype=jnp.float32)
+        taiwan_jump = jnp.asarray(0.0, dtype=jnp.float32)
+    elif soft_jumps:
         fin_jump = p_fin
         cyb_jump = p_cyb
         taiwan_jump = p_geo
@@ -331,19 +339,27 @@ def step_quarter(
     btm_or_moratorium_gw = post_2026_branch * grid_regime_state * (
         2.0 + 1.2 * intervention.allied_fab_subsidy_boost * (grid_regime_state > 0.0).astype(jnp.float32)
     )
-    # Active construction projects face cancellation/mothballing during credit freezes or Taiwan hardware ruptures!
+    # Active construction projects face cancellation/mothballing during credit freezes, Taiwan shocks, or catastrophe!
     exec_completion_mult = jnp.clip(
-        1.0 - 0.35 * fin_jump - 0.25 * refinancing_cliff_stress - 0.30 * taiwan_trade_shock - 0.18 * a_fin[3],
-        0.25,
+        1.0
+        - 0.35 * fin_jump
+        - 0.25 * refinancing_cliff_stress
+        - 0.30 * taiwan_trade_shock
+        - 0.18 * a_fin[3]
+        - 0.55 * s.catastrophic_failure,
+        0.15,
         1.0,
     )
     gw_completed = jnp.maximum(0.0, s.gw_pipeline[0] * permitting_yield * exec_completion_mult + btm_or_moratorium_gw)
-    gw_energized = jnp.maximum(20.0, s.gw_energized + gw_completed)
+    # Realistic quarterly DC retirement/decommissioning (~1.4%/yr normal + mothballing under busts/catastrophe)
+    gw_retired = (0.0035 + 0.012 * fin_jump + 0.025 * s.catastrophic_failure) * s.gw_energized
+    gw_energized = jnp.maximum(15.0, s.gw_energized + gw_completed - gw_retired)
 
-    capex_action_mult = 1.15 * a_fin[0] + 1.00 * a_fin[1] + 0.84 * a_fin[2] + 0.58 * a_fin[3]
+    # Strictly driven by realized `capex_annual` (no separate `capex_action_mult` distortion & 0.0 GW floor!)
     new_gw_commit = jnp.clip(
-        (s.capex_annual / 105.0) * capex_action_mult * (1.0 - 0.40 * fin_jump - 0.25 * refinancing_cliff_stress),
-        1.5,
+        (s.capex_annual / 105.0)
+        * (1.0 - 0.40 * fin_jump - 0.25 * refinancing_cliff_stress - 0.65 * s.catastrophic_failure),
+        0.0,
         20.0,
     )
     gw_pipeline = jnp.concatenate([s.gw_pipeline[1:], new_gw_commit[None]])
@@ -386,8 +402,13 @@ def step_quarter(
 
     emergency_fab = 1.0 + 0.65 * taiwan_ruptured
     new_allied_fab = jnp.clip(
-        0.022 * capex_action_mult * emergency_fab * subsidy_mult * (1.0 + 0.25 * a_mid[0]),
-        0.005,
+        0.022
+        * (s.capex_annual / 650.0)
+        * emergency_fab
+        * subsidy_mult
+        * (1.0 + 0.25 * a_mid[0])
+        * (1.0 - 0.50 * s.catastrophic_failure),
+        0.0,
         0.10,
     )
     new_china_fab = jnp.clip(
@@ -406,8 +427,10 @@ def step_quarter(
         + 235.0 * lev_gate * jnp.maximum(0.0, 0.85 - d["roi_coverage"]) * p.credit_crunch_sensitivity
         + 130.0 * jnp.maximum(0.0, d["leverage_ratio"] - 0.75)
         + 240.0 * refinancing_cliff_stress
+        + 110.0 * a_fin[3]  # Declaring a credit freeze signals borrower distress to bond markets
         + 240.0 * fin_jump
         + 210.0 * taiwan_jump
+        + 420.0 * s.catastrophic_failure
         + 1350.0 * jnp.maximum(0.0, -macro_gap)
         + 210.0 * micro_def_in,
         78.0,
@@ -418,7 +441,6 @@ def step_quarter(
     max_refinancing_cliff = jnp.maximum(s.max_refinancing_cliff, refinancing_cliff_stress)
 
     # Calibrated Capex S-curve: hits ~$360B Q8 & ~$800B Q16, decelerates smoothly under balance-sheet gravity
-    # around $1.1-$1.8T/yr instead of hitting $3,200B ceiling!
     scurve_capex = 1.0 / (1.0 + jnp.power(s.capex_annual / 920.0, 1.85))
     fcf_gravity = 0.035 * jnp.maximum(0.0, -d["hyperscaler_net_fcf"] / 400.0)
     capex_growth = (
@@ -430,11 +452,12 @@ def step_quarter(
         - 0.13 * fin_jump
         - 0.11 * refinancing_cliff_stress
         - 0.12 * taiwan_jump
+        - 0.28 * s.catastrophic_failure
         + 0.022 * a_mid[1]
         + 0.022 * jnp.clip(d["roi_coverage"] - 1.0, 0.0, 1.0)
         - 0.22 * jnp.maximum(0.0, nominal_rate_now - 0.060)
     )
-    capex_annual = jnp.clip(s.capex_annual * (1.0 + capex_growth), 120.0, 2800.0)
+    capex_annual = jnp.clip(s.capex_annual * (1.0 + capex_growth), 80.0, 2800.0)
     peak_capex = jnp.maximum(s.peak_capex_annual, capex_annual)
     curr_dd = (peak_capex - capex_annual) / jnp.maximum(1.0, peak_capex)
     max_capex_dd = jnp.maximum(s.max_capex_drawdown, curr_dd)
@@ -456,18 +479,19 @@ def step_quarter(
     hbm_adequacy = jnp.clip(s.hbm_adequacy + hbm_delta, 0.28, 1.12)
 
     global_wafer = wafer_tsmc + wafer_allied + 0.55 * wafer_china
-    # Calibrated physical GPU shipment ceiling so $800B-$980B capex genuinely ships marginal GPUs
+    # Strict spending-to-shipment accounting: financial_ship scales purely from realized capex_annual!
     physical_ceil = jnp.minimum(global_wafer * 32.0, (gw_energized / 3.4) * hbm_adequacy)
-    financial_ship = (capex_annual / 42.0) * capex_action_mult
-    new_gpu_ship = jnp.maximum(1.0, jnp.minimum(physical_ceil, financial_ship))
+    financial_ship = capex_annual / 42.0
+    new_gpu_ship = jnp.maximum(0.5, jnp.minimum(physical_ceil, financial_ship))
     gpu_vintages = jnp.concatenate([s.gpu_vintages[1:], new_gpu_ship[None]])
 
+    # Strict Stock-Flow Conservation: 100% of quarterly funding gap enters ai_debt_stock (no 15% disappearing leak!)
     q_fcf_gap = jnp.maximum(0.0, -d["hyperscaler_net_fcf"]) * dt
     debt_repay = (
         jnp.maximum(0.0, d["hyperscaler_net_fcf"]) * dt * 0.35
         + (0.16 * fin_jump + 0.06 * refinancing_cliff_stress) * s.ai_debt_stock
     )
-    ai_debt = jnp.clip(s.ai_debt_stock + 0.85 * q_fcf_gap - debt_repay, 20.0, 4000.0)
+    ai_debt = jnp.clip(s.ai_debt_stock + 1.00 * q_fcf_gap - debt_repay, 20.0, 4000.0)
 
     # Capex-linked vendor/SPV circular financing (smoothly builds $30B -> ~$260B across 2023-2026!)
     circ_build = (0.08 * (capex_annual / 650.0) * s.circular_financing_stock + 12.0 * (capex_annual / 500.0)) * a_fin[0]
@@ -528,10 +552,10 @@ def step_quarter(
     total_fleet = jnp.sum(gpu_vintages)
     raw_target_rev = (
         (dev_consumer_rev + enterprise_rev) * price_rev_factor * monetization_margin + phys_rev
-    ) * (1.0 + 2.8 * macro_gap) * (1.0 - 0.22 * taiwan_trade_shock) * (1.0 - 0.10 * refinancing_cliff_stress)
-    # Smooth CES serving-capacity ceiling: slashing capex starves GPU fleet & caps realizable cloud AI revenue!
+    ) * (1.0 + 2.8 * macro_gap) * (1.0 - 0.22 * taiwan_trade_shock) * (1.0 - 0.10 * refinancing_cliff_stress) * (1.0 - 0.10 * a_fin[3]) * (1.0 - 0.45 * s.catastrophic_failure)
+    # Smooth CES serving-capacity ceiling (~78% utilization at Q4 2026): slashing capex genuinely caps cloud AI revenue!
     serving_cap_rev = (
-        4.8
+        3.9
         * total_fleet
         * jnp.maximum(0.25, s.inference_share)
         * d["power_adequacy"]
@@ -542,7 +566,12 @@ def step_quarter(
         1.0 / 3.0,
     )
     ai_revenue = jnp.clip(0.64 * s.ai_revenue_annual + 0.36 * jnp.maximum(15.0, target_rev), 15.0, 6800.0)
-    core_fcf_growth = 0.013 * (1.0 / (1.0 + (s.core_fcf_annual / 1200.0) ** 2)) + 0.45 * macro_gap - 0.025 * taiwan_trade_shock
+    core_fcf_growth = (
+        0.013 * (1.0 / (1.0 + (s.core_fcf_annual / 1200.0) ** 2))
+        + 0.45 * macro_gap
+        - 0.025 * taiwan_trade_shock
+        - 0.020 * a_fin[3]  # Take-or-pay GPU/DC cancellation & stranded-asset write-down
+    )
     core_fcf = jnp.clip(s.core_fcf_annual * (1.0 + core_fcf_growth), 200.0, 1900.0)
 
     # Equilibrium-tracking power demand (hits ~121 GW / ~13 GW shortfall at Q16; edge optimization saves DC power)
@@ -570,9 +599,11 @@ def step_quarter(
     # =========================================================================
     next_power_adeq = jnp.clip(gw_energized / jnp.maximum(1.0, gw_demand), 0.35, 1.35)
 
-    # Channel A Taiwan frontier compute shock uses PRE-RUPTURE TSMC dependency (full ~33% frontier hit!)
+    # Channel A Taiwan frontier compute shock uses PRE-RUPTURE TSMC dependency — applied symmetrically
+    # to both `prev_net_train` and `curr_net_train` (ZERO repeated growth double-counting!)
+    prev_us_compute_avail = 1.0 - 0.45 * s.taiwan_frontier_shock * pre_rupture_tsmc_dep
     us_compute_avail = 1.0 - 0.45 * taiwan_frontier_shock * pre_rupture_tsmc_dep
-    prev_net_train = jnp.maximum(0.1, d["total_fleet"] * (1.0 - s.inference_share) * d["power_adequacy"])
+    prev_net_train = jnp.maximum(0.1, d["total_fleet"] * (1.0 - s.inference_share) * d["power_adequacy"] * prev_us_compute_avail)
     curr_net_train = jnp.maximum(0.1, total_fleet * (1.0 - inference_share) * next_power_adeq * us_compute_avail)
 
     # Discrete algorithmic paradigm-jump hazard (active strictly post-2026!)
@@ -611,6 +642,8 @@ def step_quarter(
         * (1.0 - 0.28 * intervention.compute_licensing_cap)
         # Binding pre-deployment safety eval gate imposes BOTH fixed red-teaming/audit lag & conditional alignment hold!
         * (1.0 - 0.14 * intervention.safety_eval_gate_level * (0.45 + 0.55 * (1.0 - s.alignment_assurance)))
+        # Post-catastrophe emergency global frontier training moratorium (-72%)!
+        * (1.0 - 0.72 * s.catastrophic_failure)
     )
     tech_noise = jnp.clip(1.0 + sample_student_t4(keys[5]) * 0.22, 0.12, 1.90)
 
@@ -623,30 +656,31 @@ def step_quarter(
         s.cap_us_closed[CAP_AI_RD] - 4.0, 0.0, 2.5
     )
 
-    base_drive = scale_delta * lab_effort * gov_throttle * tech_noise * rsi_boost * effective_ceiling_brake * us_compute_avail
+    # Zero double-counting: `us_compute_avail` already enters `curr_net_train` above (not multiplied a second time here!)
+    base_drive = scale_delta * lab_effort * gov_throttle * tech_noise * rsi_boost * effective_ceiling_brake
 
     agency_damp = jnp.where(s.cap_us_closed[CAP_AGENCY] > 3.8, 0.72, 1.0)
     rd_bridge = 0.42 + 0.92 * p.rlvr_to_rd_generalization
-    rd_damp = jnp.where((s.cap_us_closed[CAP_AI_RD] > 5.5) & (rsi_activated < 0.5), 0.62, 1.0)
     phys_damp = jnp.where(s.cap_us_closed[CAP_PHYS_WETLAB] > 2.8, 0.68, 0.84) * (0.85 + 0.30 * next_power_adeq)
 
     axis_gains = jnp.asarray([
         1.26,
         0.98 * agency_damp,
-        rd_bridge * rd_damp,
+        rd_bridge,
         1.04,
         0.78 * phys_damp,
     ], dtype=jnp.float32)
     axis_caps = jnp.asarray([10.0, 10.0, 10.0, 10.0, 9.2], dtype=jnp.float32)
     cap_us_closed = jnp.clip(s.cap_us_closed + base_drive * axis_gains, 0.0, axis_caps)
 
+    # Natural frontier-release decay (0.93) prevents deterministic ratchet to cap 2.2
     overhang_delta = (
-        0.04 * a_us[0] + 0.02 * a_us[1] - 0.03 * a_us[2] + 0.08 * a_us[3]
-        + 0.05 * rsi_activated
+        0.035 * a_us[0] + 0.015 * a_us[1] - 0.035 * a_us[2] + 0.065 * a_us[3]
+        + 0.04 * rsi_activated
         - 0.04 * s.treaty_strength
         - 0.03 * intervention.safety_eval_gate_level
     )
-    us_overhang = jnp.clip(s.us_internal_overhang + overhang_delta, 0.05, 2.2)
+    us_overhang = jnp.clip(0.93 * s.us_internal_overhang + overhang_delta, 0.05, 2.0)
 
     # Binding Mechanistic Organizational & Embodiment Readiness -> Broad AGI milestone
     # No free intercept: requires BOTH real enterprise diffusion AND physical/wetlab embodiment!
@@ -753,13 +787,13 @@ def step_quarter(
         + 0.008 * a_mid[2]  # EU regulatory audits nudge compliance/alignment marginally
         + 0.015 * intervention.safety_eval_gate_level
     )
+    # Mechanistic alignment erosion (zero flat unconditional decay constant!)
     align_erosion = (
-        0.010
-        + 0.045 * base_drive
-        + 0.032 * rsi_activated
-        + 0.012 * s.us_internal_overhang
-        + 0.085 * cyb_jump
-        + 0.020 * pjump_event
+        0.065 * base_drive
+        + 0.022 * rsi_activated
+        + 0.008 * s.us_internal_overhang
+        + 0.055 * cyb_jump
+        + 0.015 * pjump_event
     )
     alignment_assurance = jnp.clip(s.alignment_assurance + align_gain - align_erosion, 0.02, 0.96)
 
@@ -769,23 +803,26 @@ def step_quarter(
         0.96,
     )
 
-    cat_cond_1 = cyb_jump * jax.nn.sigmoid((cap_us_closed[CAP_CYBER_BIO] - 4.8) * 4.0) * jax.nn.sigmoid(
-        (0.28 - alignment_assurance) * 16.0
+    # Smooth probabilistic severity hazard (no 100%-certain cliff turning every routine cyber incident into apocalypse!)
+    p_cat_1 = (
+        cyb_jump
+        * 0.24
+        * jax.nn.sigmoid((cap_us_closed[CAP_CYBER_BIO] - 4.8) * 3.0)
+        * jax.nn.sigmoid((0.30 - alignment_assurance) * 12.0)
     )
-    cat_cond_2 = rsi_activated * jax.nn.sigmoid((cap_us_closed[CAP_AI_RD] - 6.2) * 4.0) * jax.nn.sigmoid(
-        (0.22 - alignment_assurance) * 16.0
-    ) * 0.18
-    if soft_jumps:
-        cat_trig = jnp.clip(cat_cond_1 + cat_cond_2, 0.0, 1.0)
+    p_cat_2 = (
+        rsi_activated
+        * 0.14
+        * jax.nn.sigmoid((cap_us_closed[CAP_AI_RD] - 6.2) * 3.0)
+        * jax.nn.sigmoid((0.24 - alignment_assurance) * 12.0)
+    )
+    p_cat_total = jnp.clip(1.0 - (1.0 - p_cat_1) * (1.0 - p_cat_2), 0.0, 1.0)
+    if historical_mode:
+        cat_trig = jnp.asarray(0.0, dtype=jnp.float32)
+    elif soft_jumps:
+        cat_trig = p_cat_total
     else:
-        c1 = (cyb_jump > 0.5) & (cap_us_closed[CAP_CYBER_BIO] >= 4.8) & (alignment_assurance <= 0.28)
-        c2 = (
-            (rsi_activated > 0.5)
-            & (cap_us_closed[CAP_AI_RD] >= 6.2)
-            & (alignment_assurance <= 0.22)
-            & (jax.random.uniform(keys[7], dtype=jnp.float32) < 0.18)
-        )
-        cat_trig = (c1 | c2).astype(jnp.float32)
+        cat_trig = (jax.random.uniform(keys[7], dtype=jnp.float32) < p_cat_total).astype(jnp.float32)
     catastrophic_failure = jnp.clip(s.catastrophic_failure + cat_trig, 0.0, 1.0)
 
     # Calibrated Velocity-Coupled Labor Displacement (hits ~3.5% Q16, ~10-18% 10yr baseline, NEVER pins at 45%!)
@@ -841,15 +878,17 @@ def step_quarter(
         - gdp_credit_drag
         - gdp_energy_drag_pct
         - gdp_taiwan_drag_pct
+        - 3.20 * catastrophic_failure
         - 0.55 * jnp.maximum(0.0, s.public_backlash - 0.65)
     )
-    gdp_lift = jnp.clip(0.75 * s.gdp_ai_lift_pct + 0.25 * target_gdp_lift, -3.5, 6.2)
+    gdp_lift = jnp.clip(0.75 * s.gdp_ai_lift_pct + 0.25 * target_gdp_lift, -4.5, 6.2)
 
     backlash_target = jnp.clip(
         0.12
         + 2.05 * displacement_rate
         + 0.68 * jnp.maximum(0.0, elec_price - 1.05)
         + 0.14 * jnp.minimum(3.0, major_incidents)
+        + 0.45 * catastrophic_failure
         + 0.45 * jnp.maximum(0.0, next_micro_gini - 0.24)
         - 0.08 * a_mid[2]
         - 0.14 * jnp.maximum(0.0, gdp_lift - 0.8),
@@ -863,6 +902,7 @@ def step_quarter(
         - 0.26 * us_political_stance
         + 0.32 * public_backlash
         + 0.14 * jnp.minimum(3.0, major_incidents)
+        + 0.45 * catastrophic_failure
         + 0.18 * a_gov[2]
         + 0.26 * a_gov[3]
         - 0.20 * a_gov[0]
@@ -1061,14 +1101,15 @@ def build_agent_observations(
         s.us_political_stance,
     ], dtype=jnp.float32)
 
+    # Strict bounded observability: 0.0 channels receive pure Gaussian noise (truly hidden private state!)
     vis_mask = jnp.asarray([
-        [1.0, 1.0, 1.0, 0.8],
-        [0.2, 0.3, 0.2, 0.8],
-        [0.1, 0.3, 0.0, 0.6],
-        [0.25, 0.2, 0.1, 0.6],
-        [0.8, 0.7, 0.8, 1.0],
-        [0.15, 0.3, 0.1, 0.6],
-        [0.7, 1.0, 0.9, 0.7],
+        [1.0, 1.0, 1.0, 0.8],   # us_closed_labs: sees own overhang, alignment, infosec
+        [0.0, 0.25, 0.0, 0.8],  # hyperscaler_finance: blind to lab overhang & infosec
+        [0.0, 0.20, 0.0, 0.6],  # open_disruptors: blind to US internal overhang & infosec
+        [0.0, 0.0, 0.0, 0.6],   # china_state_stack: blind to US internal overhang, alignment & infosec
+        [0.8, 0.75, 0.8, 1.0],  # us_regulators: sees domestic oversight channels
+        [0.0, 0.25, 0.0, 0.6],  # middle_powers: blind to US internal overhang & infosec
+        [0.7, 1.0, 0.9, 0.7],   # safety_defenders: sees alignment & security channels
     ], dtype=jnp.float32)
 
     priv_obs = vis_mask * priv_raw[None, :] + (1.0 - vis_mask) * noise
@@ -1082,6 +1123,10 @@ def compute_agent_rewards(
     p: Params,
     archetype_w: jnp.ndarray | None = None,
 ) -> jnp.ndarray:
+    """
+    Pure state-transition rewards for all 7 strategic actors (except one explicitly documented
+    domestic political-alignment preference in `r_gov` tied to `us_political_stance`).
+    """
     if archetype_w is None:
         w_race, w_safe, w_fomo, w_hawk, w_pop = 1.0, 1.0, 1.0, 1.0, 1.0
     else:
@@ -1095,30 +1140,25 @@ def compute_agent_rewards(
     new_taiwan = next_s.taiwan_ruptured - prev_s.taiwan_ruptured
     new_cat = next_s.catastrophic_failure - prev_s.catastrophic_failure
 
-    monetize_bonus = ((actions[0] == 2).astype(jnp.float32)) * (0.28 * jnp.maximum(0.0, 1.15 - d["roi_coverage"]))
     r_us = (
         0.42 * w_race * d["us_china_gap"]
         + 0.32 * w_race * d["us_open_gap"]
-        + 0.45 * (next_s.ai_revenue_annual - prev_s.ai_revenue_annual) / 80.0
+        + 0.50 * (next_s.ai_revenue_annual - prev_s.ai_revenue_annual) / 80.0
         + 0.25 * w_race * (d["us_mean"] - mean_cap(prev_s.cap_us_closed))
         + 0.30 * w_safe * next_s.alignment_assurance
-        + monetize_bonus
         - 0.65 * new_bust
         - 0.30 * next_s.refinancing_cliff_stress
         - 0.85 * w_safe * new_inc
         - 5.0 * new_cat
     )
 
-    unnecessary_freeze = ((actions[1] == 3).astype(jnp.float32)) * jax.nn.sigmoid((280.0 - next_s.credit_spread_bps) / 40.0)
     r_fin = (
-        0.65 * (2.0 - w_fomo) * jnp.clip(d["roi_coverage"] - 0.80, -0.9, 1.2)
-        + 0.55 * w_fomo * jnp.log1p(next_s.ai_revenue_annual / 220.0)
-        + 0.45 * w_fomo * (next_s.ai_revenue_annual - prev_s.ai_revenue_annual) / 70.0
-        + 0.22 * w_fomo * jnp.clip(d["us_china_gap"], -0.8, 1.2)
-        + 0.22 * (2.0 - w_fomo) * jnp.clip(d["hyperscaler_net_fcf"] / 450.0, -1.2, 1.0)
-        # Fixed inverted w_fomo sign: frugal agents care more about power-shortfall waste than FOMO racers!
-        - 0.25 * (2.0 - w_fomo) * jnp.minimum(1.5, d["power_shortfall"] / 35.0)
-        - 0.50 * unnecessary_freeze
+        0.42 * (2.0 - w_fomo) * jnp.clip(d["roi_coverage"] - 0.80, -0.9, 1.2)
+        + 0.62 * w_fomo * jnp.log1p(next_s.ai_revenue_annual / 220.0)
+        + 0.52 * w_fomo * (next_s.ai_revenue_annual - prev_s.ai_revenue_annual) / 70.0
+        + 0.26 * w_fomo * jnp.clip(d["us_china_gap"], -0.8, 1.2)
+        + 0.20 * (2.0 - w_fomo) * jnp.clip(d["hyperscaler_net_fcf"] / 450.0, -1.2, 1.0)
+        - 0.22 * (2.0 - w_fomo) * jnp.minimum(1.5, d["power_shortfall"] / 35.0)
         - 0.55 * jnp.maximum(0.0, next_s.credit_spread_bps - 250.0) / 220.0
         - 0.55 * next_s.refinancing_cliff_stress
         - 1.30 * new_bust
@@ -1126,18 +1166,16 @@ def compute_agent_rewards(
         - 4.0 * new_cat
     )
 
-    # Zero hardcoded action bribes: all 4 open_disruptors actions compete via genuine physical/economic channels!
-    is_hybrid_open = (actions[2] == 1).astype(jnp.float32)
+    # Pure state-driven `r_open` wired to `archetype_w` so open-weight strategies vary genuinely across archetypes!
     r_open = (
-        0.55 * (d["open_mean"] - mean_cap(prev_s.cap_open_global))
-        - 0.45 * jnp.maximum(0.0, d["us_open_gap"])
-        + 0.50 * next_s.enterprise_adoption
-        + 0.20 * (next_s.hbm_adequacy - prev_s.hbm_adequacy) * 4.0
-        - (0.45 - 0.20 * is_hybrid_open) * jnp.maximum(0.0, next_s.governance_bindingness - 0.62)
+        0.55 * w_race * (d["open_mean"] - mean_cap(prev_s.cap_open_global))
+        - 0.45 * w_race * jnp.maximum(0.0, d["us_open_gap"])
+        + 0.55 * (2.0 - w_race * 0.5) * next_s.enterprise_adoption
+        + 0.22 * (next_s.hbm_adequacy - prev_s.hbm_adequacy) * 4.0
+        - 0.50 * w_safe * jnp.maximum(0.0, next_s.governance_bindingness - 0.58)
         - 3.0 * new_cat
     )
 
-    # Remove arbitrary wafer stock bribe; reward capability growth, closing US gap, open-ecosystem share, & avoiding GDP shock
     r_cn = (
         0.65 * (d["china_mean"] - mean_cap(prev_s.cap_china_sovereign))
         - 0.60 * w_hawk * jnp.maximum(0.0, d["us_china_gap"])
@@ -1148,7 +1186,7 @@ def compute_agent_rewards(
         - 4.0 * new_cat
     )
 
-    # Balanced US regulator reward: fixed GDP scaling, political alignment with us_political_stance, & w_safe scaling
+    # US regulator reward (includes one explicit institutional political-stance preference term for a_gov[0]/[3])
     gov_safe_scale = 0.55 + 0.45 * w_safe
     r_gov = (
         0.38 * (2.0 - w_pop) * next_s.gdp_ai_lift_pct * 0.45

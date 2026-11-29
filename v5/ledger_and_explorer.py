@@ -9,12 +9,14 @@ Red-Team Fixes Applied:
 
 from __future__ import annotations
 import json
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Tuple
 import numpy as np
 
 from config import (
+    ENGINE_VERSION,
     PARAM_NAMES,
     NUM_SMC_PARAMS,
     WORLDVIEW_NAMES,
@@ -23,45 +25,69 @@ from config import (
 )
 from clustering_and_sobol import EVAL_FEATURE_NAMES
 
-LEDGER_SERIES_SPEC: Tuple[Tuple[str, str, str, float, str], ...] = (
-    ("capex_annual",      "Big-5 AI Capex",              "$B/yr",  1000.0, ">="),
-    ("ai_revenue_annual", "Direct AI Cloud/API Revenue", "$B/yr",   450.0, ">="),
-    ("gw_energized",      "Global Energized DC Power",   "GW",      160.0, ">="),
-    ("us_open_gap",       "US-Closed vs Open-Weight Gap","index",     0.35, "<="),
-    ("hbm_adequacy",      "HBM Memory Adequacy",         "index",     0.85, ">="),
-    ("credit_spread_bps", "AI / Neocloud Credit Spread", "bps",     260.0, ">="),
+# (key, label, unit, threshold, direction, observability_class)
+LEDGER_SERIES_SPEC: Tuple[Tuple[str, str, str, float, str, str], ...] = (
+    ("capex_annual",      "Big-5 AI Capex",              "$B/yr",  1000.0, ">=", "market_observable"),
+    ("ai_revenue_annual", "Direct AI Cloud/API Revenue", "$B/yr",   450.0, ">=", "market_observable"),
+    ("gw_energized",      "Global Energized DC Power",   "GW",      160.0, ">=", "market_observable"),
+    ("credit_spread_bps", "AI / Neocloud Credit Spread", "bps",     260.0, ">=", "market_observable"),
+    ("us_open_gap",       "US-Closed vs Open-Weight Gap","index",     0.35, "<=", "model_proxy_index"),
+    ("hbm_adequacy",      "HBM Memory Adequacy",         "index",     0.85, ">=", "model_proxy_index"),
 )
 
-# All 9 parameters modulated across any of the 5 Worldview Presets
+# All 8 external worldview-modulated parameters (SMC params stay fixed at fitted posterior!)
 EXPLORER_PARAMS: Tuple[str, ...] = (
     "paradigm_ceiling",
     "taiwan_base_hazard",
-    "enterprise_overhead_mult",
-    "china_indigenization_rate",
-    "paradigm_jump_hazard",
     "rlvr_to_rd_generalization",
-    "algo_efficiency_rate",
+    "paradigm_jump_hazard",
+    "credit_crunch_sensitivity",
     "safety_defense_scaling",
     "cyber_offense_asymmetry",
     "espionage_leak_rate",
-    "grid_fab_lead_friction",
 )
+
+
+def _resolve_git_sha() -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(Path(__file__).resolve().parent),
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or "unknown"
+    except Exception:
+        return "unknown"
 
 
 def build_prediction_ledger(
     q_snapshots_8q: np.ndarray,
-    model_version: str = "v5.1",
+    model_version: str = ENGINE_VERSION,
     worldview: str = "empirical_baseline",
-    git_sha: str = "uncommitted",
+    git_sha: str | None = None,
 ) -> Dict:
     n_samples = int(q_snapshots_8q.shape[0])
     created_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    resolved_sha = git_sha if git_sha is not None else _resolve_git_sha()
+
+    # Column mapping in `q_snapshots_8q`:
+    # [0: capex_annual, 1: ai_revenue_annual, 2: gw_energized, 3: us_open_gap, 4: hbm_adequacy, 5: credit_spread_bps]
+    snap_col_by_key = {
+        "capex_annual": 0,
+        "ai_revenue_annual": 1,
+        "gw_energized": 2,
+        "us_open_gap": 3,
+        "hbm_adequacy": 4,
+        "credit_spread_bps": 5,
+    }
 
     horizons_out = {}
     for label, q_idx, target_quarter in (("12m", 3, "2027-Q4"), ("24m", 7, "2028-Q4")):
         series_map = {}
         binary_events = []
-        for s_idx, (key, name, unit, thresh, direction) in enumerate(LEDGER_SERIES_SPEC):
+        for key, name, unit, thresh, direction, obs_cls in LEDGER_SERIES_SPEC:
+            s_idx = snap_col_by_key[key]
             vals = np.asarray(q_snapshots_8q[:, q_idx, s_idx], dtype=np.float64)
             p10, p25, p50, p75, p90 = [float(np.percentile(vals, q)) for q in (10, 25, 50, 75, 90)]
             if direction == ">=":
@@ -77,6 +103,7 @@ def build_prediction_ledger(
             series_map[key] = {
                 "label": name,
                 "unit": unit,
+                "observability_class": obs_cls,
                 "target_quarter": target_quarter,
                 "mean": round(float(vals.mean()), 3),
                 "std": round(float(vals.std()), 3),
@@ -91,6 +118,7 @@ def build_prediction_ledger(
             binary_events.append({
                 "event_id": f"{label}_{key}",
                 "series_key": key,
+                "observability_class": obs_cls,
                 "target_quarter": target_quarter,
                 "description": event_desc,
                 "threshold": thresh,
@@ -105,10 +133,10 @@ def build_prediction_ledger(
         }
 
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "model_version": model_version,
         "worldview": worldview,
-        "git_sha": git_sha,
+        "git_sha": resolved_sha,
         "created_utc": created_utc,
         "n_ensemble_rollouts": n_samples,
         "horizons": horizons_out,
@@ -121,25 +149,29 @@ def export_prediction_ledger(ledger: Dict, results_dir: Path) -> Tuple[Path, Pat
     json_path.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
 
     lines = [
-        "# AI Race `v5.1` Falsifiable 12- & 24-Month Prediction Ledger\n\n",
+        f"# AI Race `{ledger['model_version']}` Falsifiable 12- & 24-Month Prediction Ledger\n\n",
         f"- **Model:** `{ledger['model_version']}` | **Worldview:** `{ledger['worldview']}` | "
-        f"**Ensemble N:** `{ledger['n_ensemble_rollouts']:,}` | **Created (UTC):** `{ledger['created_utc']}`\n",
-        "- **Scoring:** `python scripts/score_ledger.py --ledger <path>/prediction_ledger.json --actuals actuals.json`\n\n",
+        f"**Git SHA:** `{ledger['git_sha']}` | **Ensemble N:** `{ledger['n_ensemble_rollouts']:,}` | "
+        f"**Created (UTC):** `{ledger['created_utc']}`\n",
+        "- **Scoring:** `python scripts/score_ledger.py --ledger <path>/prediction_ledger.json --actuals actuals.json`\n",
+        "- **Observability Note:** Four series (`capex_annual`, `ai_revenue_annual`, `gw_energized`, `credit_spread_bps`) are directly market-observable; two (`us_open_gap`, `hbm_adequacy`) are internal model proxy indices and should be scored separately.\n\n",
     ]
     for h_key, h_title in (("12m", "12-Month Horizon (Q4 2027)"), ("24m", "24-Month Horizon (Q4 2028)")):
         h = ledger["horizons"][h_key]
         lines.append(f"## {h_title}\n\n")
-        lines.append("### Continuous Observable Forecasts\n")
-        lines.append("| Observable | Unit | P10 | Median (P50) | P90 | Mean |\n|---|---|---:|---:|---:|---:|\n")
+        lines.append("### Continuous Forecasts\n")
+        lines.append("| Observable | Type | Unit | P10 | Median (P50) | P90 | Mean |\n|---|---|---|---:|---:|---:|---:|\n")
         for s_key, s_data in h["continuous_series"].items():
             lines.append(
-                f"| **{s_data['label']}** (`{s_key}`) | {s_data['unit']} | {s_data['p10']} | "
+                f"| **{s_data['label']}** (`{s_key}`) | `{s_data['observability_class']}` | {s_data['unit']} | {s_data['p10']} | "
                 f"**{s_data['p50']}** | {s_data['p90']} | {s_data['mean']} |\n"
             )
         lines.append("\n### Binary Threshold Events (Brier-Scorable)\n")
-        lines.append("| Event ID | Statement | Predicted Prob |\n|---|---|---:|\n")
+        lines.append("| Event ID | Type | Statement | Predicted Prob |\n|---|---|---|---:|\n")
         for ev in h["binary_threshold_events"]:
-            lines.append(f"| `{ev['event_id']}` | {ev['description']} | **{ev['predicted_prob'] * 100:.1f}%** |\n")
+            lines.append(
+                f"| `{ev['event_id']}` | `{ev['observability_class']}` | {ev['description']} | **{ev['predicted_prob'] * 100:.1f}%** |\n"
+            )
         lines.append("\n")
 
     md_path.write_text("".join(lines), encoding="utf-8")
@@ -230,7 +262,7 @@ def export_explorer_bundle(
         }
 
     bundle = {
-        "model_version": "v5.1",
+        "model_version": ENGINE_VERSION,
         "preset": full_report.get("preset", "unknown"),
         "base_worldview": full_report.get("worldview", "empirical_baseline"),
         "mixture_weights": mixture_weights,

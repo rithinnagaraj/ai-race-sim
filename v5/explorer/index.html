@@ -144,7 +144,7 @@
 <div class="layout">
   <aside>
     <div class="card">
-      <h2>Worldview Presets (Full 11-Param Mean + Std)</h2>
+      <h2>Worldview Presets (8 External Priors, Mean + Std)</h2>
       <div class="preset-grid" id="presetButtons"></div>
       <button class="btn" style="width:100%" onclick="applyWorldviewPreset('empirical_baseline')">Reset to Empirical Baseline</button>
     </div>
@@ -186,9 +186,14 @@
 const SLIDER_META = {
   paradigm_ceiling:          { label: "Paradigm Ceiling",           step: 0.1,   fmt: v => v.toFixed(2) },
   taiwan_base_hazard:        { label: "Taiwan Hazard (/yr)",        step: 0.002, fmt: v => (v * 100).toFixed(1) + "%" },
+  rlvr_to_rd_generalization: { label: "RLVR -> AI R&D Transfer",    step: 0.02,  fmt: v => v.toFixed(2) },
+  paradigm_jump_hazard:      { label: "Paradigm Jump Hazard (/yr)", step: 0.005, fmt: v => (v * 100).toFixed(1) + "%" },
+  credit_crunch_sensitivity: { label: "Credit Crunch Sensitivity",  step: 0.05,  fmt: v => v.toFixed(2) + "x" },
+  safety_defense_scaling:    { label: "Safety Defense Scaling",     step: 0.05,  fmt: v => v.toFixed(2) + "x" },
+  cyber_offense_asymmetry:   { label: "Cyber Offense Asymmetry",    step: 0.05,  fmt: v => v.toFixed(2) + "x" },
+  espionage_leak_rate:       { label: "Espionage Leak Rate (/yr)",  step: 0.005, fmt: v => (v * 100).toFixed(1) + "%" },
   enterprise_overhead_mult:  { label: "Enterprise Overhead Mult",   step: 0.05,  fmt: v => v.toFixed(2) + "x" },
-  china_indigenization_rate: { label: "China Indigenization Rate",  step: 0.05,  fmt: v => v.toFixed(2) + "x" },
-  paradigm_jump_hazard:      { label: "Paradigm Jump Hazard (/yr)", step: 0.005, fmt: v => (v * 100).toFixed(1) + "%" }
+  china_indigenization_rate: { label: "China Indigenization Rate",  step: 0.05,  fmt: v => v.toFixed(2) + "x" }
 };
 
 let BUNDLE = null;

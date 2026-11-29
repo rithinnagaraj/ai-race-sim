@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static schema, import, JAX-purity, red-team regression guard, JS-syntax, and Linux LF verifier for v5.1.
+ * Static schema, import, JAX-purity, red-team regression guard, JS-syntax, and Linux LF verifier for v5.3.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -41,6 +41,7 @@ for (const fname of ["setup_vm.sh", "requirements.txt"]) {
 const pyFiles = [
   ...fs.readdirSync(V5_DIR).filter((f) => f.endsWith(".py")).sort().map((f) => path.join(V5_DIR, f)),
   path.join(SCRIPTS_DIR, "score_ledger.py"),
+  path.join(SCRIPTS_DIR, "test_v5_physics.py"),
 ];
 
 const pySources = {};
@@ -156,6 +157,15 @@ else ok("[GUARD]  marl_selfplay.py zero-initializes PolicyIntervention input row
 if (physSrc.includes("- 0.20 * s.taiwan_trade_shock")) fail("sfc_physics.py still leaks taiwan_trade_shock into grid_policy_push");
 else ok("[GUARD]  Strict zero double-counting between energy drag and Taiwan drag");
 
+if (!fs.existsSync(path.join(V5_DIR, "data", "historical_2022_2026.csv"))) fail("Missing v5/data/historical_2022_2026.csv");
+else ok("[DATA]   v5/data/historical_2022_2026.csv present");
+
+if (clSrc.includes('np.percentile(Xf[:, idx["us_ai_rd"]], 25)')) fail("clustering_and_sobol.py still uses tautological 25th-percentile PRIM plateau");
+else ok("[GUARD]  PRIM normal_tech_plateau uses absolute structural threshold");
+
+if (!marlSrc.includes("last_values: jnp.ndarray")) fail("marl_selfplay.py missing Q40 last_values GAE bootstrap");
+else ok("[GUARD]  marl_selfplay.py bootstraps V(s_T) at time-limit truncation");
+
 const featBlock = clSrc.match(/EVAL_FEATURE_NAMES:\s*Tuple\[str,\s*\.\.\.\]\s*=\s*\(([\s\S]*?)\)/);
 const featNames = featBlock ? [...featBlock[1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]) : [];
 const extBlock = clSrc.match(/def extract_eval_features[\s\S]*?return jnp\.asarray\(\[([\s\S]*?)\],\s*dtype=jnp\.float32\)/);
@@ -188,5 +198,5 @@ if (errors > 0) {
   console.error(`\nSTATIC VERIFICATION FAILED (${errors} errors)`);
   process.exit(1);
 } else {
-  console.log("\nALL v5.1 STATIC & RED-TEAM REGRESSION CHECKS PASSED (0 errors)");
+  console.log("\nALL v5.3 STATIC & RED-TEAM REGRESSION CHECKS PASSED (0 errors)");
 }

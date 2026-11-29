@@ -27,10 +27,12 @@ import jax
 import jax.numpy as jnp
 
 from config import (
+    ENGINE_VERSION,
     HORIZONS_V5,
     RUN_PRESETS,
     WORLDVIEW_NAMES,
     EVAL_ACTION_TEMP,
+    MacroState,
     initial_state_2026_q4,
     params_from_vector,
 )
@@ -44,6 +46,8 @@ from calibration import (
     run_blind_temporal_backtest,
     assemble_worldview_particles,
     assemble_defensive_worldview_mixture,
+    sample_q16_initial_states,
+    evaluate_marl_historical_continuity,
 )
 from marl_selfplay import (
     ActorCriticParams,
@@ -93,7 +97,7 @@ def _log_device_info() -> Dict:
         "backend": jax.default_backend(),
         "devices": [str(d) for d in devs],
     }
-    print(f"[v5.1] JAX backend: {info['backend']} | devices: {info['devices']}")
+    print(f"[{ENGINE_VERSION}] JAX backend: {info['backend']} | devices: {info['devices']}")
     return info
 
 
@@ -107,21 +111,26 @@ def run_coupled_micro_eval_sweep(
     keep_medoid_meta: int = 2048,
     record_8q_ledger: bool = False,
     seed: int = 10000,
+    init_state_pool: MacroState | None = None,
 ) -> Tuple[np.ndarray, np.ndarray, List[Dict], Dict, np.ndarray | None]:
+    if init_state_pool is None:
+        init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
     n_post = posterior_particles.shape[0]
+    n_init = int(init_state_pool.quarter.shape[0])
     n_pop = jax.tree.leaves(marl_population)[0].shape[0]
-    init_macro = initial_state_2026_q4()
     init_micro = init_micro_state(micro_graph)
 
     @jax.jit
     def run_chunk(chunk_key: jax.Array):
-        k_p, k_m, k_r = jax.random.split(chunk_key, 3)
+        k_p, k_s, k_m, k_r = jax.random.split(chunk_key, 4)
         p_idx = jax.random.randint(k_p, (batch_size,), 0, n_post)
+        s_idx = jax.random.randint(k_s, (batch_size,), 0, n_init)
         m_idx = jax.random.randint(k_m, (batch_size,), 0, n_pop)
         thetas = posterior_particles[p_idx]
+        init_macros = jax.tree.map(lambda a: a[s_idx], init_state_pool)
         r_keys = jax.random.split(k_r, batch_size)
 
-        def sim_one(theta_vec, mi, r_key):
+        def sim_one(theta_vec, init_macro, mi, r_key):
             p = params_from_vector(theta_vec)
             net = jax.tree.map(lambda arr: arr[mi], marl_population)
             step_keys = jax.random.split(r_key, horizon_quarters)
@@ -168,10 +177,12 @@ def run_coupled_micro_eval_sweep(
                 (final_mac.capex_bust_count > 0.5).astype(jnp.float32),
                 (final_mac.catastrophic_failure > 0.5).astype(jnp.float32),
                 (final_mac.max_refinancing_cliff >= 0.50).astype(jnp.float32),
+                d_f["cognitive_agi_score"],
+                final_mac.org_embodiment_readiness,
             ], dtype=jnp.float32)
             return theta_vec, feat, annual_snaps, ledger_rows[:8], flags
 
-        return jax.vmap(sim_one)(thetas, m_idx, r_keys)
+        return jax.vmap(sim_one)(thetas, init_macros, m_idx, r_keys)
 
     num_chunks = max(1, (total_rollouts + batch_size - 1) // batch_size)
     all_params_list = []
@@ -218,9 +229,26 @@ def run_coupled_micro_eval_sweep(
     idx = {name: i for i, name in enumerate(EVAL_FEATURE_NAMES)}
     gw_col = all_features[:, idx["gw_energized"]]
     gini_col = all_features[:, idx["micro_gini_labor_stress"]]
+    rd_col = all_features[:, idx["us_ai_rd"]]
+    cog_col = all_flags[:, 6]
+    ready_col = all_flags[:, 7]
     rsi_rate = float(all_flags[:, 0].mean()) * 100.0
     agi_rate = float(all_flags[:, 1].mean()) * 100.0
     cog_rate = float(all_flags[:, 2].mean()) * 100.0
+
+    # C1 Threshold-Sensitivity Bands (+/-15% around model-scale milestone cutoffs!)
+    thresh_sens = {
+        "rsi_cutoff_4p4_pm15pct": [
+            round(float((rd_col >= 4.4 * 1.15).mean()) * 100.0, 2),
+            round(float((rd_col >= 4.4).mean()) * 100.0, 2),
+            round(float((rd_col >= 4.4 * 0.85).mean()) * 100.0, 2),
+        ],
+        "broad_agi_cutoff_pm15pct": [
+            round(float(((cog_col >= 4.65 * 1.15) & (ready_col >= 0.48 * 1.15)).mean()) * 100.0, 2),
+            round(float(((cog_col >= 4.65) & (ready_col >= 0.48)).mean()) * 100.0, 2),
+            round(float(((cog_col >= 4.65 * 0.85) & (ready_col >= 0.48 * 0.85)).mean()) * 100.0, 2),
+        ],
+    }
 
     summary = {
         "total_rollouts": int(all_features.shape[0]),
@@ -228,6 +256,7 @@ def run_coupled_micro_eval_sweep(
         "cognitive_agi_pct": round(cog_rate, 2),
         "broad_agi_deployed_pct": round(agi_rate, 2),
         "agi_deployment_lag_gap_pct": round(max(0.0, cog_rate - agi_rate), 2),
+        "threshold_sensitivity_bands_pct": thresh_sens,
         "capex_bust_any_pct": round(float(all_flags[:, 3].mean()) * 100.0, 2),
         "severe_drawdown_35pct": round(float((all_features[:, idx["max_capex_drawdown"]] >= 0.35).mean()) * 100.0, 2),
         "refinancing_cliff_ever_active_pct": round(float(all_flags[:, 5].mean()) * 100.0, 2),
@@ -245,12 +274,16 @@ def run_coupled_micro_eval_sweep(
 
 def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
     md = [
-        "# AI Race `v5.1` GPU Sweep — Decision-Grade Emergent Trajectory Report\n",
+        f"# AI Race `{report['model_version']}` GPU Sweep — Prior-Conditioned Scenario & Policy Report\n",
         f"**Preset:** `{report['preset']}` | **Worldview:** `{report['worldview']}` | "
-        f"**Backend:** `{report['device_info']['backend']}` | **Wall Time:** `{report['elapsed_seconds']}s`\n",
-        "Architecture: Quarterly Time-Series SMC (6 identifiable params + 8 external worldview priors) → "
-        "Parameter-Holdout Backtest → 7-Agent MARL + Discounted NashConv Guard → 20k Micro-Contagion + Dual-Channel Taiwan + "
-        "Leverage-Gated Rollover Cliff + BIC-GMM/PRIM/CART + Matched-Control `do()` Counterfactuals + Bootstrap Sobol + Ledger.\n",
+        f"**Backend:** `{report['device_info']['backend']}` | **Wall Time:** `{report['elapsed_seconds']}s`\n\n",
+        "> **Epistemic Scope Disclosure:** Six historical parameters are fitted via quarterly SMC against "
+        "`v5/data/historical_2022_2026.csv`; the remaining eight long-horizon parameters (`paradigm_ceiling`, "
+        "`rlvr_to_rd_generalization`, `taiwan_base_hazard`, etc.) are **unfitted external priors**. "
+        "Accordingly, 10-year RSI, Broad AGI, and Catastrophe rates are **prior-conditioned scenario projections** "
+        "(with `+/-15%` cutoff sensitivity bands reported below), Stage 1B is an **in-model parameter sensitivity check** "
+        "(not untouched out-of-sample), Stage 2 checks **approximate IPPO best-response stability** (not guaranteed Nash equilibrium), "
+        "and Stage 3B is a **2-Stage Paired-CRN Strategic Fork Tree** (not Monte Carlo Tree Search).\n",
     ]
 
     cal = report["stage1_calibration"]
@@ -269,9 +302,9 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
 
     bt = report.get("stage1_blind_backtest")
     if bt:
-        md.append("\n## Stage 1B: In-Model Parameter-Only Temporal Holdout (Train 2022–2024 → Score 2025–2026)\n")
+        md.append("\n## Stage 1B: In-Model Parameter Sensitivity Check (Train 2022–2024 → Score 2025–2026)\n")
         md.append(
-            f"- **Holdout 90% Coverage:** `{bt['overall_holdout_90pct_coverage'] * 100:.1f}%` | "
+            f"- **90% Coverage:** `{bt['overall_holdout_90pct_coverage'] * 100:.1f}%` | "
             f"**Mean CRPS Skill vs OLS Drift:** `{bt['mean_crps_skill_vs_naive_drift']:+.3f}` | "
             f"**Series Beating OLS:** `{bt['beats_naive_on_crps_series_count']}`\n"
         )
@@ -282,13 +315,22 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
                 f"[{sv['q16_blind_ci90'][0]}, {sv['q16_blind_ci90'][1]}] | {sv['holdout_90pct_coverage']*100:.0f}% | {sv['crps_skill_vs_naive']:+.3f} |\n"
             )
 
-    md.append("\n---\n\n## Stage 2: 7-Agent MARL Self-Play & Discounted NashConv Guard\n")
+    md.append("\n---\n\n## Stage 2: 7-Agent IPPO Self-Play & Approximate Best-Response Stability Check\n")
     for log in report["stage2_marl_logs"]:
         nc = log.get("nashconv_guard") or {}
         md.append(
             f"- Seed `{log['seed']}` (`{log['archetype']}`): entropy=`{log['final_entropy']}`, "
-            f"KL=`{log['final_approx_kl']}`, NashConv=`{nc.get('nashconv_total', 'N/A')}` "
-            f"({nc.get('normalized_exploitability_pct', 'N/A')}% norm, gate=`{nc.get('gate_status', 'N/A')}`)\n"
+            f"KL=`{log['final_approx_kl']}`, BR-Gain=`{nc.get('nashconv_total', 'N/A')}` "
+            f"(`{nc.get('mean_std_normalized_exploitability', 'N/A')}σ` shift-invariant / "
+            f"`{nc.get('normalized_exploitability_pct', 'N/A')}%` norm, gate=`{nc.get('gate_status', 'N/A')}`)\n"
+        )
+    hc = report.get("stage2_marl_historical_continuity")
+    if hc:
+        md.append(
+            f"- **Stage 1→2 Policy Continuity Diagnostic (MARL rolled on 2022–2026):** "
+            f"`{hc['targets_within_marl_90pct']}` Q4 2026 targets inside MARL 90% band "
+            f"(capex P50=`${hc['series']['q16_capex']['marl_q16_median']}B`, rev P50=`${hc['series']['q16_rev']['marl_q16_median']}B`, "
+            f"GW P50=`{hc['series']['q16_gw']['marl_q16_median']}`)\n"
         )
 
     for hkey in ("3yr", "5yr", "10yr"):
@@ -297,14 +339,18 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
             continue
         md.append(f"\n---\n\n## {h['config']['label']}\n")
         ms = h["eval_milestones"]
+        ts = ms.get("threshold_sensitivity_bands_pct", {})
         md.append(
-            f"- **Rollouts (20k Micro-Coupled):** {ms['total_rollouts']:,} | **RSI:** {ms['rsi_activated_pct']}% | "
+            f"- **Rollouts (20k Micro-Coupled):** {ms['total_rollouts']:,} | **RSI:** {ms['rsi_activated_pct']}% "
+            f"(±15% cutoff band: `{ts.get('rsi_cutoff_4p4_pm15pct', 'N/A')}%`) | "
             f"**Cognitive AGI:** {ms['cognitive_agi_pct']}% | **Broad AGI Deployed:** {ms['broad_agi_deployed_pct']}% "
-            f"(Deployment Lag Gap: {ms['agi_deployment_lag_gap_pct']}%) | **Taiwan Rupture:** {ms['taiwan_ruptured_pct']}%\n"
+            f"(±15% band: `{ts.get('broad_agi_cutoff_pm15pct', 'N/A')}%`, Lag Gap: {ms['agi_deployment_lag_gap_pct']}%) | "
+            f"**Taiwan Rupture:** {ms['taiwan_ruptured_pct']}%\n"
         )
         md.append(
             f"- **Energized GW (P10/P50/P90):** `{ms['gw_p10_p50_p90']}` (Spread: `{ms['gw_p90_minus_p10']} GW`) | "
-            f"**K-Gini (P10/P50/P90):** `{ms['k_gini_p10_p50_p90']}` | **Rollover Cliff Ever Active:** `{ms['refinancing_cliff_ever_active_pct']}%`\n"
+            f"**K-Gini (P10/P50/P90):** `{ms['k_gini_p10_p50_p90']}` | **Rollover Cliff Ever Active:** `{ms['refinancing_cliff_ever_active_pct']}%` | "
+            f"**Catastrophic Direct:** `{ms['catastrophic_direct_pct']}%`\n"
         )
 
         cl = h["emergent_clustering"]
@@ -321,22 +367,27 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
                 f"{p['max_capex_drawdown']*100:.1f}% | {p['micro_default_rate']*100:.1f}% | {p['micro_gini_labor_stress']} | {p['us_vs_china_gap']} |\n"
             )
 
-        md.append("\n### PRIM & CART Actionable Scenario Boxes\n")
+        md.append("\n### PRIM & CART Actionable Scenario Boxes (Absolute Structural Definitions)\n")
         for rname, rbox in h["prim_cart_rules"].items():
             pb = rbox["prim_box"]
             md.append(f"- **`{rname}`** (base={pb['base_rate_pct']}%): {pb['rule_summary']}\n")
 
         cf = h.get("do_counterfactuals")
         if cf:
-            md.append("\n### Matched-Control Equilibrium `do()` Policy Counterfactuals (ATE & Lucas Delta)\n")
-            md.append("| Intervention | US-CN Gap ATE [90% CI] | Taiwan ATE | RSI ATE | Alignment ATE | Revenue ($B) ATE |\n|---|---:|---:|---:|---:|---:|\n")
+            md.append("\n### Matched-Control `do()` Policy Counterfactuals (Seed-Clustered 90% CIs & Placebo Flag)\n")
+            md.append("| Intervention | US-CN Gap ATE [90% CI] | Taiwan ATE | RSI ATE | Alignment ATE | Catastrophe ATE | Revenue ($B) ATE |\n|---|---:|---:|---:|---:|---:|---:|\n")
             for _, idata in cf["interventions"].items():
                 am = idata["ate_by_metric"]
-                g, tw, rs, al, rv = am["us_china_gap"], am["taiwan_ruptured"], am["rsi_activated"], am["alignment_assurance"], am["ai_revenue_usd_b"]
+                g, tw, rs, al, ct, rv = (
+                    am["us_china_gap"], am["taiwan_ruptured"], am["rsi_activated"],
+                    am["alignment_assurance"], am["catastrophic_failure"], am["ai_revenue_usd_b"]
+                )
+                al_tag = "" if al.get("exceeds_placebo_drift", True) else " (noise)"
+                ct_tag = "" if ct.get("exceeds_placebo_drift", True) else " (noise)"
                 md.append(
                     f"| **{idata['label']}** | {g['equilibrium_ate']:+.3f} [{g['ci90'][0]:+.3f}, {g['ci90'][1]:+.3f}] | "
                     f"{tw['equilibrium_ate']*100:+.2f}% | {rs['equilibrium_ate']*100:+.2f}% | "
-                    f"{al['equilibrium_ate']:+.3f} | ${rv['equilibrium_ate']:+.1f}B |\n"
+                    f"{al['equilibrium_ate']:+.3f}{al_tag} | {ct['equilibrium_ate']*100:+.2f}%{ct_tag} | ${rv['equilibrium_ate']:+.1f}B |\n"
                 )
 
         wv = h.get("worldview_invariance")
@@ -344,7 +395,7 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
             inv_metrics = [k for k, v in wv["invariance_classification"].items() if v["status"] == "worldview_invariant"]
             sens_metrics = [k for k, v in wv["invariance_classification"].items() if v["status"] == "prior_sensitive"]
             ess_str = ", ".join(f"`{k}`={v['ess_ratio_pct']}%" for k, v in wv["worldviews"].items())
-            md.append("\n### Worldview-Invariance Summary (Defensive-Mixture IS Across 5 Presets)\n")
+            md.append("\n### Worldview-Invariance Summary (Exact External-Prior Defensive-Mixture IS, Fixed Policies)\n")
             md.append(f"- **ESS Ratio by Worldview:** {ess_str}\n")
             md.append(f"- **Worldview-Invariant (rel spread <= 0.25):** {', '.join(f'`{m}`' for m in inv_metrics) or 'None'}\n")
             md.append(f"- **Prior-Sensitive (rel spread > 0.25):** {', '.join(f'`{m}`' for m in sens_metrics) or 'None'}\n")
@@ -354,13 +405,17 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
         for tname, tres in h["rare_event_tails"].items():
             md.append(f"| `{tname}` | **{tres['probability_pct']:.3f}%** | [{tres['ci95_pct'][0]:.3f}, {tres['ci95_pct'][1]:.3f}] | {tres['levels_used']} |\n")
 
-        md.append("\n### Sobol Global Sensitivity (Total Effect S_T with Bootstrap 95% CIs)\n")
+        md.append("\n### Sobol Global Sensitivity (Total Effect S_T with Bootstrap 95% CIs & Parameter Variance Share)\n")
         for oname, sdata in h["sobol_sensitivity"]["sensitivity_by_output"].items():
-            top3 = ", ".join(
-                f"`{d['parameter']}` (S_T={d['total_effect_ST']} [{d['st_ci95'][0]}, {d['st_ci95'][1]}])"
-                for d in sdata["top_drivers"][:3]
-            )
-            md.append(f"- **{oname}** (mean={sdata['mean']}, std={sdata['std']}): {top3}\n")
+            p_share = sdata.get("param_variance_share_pct", "N/A")
+            if sdata.get("near_zero_variance") or not sdata.get("top_drivers"):
+                md.append(f"- **{oname}** (mean={sdata['mean']}, std={sdata['std']}, param_var_share={p_share}%): N/A (near-zero variance)\n")
+            else:
+                top3 = ", ".join(
+                    f"`{d['parameter']}` (S_T={d['total_effect_ST']} [{d['st_ci95'][0]}, {d['st_ci95'][1]}])"
+                    for d in sdata["top_drivers"][:3]
+                )
+                md.append(f"- **{oname}** (mean={sdata['mean']}, std={sdata['std']}, param_var_share={p_share}%): {top3}\n")
 
     out_path.write_text("".join(md), encoding="utf-8")
 
@@ -462,13 +517,18 @@ def main() -> None:
     smc_mu_np = np.mean(smc6_np, axis=0)
     smc_sd_np = np.maximum(1e-4, np.std(smc6_np, axis=0))
 
+    # H1: Propagate Stage-1 calibrated Q4 2026 state dispersion into Stage 2 & Stage 3!
+    q16_init_states = sample_q16_initial_states(
+        smc_particles_6d, key=jax.random.PRNGKey(args.seed + 313), n_states=512
+    )
+
     marl_path = results_dir / "marl_population.npz"
     marl_logs_path = results_dir / "marl_logs.json"
     if args.stage in ("all", "marl"):
         t2 = time.time()
         print(
-            f"\n[Stage 2] Training {cfg['marl_seeds']} MARL seeds "
-            f"({cfg['marl_num_envs']} envs x {cfg['marl_updates']} updates) + Discounted NashConv Guard..."
+            f"\n[Stage 2] Training {cfg['marl_seeds']} IPPO seeds "
+            f"({cfg['marl_num_envs']} envs x {cfg['marl_updates']} updates) + Best-Response Stability Check..."
         )
         marl_pop, marl_logs = train_marl_population(
             posterior_particles=posterior_particles,
@@ -479,6 +539,7 @@ def main() -> None:
             nashconv_br_updates=cfg["nashconv_br_updates"],
             nashconv_num_envs=cfg["nashconv_num_envs"],
             base_seed=args.seed + 1000,
+            init_state_pool=q16_init_states,
         )
         _save_marl_population(marl_pop, marl_path)
         marl_logs_path.write_text(json.dumps(marl_logs, indent=2), encoding="utf-8")
@@ -490,6 +551,14 @@ def main() -> None:
         marl_logs = json.loads(marl_logs_path.read_text(encoding="utf-8"))
         print(f"[Stage 2] Loaded cached MARL population from {marl_path}")
 
+    # H1 Diagnostic: Check MARL policy continuity on 2022–2026 historical window
+    marl_hist_cont = evaluate_marl_historical_continuity(
+        marl_pop, posterior_particles, key=jax.random.PRNGKey(args.seed + 414), n_rollouts=512
+    )
+    print(
+        f"[Stage 2B] MARL 2022–2026 policy continuity: {marl_hist_cont['targets_within_marl_90pct']} Q4 2026 targets in 90% band"
+    )
+
     print(f"\n[Stage 3] Building {cfg['contagion_nodes']:,}-node heterogeneous micro-contagion graph on GPU...")
     micro_graph = build_static_micro_graph(jax.random.PRNGKey(args.seed + 555), total_nodes=cfg["contagion_nodes"])
 
@@ -500,7 +569,7 @@ def main() -> None:
     mix_eval_n = min(8192, cfg["eval_rollouts"])
 
     full_report: Dict = {
-        "model_version": "v5.1",
+        "model_version": ENGINE_VERSION,
         "preset": args.preset,
         "worldview": args.worldview,
         "preset_config": cfg,
@@ -508,6 +577,7 @@ def main() -> None:
         "stage1_calibration": cal_diag,
         "stage1_blind_backtest": backtest_diag,
         "stage2_marl_logs": marl_logs,
+        "stage2_marl_historical_continuity": marl_hist_cont,
         "horizons": {},
     }
 
@@ -519,7 +589,7 @@ def main() -> None:
         th = time.time()
         print(f"\n--- Evaluating {h_cfg['label']} ({h_cfg['quarters']} quarters) ---")
 
-        # 3A-1: Pure unweighted rollout sweep from active `args.worldview` (for GMM, PRIM, Milestones, Ledger)
+        # 3A-1: Pure unweighted rollout sweep from active `args.worldview` (with Stage-1 Q4 2026 initial-state pool!)
         all_params, all_feats, medoid_meta, eval_ms, led_8q = run_coupled_micro_eval_sweep(
             horizon_quarters=h_cfg["quarters"],
             posterior_particles=posterior_particles,
@@ -530,6 +600,7 @@ def main() -> None:
             keep_medoid_meta=min(2048, cfg["eval_rollouts"]),
             record_8q_ledger=(h_key == "3yr"),
             seed=args.seed + 20000 + h_idx * 1000,
+            init_state_pool=q16_init_states,
         )
         if led_8q is not None:
             ledger_8q_data = led_8q
@@ -545,6 +616,7 @@ def main() -> None:
             keep_medoid_meta=0,
             record_8q_ledger=False,
             seed=args.seed + 25000 + h_idx * 1000,
+            init_state_pool=q16_init_states,
         )
         horizon_mix_samples_for_explorer[h_key] = (mix_params, mix_feats)
 
@@ -555,7 +627,9 @@ def main() -> None:
             k_max=9,
             seed=args.seed + 30000 + h_idx,
         )
-        prim_cart = run_prim_and_cart_discovery(all_params=all_params, all_features=all_feats)
+        prim_cart = run_prim_and_cart_discovery(
+            all_params=all_params, all_features=all_feats, horizon_quarters=h_cfg["quarters"]
+        )
         wv_inv = compute_worldview_invariance_matrix(
             mixture_params=mix_params,
             mixture_features=mix_feats,
@@ -565,7 +639,7 @@ def main() -> None:
             base_worldview=args.worldview,
         )
 
-        mcts_res = run_batched_neural_mcts(
+        fork_tree_res = run_batched_neural_mcts(
             horizon_quarters=h_cfg["quarters"],
             posterior_particles=posterior_particles,
             marl_population=marl_pop,
@@ -601,6 +675,7 @@ def main() -> None:
                 finetune_num_envs=min(512, cfg["marl_num_envs"]),
                 eval_rollouts=cfg["cf_eval_rollouts"],
                 seed=args.seed + 70000 + h_idx * 100,
+                init_state_pool=q16_init_states,
             )
 
         full_report["horizons"][h_key] = {
@@ -609,7 +684,7 @@ def main() -> None:
             "emergent_clustering": clustering,
             "prim_cart_rules": prim_cart,
             "worldview_invariance": wv_inv,
-            "strategic_mcts": mcts_res,
+            "strategic_fork_tree": fork_tree_res,
             "rare_event_tails": tails_res,
             "sobol_sensitivity": sobol_res,
             "do_counterfactuals": cf_res,
@@ -633,7 +708,7 @@ def main() -> None:
         )
 
     if ledger_8q_data is not None:
-        ledger = build_prediction_ledger(ledger_8q_data, model_version="v5.1", worldview=args.worldview)
+        ledger = build_prediction_ledger(ledger_8q_data, model_version=ENGINE_VERSION, worldview=args.worldview)
         lj, lm = export_prediction_ledger(ledger, results_dir)
         full_report["prediction_ledger_files"] = {"json": str(lj.name), "markdown": str(lm.name)}
 
@@ -649,7 +724,7 @@ def main() -> None:
         results_dir=results_dir,
     )
     print(
-        f"\n[v5.1] Complete in {full_report['elapsed_seconds']}s!\n"
+        f"\n[{ENGINE_VERSION}] Complete in {full_report['elapsed_seconds']}s!\n"
         f"       Report:   {results_dir / 'v5_emergent_report.md'}\n"
         f"       Explorer: {exp_path}"
     )

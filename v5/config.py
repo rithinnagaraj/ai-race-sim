@@ -9,11 +9,14 @@ Post-Red-Team v5.1:
 """
 
 from __future__ import annotations
+import csv
+from pathlib import Path
 from typing import NamedTuple, Dict, Tuple, Any
 import jax.numpy as jnp
 
+ENGINE_VERSION: str = "v5.3"
 DT_YEARS: float = 0.25          # Quarterly resolution
-EVAL_ACTION_TEMP: float = 1.0   # Unified action temperature across MARL, Eval, MCTS, Tails, Sobol, CF
+EVAL_ACTION_TEMP: float = 1.0   # Unified action temperature across MARL, Eval, ForkTree, Tails, Sobol, CF
 
 # =============================================================================
 # 1. STRUCTURAL PARAMETER PYTREE (14 PARAMS = 6 SMC-IDENTIFIABLE + 8 EXTERNAL)
@@ -138,27 +141,26 @@ WORLDVIEW_NAMES: Tuple[str, ...] = (
 WORLDVIEW_PRESETS: Dict[str, Dict[str, Any]] = {
     "empirical_baseline": {
         "label": "Empirical Baseline (Late-2026 Anchored)",
-        "description": "Default external empirical & market-anchored priors paired with Stage 1 SMC posterior.",
+        "description": "Default external priors paired with Stage 1 SMC posterior (SMC params never overridden).",
         "overrides": {},
     },
     "scaling_maximalist": {
         "label": "Scaling Maximalist",
-        "description": "High architectural ceiling, strong RLVR->R&D transfer, elevated algorithmic paradigm-jump hazard.",
+        "description": "High architectural ceiling, strong RLVR->R&D transfer, elevated paradigm-jump hazard.",
         "overrides": {
             "paradigm_ceiling":          (7.60, 1.25),
             "rlvr_to_rd_generalization": (0.68, 0.14),
             "paradigm_jump_hazard":      (0.110, 0.045),
-            "algo_efficiency_rate":      (2.50, 0.35),
         },
     },
     "normal_tech_skeptic": {
         "label": "Normal Tech / Skeptic",
-        "description": "Tight Transformer ceiling, high enterprise integration overhead, rare paradigm jumps, slower R&D feedback.",
+        "description": "Tight Transformer ceiling, rare paradigm jumps, weak R&D feedback, higher credit sensitivity.",
         "overrides": {
             "paradigm_ceiling":          (3.65, 0.65),
             "rlvr_to_rd_generalization": (0.28, 0.10),
             "paradigm_jump_hazard":      (0.015, 0.010),
-            "enterprise_overhead_mult":  (3.35, 0.45),
+            "credit_crunch_sensitivity": (1.28, 0.24),
         },
     },
     "fast_takeoff": {
@@ -174,12 +176,12 @@ WORLDVIEW_PRESETS: Dict[str, Dict[str, Any]] = {
     },
     "geopolitical_decoupling": {
         "label": "Geopolitical Decoupling Hawk",
-        "description": "Elevated Taiwan kinetic/blockade risk, rapid Chinese fab indigenization, high weight espionage.",
+        "description": "Elevated Taiwan kinetic/blockade risk, high weight espionage, elevated financial contagion risk.",
         "overrides": {
             "taiwan_base_hazard":        (0.036, 0.010),
-            "china_indigenization_rate": (1.32, 0.20),
             "espionage_leak_rate":       (0.140, 0.038),
-            "grid_fab_lead_friction":    (1.22, 0.20),
+            "credit_crunch_sensitivity": (1.22, 0.22),
+            "cyber_offense_asymmetry":   (1.22, 0.18),
         },
     },
 }
@@ -509,7 +511,8 @@ def initial_state_2026_q4() -> MacroState:
         capex_annual=f(800.0),
         ai_revenue_annual=f(245.0),
         token_price_index=f(1.0),
-        core_fcf_annual=f(510.0),
+        # Big-5 combined pre-AI-capex operating cash flow (~$640B/yr in late 2026) -> mild ~-$38B net FCF deficit, not -$168B cliff!
+        core_fcf_annual=f(640.0),
         ai_debt_stock=f(320.0),
         circular_financing_stock=f(260.0),
         credit_spread_bps=f(148.0),
@@ -584,7 +587,7 @@ def initial_state_2022_q4() -> MacroState:
         capex_annual=f(165.0),
         ai_revenue_annual=f(18.0),
         token_price_index=f(12.0),
-        core_fcf_annual=f(415.0),
+        core_fcf_annual=f(510.0),
         ai_debt_stock=f(40.0),
         circular_financing_stock=f(30.0),
         credit_spread_bps=f(145.0),
@@ -638,83 +641,38 @@ def initial_state_2022_q4() -> MacroState:
 
 
 # =============================================================================
-# 6. QUARTERLY TIME-SERIES EMPIRICAL DATASET (Q1 2023 -> Q4 2026, 16 QUARTERS)
+# 6. QUARTERLY TIME-SERIES EMPIRICAL DATASET (LOADED FROM v5/data/historical_2022_2026.csv)
 # =============================================================================
 
-HISTORICAL_QUARTERLY_SERIES: Dict[str, Dict[str, Any]] = {
-    "capex_annual": {
-        "values": (
-            182.0, 200.0, 222.0, 248.0,
-            275.0, 302.0, 330.0, 360.0,
-            415.0, 475.0, 535.0, 600.0,
-            655.0, 710.0, 755.0, 800.0,
-        ),
-        "sigma": 75.0,
-    },
-    "gw_energized": {
-        "values": (
-            44.5, 47.5, 51.0, 54.5,
-            58.5, 63.0, 67.5, 72.0,
-            76.0, 80.0, 84.0, 88.5,
-            92.5, 96.5, 100.8, 105.0,
-        ),
-        "sigma": 10.5,
-    },
-    "ai_revenue_annual": {
-        "values": (
-            24.0, 31.0, 40.0, 50.0,
-            60.0, 71.0, 83.0, 95.0,
-            112.0, 130.0, 148.0, 168.0,
-            186.0, 205.0, 225.0, 245.0,
-        ),
-        "sigma": 38.0,
-    },
-    "log_token_price": {
-        "values": (
-            2.30, 2.12, 1.94, 1.76,
-            1.58, 1.42, 1.28, 1.15,
-            0.98, 0.82, 0.66, 0.50,
-            0.36, 0.24, 0.12, 0.00,
-        ),
-        "sigma": 0.40,
-    },
-    "us_code_math": {
-        "values": (
-            0.40, 0.52, 0.65, 0.78,
-            0.90, 1.02, 1.14, 1.25,
-            1.40, 1.54, 1.68, 1.82,
-            1.96, 2.09, 2.22, 2.35,
-        ),
-        "sigma": 0.28,
-    },
-    "hbm_adequacy": {
-        "values": (
-            0.91, 0.90, 0.89, 0.88,
-            0.87, 0.86, 0.85, 0.84,
-            0.83, 0.82, 0.80, 0.79,
-            0.78, 0.77, 0.76, 0.76,
-        ),
-        "sigma": 0.085,
-    },
-    "us_open_gap": {
-        "values": (
-            0.28, 0.36, 0.44, 0.52,
-            0.58, 0.62, 0.60, 0.56,
-            0.52, 0.49, 0.47, 0.45,
-            0.44, 0.42, 0.41, 0.40,
-        ),
-        "sigma": 0.14,
-    },
-    "displacement_rate": {
-        "values": (
-            0.003, 0.004, 0.005, 0.006,
-            0.008, 0.009, 0.011, 0.012,
-            0.015, 0.018, 0.021, 0.024,
-            0.027, 0.030, 0.032, 0.035,
-        ),
-        "sigma": 0.012,
-    },
+HISTORICAL_DATA_CSV_PATH: Path = Path(__file__).resolve().parent / "data" / "historical_2022_2026.csv"
+
+_HISTORICAL_SERIES_SIGMAS: Dict[str, float] = {
+    "capex_annual": 75.0,
+    "gw_energized": 10.5,
+    "ai_revenue_annual": 38.0,
+    "log_token_price": 0.40,
+    "us_code_math": 0.28,
+    "hbm_adequacy": 0.085,
+    "us_open_gap": 0.14,
+    "displacement_rate": 0.012,
 }
+
+
+def _load_historical_quarterly_series() -> Dict[str, Dict[str, Any]]:
+    cols: Dict[str, list] = {k: [] for k in _HISTORICAL_SERIES_SIGMAS}
+    with HISTORICAL_DATA_CSV_PATH.open("r", encoding="utf-8", newline="") as f:
+        lines = [ln for ln in f if ln.strip() and not ln.lstrip().startswith("#")]
+    reader = csv.DictReader(lines)
+    for row in reader:
+        for k in cols:
+            cols[k].append(float(row[k]))
+    return {
+        k: {"values": tuple(vals), "sigma": _HISTORICAL_SERIES_SIGMAS[k]}
+        for k, vals in cols.items()
+    }
+
+
+HISTORICAL_QUARTERLY_SERIES: Dict[str, Dict[str, Any]] = _load_historical_quarterly_series()
 
 HISTORICAL_PPC_TARGETS: Dict[str, Tuple[float, float]] = {
     "q8_capex":      (360.0, 90.0),
@@ -748,7 +706,7 @@ RUN_PRESETS: Dict[str, Dict] = {
         "marl_seeds": 2,
         "marl_num_envs": 128,
         "marl_updates": 20,
-        "nashconv_br_updates": 12,
+        "nashconv_br_updates": 20,
         "nashconv_num_envs": 128,
         "cf_finetune_updates": 10,
         "cf_eval_rollouts": 256,
@@ -769,7 +727,7 @@ RUN_PRESETS: Dict[str, Dict] = {
         "marl_seeds": 3,
         "marl_num_envs": 1024,
         "marl_updates": 80,
-        "nashconv_br_updates": 30,
+        "nashconv_br_updates": 45,
         "nashconv_num_envs": 512,
         "cf_finetune_updates": 25,
         "cf_eval_rollouts": 1024,
@@ -790,7 +748,7 @@ RUN_PRESETS: Dict[str, Dict] = {
         "marl_seeds": 5,
         "marl_num_envs": 2048,
         "marl_updates": 220,
-        "nashconv_br_updates": 50,
+        "nashconv_br_updates": 80,
         "nashconv_num_envs": 1024,
         "cf_finetune_updates": 40,
         "cf_eval_rollouts": 4096,

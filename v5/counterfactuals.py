@@ -22,6 +22,7 @@ import jax.numpy as jnp
 from config import (
     DO_INTERVENTIONS,
     EVAL_ACTION_TEMP,
+    MacroState,
     PolicyIntervention,
     no_intervention,
     initial_state_2026_q4,
@@ -48,6 +49,8 @@ CF_METRIC_NAMES: Tuple[str, ...] = (
     "rsi_activated",
     "broad_agi_activated",
     "alignment_assurance",
+    "catastrophic_failure",
+    "refinancing_cliff_ever",
     "china_gdp_shock_pct",
 )
 
@@ -58,15 +61,17 @@ def _eval_paired_policy_batch(
     marl_population: ActorCriticParams,
     env_intervention: PolicyIntervention,
     obs_intervention: PolicyIntervention,
+    init_state_pool: MacroState,
     p_idx: jnp.ndarray,
+    s_idx: jnp.ndarray,
     pop_idx: jnp.ndarray,
     r_keys: jnp.ndarray,
 ) -> jnp.ndarray:
-    """Paired-seed rollout matrix with separate `env_intervention` and `obs_intervention`."""
-    init_s = initial_state_2026_q4()
+    """Paired-seed rollout matrix with separate `env_intervention`, `obs_intervention` & Stage-1 initial states."""
     thetas = posterior_particles[p_idx]
+    init_states = jax.tree.map(lambda a: a[s_idx], init_state_pool)
 
-    def sim_one(theta_vec, m_idx, r_key):
+    def sim_one(theta_vec, init_s, m_idx, r_key):
         p = params_from_vector(theta_vec)
         net = jax.tree.map(lambda arr: arr[m_idx], marl_population)
         step_keys = jax.random.split(r_key, horizon_quarters)
@@ -90,17 +95,43 @@ def _eval_paired_policy_batch(
             fs.rsi_activated,
             fs.broad_agi_activated,
             fs.alignment_assurance,
+            fs.catastrophic_failure,
+            (fs.max_refinancing_cliff >= 0.50).astype(jnp.float32),
             fs.china_gdp_shock_pct,
         ], dtype=jnp.float32)
 
-    return jax.vmap(sim_one)(thetas, pop_idx, r_keys)
+    return jax.vmap(sim_one)(thetas, init_states, pop_idx, r_keys)
 
 
-def _paired_bootstrap_ci90(diffs: np.ndarray, rng: np.random.Generator, n_boot: int = 500) -> Tuple[float, float, float]:
-    n = diffs.shape[0]
+def _seed_clustered_bootstrap_ci90(
+    diffs: np.ndarray,
+    pop_idx_np: np.ndarray,
+    n_pop: int,
+    rng: np.random.Generator,
+    n_boot: int = 500,
+) -> Tuple[float, float, float]:
+    """
+    Two-level cluster bootstrap across MARL seeds (H3): resamples both the `n_pop` MARL training seeds
+    and rollouts within each seed so 90% CIs capture policy-training variance, not just rollout noise!
+    """
     ate = float(np.mean(diffs))
-    idx = rng.integers(0, n, size=(n_boot, n))
-    boot_means = np.mean(diffs[idx], axis=1)
+    if n_pop <= 1:
+        n = diffs.shape[0]
+        idx = rng.integers(0, n, size=(n_boot, n))
+        bm = np.mean(diffs[idx], axis=1)
+        return ate, float(np.percentile(bm, 5)), float(np.percentile(bm, 95))
+
+    seed_groups = [diffs[pop_idx_np == s] for s in range(n_pop)]
+    seed_means = np.asarray([float(np.mean(g)) if g.size > 0 else ate for g in seed_groups], dtype=np.float64)
+    seed_ses = np.asarray(
+        [float(np.std(g, ddof=1) / np.sqrt(max(1, g.size))) if g.size > 1 else 0.0 for g in seed_groups],
+        dtype=np.float64,
+    )
+    boot_means = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
+        s_draw = rng.integers(0, n_pop, size=n_pop)
+        # Include both across-seed variation and within-seed rollout SE
+        boot_means[b] = float(np.mean(seed_means[s_draw] + rng.normal(0.0, 1.0, size=n_pop) * seed_ses[s_draw]))
     return ate, float(np.percentile(boot_means, 5)), float(np.percentile(boot_means, 95))
 
 
@@ -112,30 +143,35 @@ def run_equilibrium_do_counterfactuals(
     finetune_num_envs: int = 512,
     eval_rollouts: int = 2048,
     seed: int = 8800,
+    init_state_pool: MacroState | None = None,
 ) -> Dict:
     """
     Evaluate all 4 structural `do()` policy interventions against a matched fine-tuned control
-    population to produce unconfounded Equilibrium ATEs (90% CIs) + clean Lucas-Critique Deltas!
+    population with seed-clustered 90% CIs, explicit `catastrophic_failure` ATE, and placebo-noise flags!
     """
+    if init_state_pool is None:
+        init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
     n_post = posterior_particles.shape[0]
+    n_init = int(init_state_pool.quarter.shape[0])
     n_pop = jax.tree.leaves(base_population)[0].shape[0]
 
     key = jax.random.PRNGKey(seed)
-    k_p, k_m, k_r = jax.random.split(key, 3)
+    k_p, k_s, k_m, k_r = jax.random.split(key, 4)
     p_idx = jax.random.randint(k_p, shape=(eval_rollouts,), minval=0, maxval=n_post)
+    s_idx = jax.random.randint(k_s, shape=(eval_rollouts,), minval=0, maxval=n_init)
     pop_idx = jax.random.randint(k_m, shape=(eval_rollouts,), minval=0, maxval=n_pop)
+    pop_idx_np = np.asarray(jax.device_get(pop_idx), dtype=np.int32)
     r_keys = jax.random.split(k_r, eval_rollouts)
 
     eval_jit = jax.jit(
         lambda pop, env_iv, obs_iv: _eval_paired_policy_batch(
-            horizon_quarters, posterior_particles, pop, env_iv, obs_iv, p_idx, pop_idx, r_keys
+            horizon_quarters, posterior_particles, pop, env_iv, obs_iv, init_state_pool, p_idx, s_idx, pop_idx, r_keys
         )
     )
 
     no_iv = no_intervention()
     raw_base_mat = np.asarray(jax.device_get(eval_jit(base_population, no_iv, no_iv)), dtype=np.float64)
 
-    # Matched Control Population: fine-tuned under `no_intervention()` at identical horizon & schedule!
     control_adapted_pop = finetune_population_under_intervention(
         base_population=base_population,
         posterior_particles=posterior_particles,
@@ -144,6 +180,7 @@ def run_equilibrium_do_counterfactuals(
         num_envs=finetune_num_envs,
         finetune_updates=finetune_updates,
         base_seed=seed + 500,
+        init_state_pool=init_state_pool,
     )
     ctrl_mat = np.asarray(jax.device_get(eval_jit(control_adapted_pop, no_iv, no_iv)), dtype=np.float64)
 
@@ -162,10 +199,8 @@ def run_equilibrium_do_counterfactuals(
     for i_idx, (do_key, do_spec) in enumerate(DO_INTERVENTIONS.items()):
         interv = do_spec["policy"]
 
-        # 1. Clean Naive (Fixed-Policy) Counterfactual: hold `control_adapted_pop` fixed with obs_iv=no_iv
         naive_mat = np.asarray(jax.device_get(eval_jit(control_adapted_pop, interv, no_iv)), dtype=np.float64)
 
-        # 2. Equilibrium Counterfactual: rival MARL re-optimized with full policy visibility (obs_iv=interv)
         adapted_pop = finetune_population_under_intervention(
             base_population=base_population,
             posterior_particles=posterior_particles,
@@ -174,6 +209,7 @@ def run_equilibrium_do_counterfactuals(
             num_envs=finetune_num_envs,
             finetune_updates=finetune_updates,
             base_seed=seed + 1000 + i_idx * 311,
+            init_state_pool=init_state_pool,
         )
         eq_mat = np.asarray(jax.device_get(eval_jit(adapted_pop, interv, interv)), dtype=np.float64)
 
@@ -181,12 +217,17 @@ def run_equilibrium_do_counterfactuals(
         for j, mname in enumerate(CF_METRIC_NAMES):
             eq_diff = eq_mat[:, j] - ctrl_mat[:, j]
             naive_diff = naive_mat[:, j] - ctrl_mat[:, j]
-            ate, lo90, hi90 = _paired_bootstrap_ci90(eq_diff, rng, n_boot=500)
+            ate, lo90, hi90 = _seed_clustered_bootstrap_ci90(eq_diff, pop_idx_np, n_pop, rng, n_boot=500)
             naive_ate = float(np.mean(naive_diff))
+            p_drift = abs(float(placebo_drift[mname]))
+            ci_sig = bool((lo90 > 0.0) or (hi90 < 0.0))
+            exceeds_placebo = bool(abs(ate) > max(1e-4, 1.5 * p_drift))
             ate_report[mname] = {
                 "equilibrium_ate": round(ate, 4),
                 "ci90": [round(lo90, 4), round(hi90, 4)],
-                "significant_90pct": bool((lo90 > 0.0) or (hi90 < 0.0)),
+                "significant_90pct": ci_sig,
+                "exceeds_placebo_drift": exceeds_placebo,
+                "signal_status": "SIGNAL" if (ci_sig and exceeds_placebo) else "BELOW_PLACEBO_OR_CI_NOISE",
                 "naive_unadapted_ate": round(naive_ate, 4),
                 "lucas_adaptation_delta": round(ate - naive_ate, 4),
                 "post_intervention_mean": round(float(np.mean(eq_mat[:, j])), 4),

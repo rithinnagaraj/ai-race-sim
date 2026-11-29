@@ -577,6 +577,7 @@ def _cart_depth2_rules(X_params: np.ndarray, y_binary: np.ndarray) -> Dict:
 def run_prim_and_cart_discovery(
     all_params: np.ndarray,
     all_features: np.ndarray,
+    horizon_quarters: int = 40,
 ) -> Dict[str, Dict]:
     idx = {name: i for i, name in enumerate(EVAL_FEATURE_NAMES)}
     n = all_params.shape[0]
@@ -584,6 +585,9 @@ def run_prim_and_cart_discovery(
     Xp = np.asarray(all_params[::stride][:16384], dtype=np.float64)
     Xf = np.asarray(all_features[::stride][:16384], dtype=np.float64)
 
+    # Absolute structural Normal-Tech Plateau cutoff (fixes the 25.0% percentile tautology!):
+    # Sub-incremental AI R&D progress with neither RSI nor Broad AGI deployed.
+    plateau_cap = 2.75 if horizon_quarters <= 12 else (3.15 if horizon_quarters <= 20 else 3.65)
     target_defs = {
         "capex_bust_or_credit_cliff": (
             (Xf[:, idx["max_capex_drawdown"]] >= 0.42) | (Xf[:, idx["refinancing_cliff_stress"]] >= 0.40)
@@ -592,7 +596,9 @@ def run_prim_and_cart_discovery(
         "al5_rsi_breakout": (Xf[:, idx["rsi_activated"]] >= 0.5).astype(np.float64),
         "broad_agi_deployed": (Xf[:, idx["broad_agi_activated"]] >= 0.5).astype(np.float64),
         "normal_tech_plateau": (
-            Xf[:, idx["us_ai_rd"]] <= float(np.percentile(Xf[:, idx["us_ai_rd"]], 25))
+            (Xf[:, idx["rsi_activated"]] < 0.5)
+            & (Xf[:, idx["broad_agi_activated"]] < 0.5)
+            & (Xf[:, idx["us_ai_rd"]] <= plateau_cap)
         ).astype(np.float64),
     }
 
@@ -708,23 +714,30 @@ def run_gpu_sobol_sensitivity(
                     fs.broad_agi_activated,
                 ], dtype=jnp.float32)
 
-            return jnp.mean(jax.vmap(eval_rep)(rep_keys), axis=0)
+            reps_out = jax.vmap(eval_rep)(rep_keys)
+            return jnp.mean(reps_out, axis=0), jnp.var(reps_out, axis=0)
 
         return jax.vmap(eval_one_param)(theta_mat, crn_keys)
 
     base_key = jax.random.PRNGKey(seed)
     k_a, k_b = jax.random.split(base_key, 2)
-    # Typed-PRNG-safe 2D key split AND independent shocks for yB vs yA/yAB!
     crn_keys_A = jax.random.split(k_a, (n_base, replicates))
     crn_keys_B = jax.random.split(k_b, (n_base, replicates))
 
-    yA = np.asarray(jax.device_get(eval_param_batch(A, crn_keys_A)), dtype=np.float64)
-    yB = np.asarray(jax.device_get(eval_param_batch(B, crn_keys_B)), dtype=np.float64)
+    yA_raw, vA_raw = eval_param_batch(A, crn_keys_A)
+    yB_raw, vB_raw = eval_param_batch(B, crn_keys_B)
+    yA = np.asarray(jax.device_get(yA_raw), dtype=np.float64)
+    yB = np.asarray(jax.device_get(yB_raw), dtype=np.float64)
+    within_var_mean = 0.5 * (
+        np.mean(np.asarray(jax.device_get(vA_raw), dtype=np.float64), axis=0)
+        + np.mean(np.asarray(jax.device_get(vB_raw), dtype=np.float64), axis=0)
+    )
 
     yAB = np.zeros((D, n_base, len(output_names)), dtype=np.float64)
     for j in range(D):
         AB_j = A.at[:, j].set(B[:, j])
-        yAB[j] = np.asarray(jax.device_get(eval_param_batch(AB_j, crn_keys_A)), dtype=np.float64)
+        yab_j, _ = eval_param_batch(AB_j, crn_keys_A)
+        yAB[j] = np.asarray(jax.device_get(yab_j), dtype=np.float64)
 
     rng = np.random.default_rng(seed + 99)
     boot_idx = rng.integers(0, n_base, size=(n_bootstraps, n_base))
@@ -735,8 +748,25 @@ def run_gpu_sobol_sensitivity(
         yb = yB[:, o_idx]
         all_y = np.concatenate([ya, yb])
         mean_y = float(all_y.mean())
-        var_y = max(1e-12, float(all_y.var(ddof=1)))
+        raw_var_y = float(all_y.var(ddof=1))
+        # Exact Law-of-Total-Variance decomposition: parameter variance vs within-param stochastic/archetype variance
+        w_var = float(within_var_mean[o_idx])
+        total_var = raw_var_y + w_var
+        param_var_share_pct = round(100.0 * raw_var_y / max(1e-12, total_var), 1) if total_var > 1e-8 else 0.0
 
+        # M5 Zero/rare-variance guard: never emit noisy S_T=1.0 [0, 1] when variance or binary base rate is degenerate!
+        degenerate_binary = o_name.endswith("_prob") and (mean_y < 0.015 or mean_y > 0.985)
+        if raw_var_y < 1e-6 or degenerate_binary:
+            sensitivity_by_output[o_name] = {
+                "mean": round(mean_y, 4),
+                "std": round(float(np.sqrt(max(0.0, raw_var_y))), 4),
+                "near_zero_variance": True,
+                "param_variance_share_pct": param_var_share_pct,
+                "top_drivers": [],
+            }
+            continue
+
+        var_y = raw_var_y
         ya_b = ya[boot_idx]
         yb_b = yb[boot_idx]
         var_b = np.maximum(1e-12, np.var(np.concatenate([ya_b, yb_b], axis=1), axis=1, ddof=1))
@@ -764,6 +794,8 @@ def run_gpu_sobol_sensitivity(
         sensitivity_by_output[o_name] = {
             "mean": round(mean_y, 4),
             "std": round(float(np.sqrt(var_y)), 4),
+            "near_zero_variance": False,
+            "param_variance_share_pct": param_var_share_pct,
             "top_drivers": drivers,
         }
 

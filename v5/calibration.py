@@ -30,7 +30,10 @@ from config import (
     WORLDVIEW_PRESETS,
     HISTORICAL_QUARTERLY_SERIES,
     HISTORICAL_PPC_TARGETS,
+    EVAL_ACTION_TEMP,
+    MacroState,
     initial_state_2022_q4,
+    initial_state_2026_q4,
     params_from_vector,
     prior_bounds_arrays,
     smc_prior_bounds_arrays,
@@ -40,6 +43,7 @@ from sfc_physics import (
     step_quarter,
     compute_diagnostics,
     qre_heuristic_policy,
+    build_agent_observations,
 )
 
 _OBS_SERIES_KEYS: Tuple[str, ...] = (
@@ -106,17 +110,12 @@ def assemble_worldview_particles(
     worldview: str,
     key: jax.Array,
 ) -> jnp.ndarray:
-    """Combine calibrated 6-D SMC particles with exact truncated-Gaussian 8-D external worldview draws."""
+    """
+    Combine calibrated 6-D SMC particles (UNCHANGED — never shifted or clipped by worldview!)
+    with exact independent truncated-Gaussian draws over the 8 unfitted external worldview parameters.
+    """
     n = smc_particles_6d.shape[0]
     lows, highs, wv_means, wv_stds = worldview_prior_arrays(worldview)
-    _, _, base_means, _ = prior_bounds_arrays()
-
-    hist_delta = wv_means[:NUM_SMC_PARAMS] - base_means[:NUM_SMC_PARAMS]
-    hist_part = jnp.clip(
-        smc_particles_6d + hist_delta[None, :],
-        lows[None, :NUM_SMC_PARAMS],
-        highs[None, :NUM_SMC_PARAMS],
-    )
     ext_part = sample_truncated_gaussian(
         key,
         shape=(n, NUM_EXTERNAL_PARAMS),
@@ -125,7 +124,7 @@ def assemble_worldview_particles(
         means=wv_means[NUM_SMC_PARAMS:],
         stds=wv_stds[NUM_SMC_PARAMS:],
     )
-    return jnp.concatenate([hist_part, ext_part], axis=-1)
+    return jnp.concatenate([smc_particles_6d, ext_part], axis=-1)
 
 
 def assemble_defensive_worldview_mixture(
@@ -177,7 +176,7 @@ def simulate_historical_series(
     def scan_body(s, k):
         k_act, k_env = jax.random.split(k)
         actions = qre_heuristic_policy(s, p, k_act)
-        ns = step_quarter(s, actions, p, k_env, soft_jumps=soft_jumps)
+        ns = step_quarter(s, actions, p, k_env, soft_jumps=soft_jumps, historical_mode=True)
         d_n = compute_diagnostics(ns, p)
         obs_row = {
             "capex_annual": ns.capex_annual,
@@ -673,7 +672,7 @@ def run_blind_temporal_backtest(
     overall_cov = covered_90_pts / max(1, total_holdout_pts)
     mean_skill = float(np.mean(crps_skill_list))
     return {
-        "evaluation_scope": "in_model_parameter_holdout (structural equations & prior ranges reflect late-2026 anchor)",
+        "evaluation_scope": "in_model_parameter_sensitivity_check (structural equations reflect late-2026 anchor; NOT untouched out-of-sample)",
         "train_window": "Q1 2023 -> Q4 2024 (8 quarters, constant step_weight=0.25)",
         "holdout_window": "Q1 2025 -> Q4 2026 (8 quarters)",
         "train_smc_final_beta": chain_diag["final_beta"],
@@ -681,4 +680,158 @@ def run_blind_temporal_backtest(
         "mean_crps_skill_vs_naive_drift": round(mean_skill, 3),
         "beats_naive_on_crps_series_count": f"{sum(1 for s in crps_skill_list if s > 0.0)}/{len(crps_skill_list)}",
         "series_backtest_scores": series_scores,
+    }
+
+
+def sample_q16_initial_states(
+    smc_particles_6d: jnp.ndarray,
+    key: jax.Array,
+    n_states: int = 512,
+) -> MacroState:
+    """
+    Propagate genuine Q4 2026 initial-state uncertainty (H1) from Stage 1 SMC rollouts!
+    Rolls `n_states` calibrated particles from Q4 2022 -> Q4 2026 (`historical_mode=True`) and
+    anchors each continuous state's mean to `initial_state_2026_q4()` while preserving the
+    calibrated Stage-1 posterior dispersion around Q4 2026 (so forward runs start from a
+    realistic state distribution rather than a single deterministic point!).
+    """
+    k_idx, k_ext, k_roll = jax.random.split(key, 3)
+    idx = jax.random.randint(k_idx, shape=(n_states,), minval=0, maxval=smc_particles_6d.shape[0])
+    p14 = assemble_worldview_particles(smc_particles_6d[idx], "empirical_baseline", k_ext)
+    init_22 = initial_state_2022_q4()
+    anchor_26 = initial_state_2026_q4()
+
+    @jax.jit
+    def roll_to_q16(thetas14: jnp.ndarray, r_key: jax.Array) -> MacroState:
+        p_keys = jax.random.split(r_key, thetas14.shape[0])
+
+        def sim_one(th, rk):
+            p = params_from_vector(th)
+            step_ks = jax.random.split(rk, 16)
+
+            def body(s, sk):
+                ka, ke = jax.random.split(sk)
+                acts = qre_heuristic_policy(s, p, ka)
+                ns = step_quarter(s, acts, p, ke, soft_jumps=False, historical_mode=True)
+                return ns, None
+
+            fs, _ = jax.lax.scan(body, init_22, step_ks)
+            return fs
+
+        return jax.vmap(sim_one)(thetas14, p_keys)
+
+    q16_raw = roll_to_q16(p14, k_roll)
+
+    # Recenter continuous Q16 state distributions around empirical Q4 2026 anchor while keeping Stage-1 spread!
+    def anchor_field(raw_arr, anc_val, lo, hi):
+        centered = anc_val + (raw_arr - jnp.mean(raw_arr, axis=0, keepdims=True)) * 0.65
+        return jnp.clip(centered, lo, hi)
+
+    base_tiled = jax.tree.map(lambda x: jnp.broadcast_to(x[None, ...], (n_states,) + x.shape), anchor_26)
+    capex_s = anchor_field(q16_raw.capex_annual, anchor_26.capex_annual, 580.0, 1020.0)
+    rev_s = anchor_field(q16_raw.ai_revenue_annual, anchor_26.ai_revenue_annual, 160.0, 340.0)
+    gw_s = anchor_field(q16_raw.gw_energized, anchor_26.gw_energized, 88.0, 122.0)
+    gwd_s = jnp.maximum(gw_s + 2.0, anchor_field(q16_raw.gw_demand, anchor_26.gw_demand, 95.0, 145.0))
+    hbm_s = anchor_field(q16_raw.hbm_adequacy, anchor_26.hbm_adequacy, 0.64, 0.88)
+    ent_s = anchor_field(q16_raw.enterprise_adoption, anchor_26.enterprise_adoption, 0.08, 0.22)
+    disp_s = anchor_field(q16_raw.displacement_rate, anchor_26.displacement_rate, 0.015, 0.060)
+    debt_s = anchor_field(q16_raw.ai_debt_stock, anchor_26.ai_debt_stock, 200.0, 480.0)
+    circ_s = anchor_field(q16_raw.circular_financing_stock, anchor_26.circular_financing_stock, 160.0, 400.0)
+    cap_us_s = anchor_field(q16_raw.cap_us_closed, anchor_26.cap_us_closed, 0.8, 3.5)
+    cap_op_s = anchor_field(q16_raw.cap_open_global, anchor_26.cap_open_global, 0.6, 3.0)
+    cap_cn_s = anchor_field(q16_raw.cap_china_sovereign, anchor_26.cap_china_sovereign, 0.6, 3.1)
+
+    return base_tiled._replace(
+        capex_annual=capex_s,
+        peak_capex_annual=capex_s,
+        ai_revenue_annual=rev_s,
+        gw_energized=gw_s,
+        gw_demand=gwd_s,
+        hbm_adequacy=hbm_s,
+        enterprise_adoption=ent_s,
+        displacement_rate=disp_s,
+        ai_debt_stock=debt_s,
+        circular_financing_stock=circ_s,
+        cap_us_closed=cap_us_s,
+        cap_open_global=cap_op_s,
+        cap_china_sovereign=cap_cn_s,
+    )
+
+
+def evaluate_marl_historical_continuity(
+    marl_population,
+    posterior_particles: jnp.ndarray,
+    key: jax.Array,
+    n_rollouts: int = 512,
+) -> Dict:
+    """
+    H1 Diagnostic: Run the Stage-2 trained MARL policies over the 2022–2026 historical window
+    (`16` quarters, `historical_mode=True`) and compare Q4 2026 medians against empirical targets
+    to transparently report policy continuity between Stage 1 (heuristic) and Stage 2 (MARL).
+    """
+    from marl_selfplay import sample_marl_actions
+
+    n_post = posterior_particles.shape[0]
+    n_pop = jax.tree.leaves(marl_population)[0].shape[0]
+    init_22 = initial_state_2022_q4()
+    k_p, k_m, k_r = jax.random.split(key, 3)
+    p_idx = jax.random.randint(k_p, (n_rollouts,), 0, n_post)
+    m_idx = jax.random.randint(k_m, (n_rollouts,), 0, n_pop)
+    r_keys = jax.random.split(k_r, n_rollouts)
+
+    @jax.jit
+    def roll_marl_hist(thetas, pop_i, rks):
+        def sim_one(th, mi, rk):
+            p = params_from_vector(th)
+            net = jax.tree.map(lambda a: a[mi], marl_population)
+            step_ks = jax.random.split(rk, 16)
+
+            def body(s, sk):
+                ko, ka, ke = jax.random.split(sk, 3)
+                obs = build_agent_observations(s, p, ko)
+                acts, _, _ = sample_marl_actions(net, obs, ka, temperature=EVAL_ACTION_TEMP)
+                ns = step_quarter(s, acts, p, ke, soft_jumps=False, historical_mode=True)
+                return ns, None
+
+            fs, _ = jax.lax.scan(body, init_22, step_ks)
+            d = compute_diagnostics(fs, p)
+            return jnp.asarray([
+                fs.capex_annual,
+                fs.gw_energized,
+                fs.ai_revenue_annual,
+                fs.cap_us_closed[0],
+                d["us_open_gap"],
+                fs.hbm_adequacy,
+                fs.displacement_rate,
+            ], dtype=jnp.float32)
+
+        return jax.vmap(sim_one)(thetas, pop_i, rks)
+
+    mat = np.asarray(jax.device_get(roll_marl_hist(posterior_particles[p_idx], m_idx, r_keys)), dtype=np.float64)
+    specs = (
+        ("q16_capex", 0, 800.0),
+        ("q16_gw", 1, 105.0),
+        ("q16_rev", 2, 245.0),
+        ("q16_code", 3, 2.35),
+        ("q16_open_gap", 4, 0.40),
+        ("q16_hbm", 5, 0.76),
+        ("q16_disp", 6, 0.035),
+    )
+    out = {}
+    in_90 = 0
+    for name, ci, targ in specs:
+        col = mat[:, ci]
+        p05, p50, p95 = [float(np.percentile(col, q)) for q in (5, 50, 95)]
+        hit = (targ >= p05) and (targ <= p95)
+        in_90 += int(hit)
+        out[name] = {
+            "empirical_target": targ,
+            "marl_q16_median": round(p50, 3),
+            "marl_q16_ci90": [round(p05, 3), round(p95, 3)],
+            "within_90pct": hit,
+        }
+    return {
+        "n_rollouts": n_rollouts,
+        "targets_within_marl_90pct": f"{in_90}/{len(specs)}",
+        "series": out,
     }
