@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Race v5.1 — Interactive Prior &amp; Policy Explorer</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a26;
+    --panel-alt: #182131;
+    --border: #263248;
+    --text: #e6edf7;
+    --muted: #8fa1bc;
+    --accent: #4ea1ff;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #101726 0%, #0b0f17 100%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active { background: #1c3154; border-color: var(--accent); color: #fff; font-weight: 600; }
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 18px;
+    padding: 18px 24px 36px;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .slider-row { margin-bottom: 14px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
+  .slider-head code { color: var(--accent); font-size: 0.8rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .slider-sub { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge.good { background: rgba(52, 211, 153, 0.14); color: var(--good); border: 1px solid rgba(52, 211, 153, 0.35); }
+  .badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+  .badge.bad  { background: rgba(248, 113, 113, 0.14); color: var(--bad);  border: 1px solid rgba(248, 113, 113, 0.35); }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .kpi .lbl { font-size: 0.75rem; color: var(--muted); }
+  .kpi .val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+  .kpi .delta { font-size: 0.76rem; margin-top: 2px; color: var(--muted); }
+  .bar-row { margin-bottom: 10px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px; }
+  .bar-track { height: 9px; background: #0c121e; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 5px; transition: width 0.18s ease; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .prim-item {
+    padding: 9px 11px;
+    background: var(--panel-alt);
+    border-left: 3px solid var(--purple);
+    border-radius: 4px;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+  }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .note { font-size: 0.78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AI Race <code>v5.1</code> — Interactive Prior &amp; Policy Explorer</h1>
+    <p id="statusLine">Exact defensive-mixture truncated-Gaussian importance reweighting over the v5 GPU ensemble.</p>
+  </div>
+  <div class="toolbar">
+    <button class="btn" data-h="3yr" onclick="setHorizon('3yr')">3-Year (2029)</button>
+    <button class="btn" data-h="5yr" onclick="setHorizon('5yr')">5-Year (2031)</button>
+    <button class="btn active" data-h="10yr" onclick="setHorizon('10yr')">10-Year (2036)</button>
+    <label class="btn" style="cursor:pointer;">
+      Load <code>explorer_bundle.json</code>
+      <input type="file" id="fileInput" accept=".json" style="display:none" />
+    </label>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="card">
+      <h2>Worldview Presets (Full 11-Param Mean + Std)</h2>
+      <div class="preset-grid" id="presetButtons"></div>
+      <button class="btn" style="width:100%" onclick="applyWorldviewPreset('empirical_baseline')">Reset to Empirical Baseline</button>
+    </div>
+
+    <div class="card">
+      <h2>Adjust Key Prior Means</h2>
+      <div id="sliderContainer"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+        <span class="note">Importance-Reweighting ESS:</span>
+        <span id="essBadge" class="badge good">--</span>
+      </div>
+      <p class="note" style="margin-top:8px;">
+        Uses exact truncated-Gaussian log-density ratios against the defensive 5-worldview mixture proposal (both mean &amp; std). If ESS drops below 5%, run <code>run_v5.py --worldview ...</code> on GPU.
+      </p>
+    </div>
+  </aside>
+
+  <main>
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card">
+      <h2>Reweighted Regime &amp; Tail Probabilities</h2>
+      <div id="regimeBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>Equilibrium <code>do()</code> Policy Counterfactuals (Adapted-Rival ATE)</h2>
+      <div id="cfTableWrap" class="note">Load an exported v5 <code>explorer_bundle.json</code> to inspect equilibrium ATEs.</div>
+    </div>
+
+    <div class="card">
+      <h2>PRIM Actionable Scenario Boxes</h2>
+      <div id="primList" class="note">Load an exported v5 <code>explorer_bundle.json</code> to inspect PRIM boxes.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const SLIDER_META = {
+  paradigm_ceiling:          { label: "Paradigm Ceiling",           step: 0.1,   fmt: v => v.toFixed(2) },
+  taiwan_base_hazard:        { label: "Taiwan Hazard (/yr)",        step: 0.002, fmt: v => (v * 100).toFixed(1) + "%" },
+  enterprise_overhead_mult:  { label: "Enterprise Overhead Mult",   step: 0.05,  fmt: v => v.toFixed(2) + "x" },
+  china_indigenization_rate: { label: "China Indigenization Rate",  step: 0.05,  fmt: v => v.toFixed(2) + "x" },
+  paradigm_jump_hazard:      { label: "Paradigm Jump Hazard (/yr)", step: 0.005, fmt: v => (v * 100).toFixed(1) + "%" }
+};
+
+let BUNDLE = null;
+let CURRENT_H = "10yr";
+let ACTIVE_PRESET = "empirical_baseline";
+let USER_TARGETS = {}; // param_name -> [mean, std]
+
+// Abramowitz & Stegun 7.1.26 erf approximation (max error < 1.5e-7)
+function erfApprox(x) {
+  const sign = x < 0 ? -1 : 1;
+  const ax = Math.abs(x);
+  const t = 1.0 / (1.0 + 0.3275911 * ax);
+  const y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+  return sign * y;
+}
+function normCdf(z) { return 0.5 * (1.0 + erfApprox(z / Math.SQRT2)); }
+function logTruncNormPdf(x, mu, sd, lo, hi) {
+  const s = Math.max(1e-6, sd);
+  const zMass = Math.max(1e-9, normCdf((hi - mu) / s) - normCdf((lo - mu) / s));
+  const z = (x - mu) / s;
+  return -0.5 * z * z - Math.log(s) - 0.5 * Math.log(2 * Math.PI) - Math.log(zMass);
+}
+
+function makeSyntheticDemoBundle() {
+  const rng = (seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; })(202611);
+  const randn = () => {
+    const u1 = Math.max(1e-7, rng()), u2 = rng();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  };
+  const truncDraw = (mu, sd, lo, hi) => {
+    for (let k = 0; k < 25; k++) { const v = mu + sd * randn(); if (v >= lo && v <= hi) return v; }
+    return Math.min(hi, Math.max(lo, mu));
+  };
+  const params = [
+    "paradigm_ceiling","taiwan_base_hazard","enterprise_overhead_mult","china_indigenization_rate","paradigm_jump_hazard",
+    "rlvr_to_rd_generalization","algo_efficiency_rate","safety_defense_scaling","cyber_offense_asymmetry","espionage_leak_rate","grid_fab_lead_friction"
+  ];
+  const bounds = {
+    paradigm_ceiling:          { low: 2.9, high: 9.5 },
+    taiwan_base_hazard:        { low: 0.005, high: 0.055 },
+    enterprise_overhead_mult:  { low: 1.5, high: 4.4 },
+    china_indigenization_rate: { low: 0.5, high: 1.65 },
+    paradigm_jump_hazard:      { low: 0.005, high: 0.22 },
+    rlvr_to_rd_generalization: { low: 0.15, high: 0.92 },
+    algo_efficiency_rate:      { low: 1.35, high: 3.30 },
+    safety_defense_scaling:    { low: 0.45, high: 1.55 },
+    cyber_offense_asymmetry:   { low: 0.75, high: 1.60 },
+    espionage_leak_rate:       { low: 0.025, high: 0.22 },
+    grid_fab_lead_friction:    { low: 0.65, high: 1.65 }
+  };
+  const baseT = {
+    paradigm_ceiling: [5.4, 1.85], taiwan_base_hazard: [0.020, 0.009], enterprise_overhead_mult: [2.55, 0.42],
+    china_indigenization_rate: [1.02, 0.24], paradigm_jump_hazard: [0.045, 0.035], rlvr_to_rd_generalization: [0.48, 0.19],
+    algo_efficiency_rate: [2.15, 0.34], safety_defense_scaling: [0.96, 0.24], cyber_offense_asymmetry: [1.10, 0.19],
+    espionage_leak_rate: [0.085, 0.038], grid_fab_lead_friction: [1.05, 0.18]
+  };
+  const mkTarget = (ov) => Object.fromEntries(params.map(p => [p, ov[p] || baseT[p]]));
+  const presets = {
+    empirical_baseline:      { label: "Empirical Baseline",      targets: mkTarget({}) },
+    scaling_maximalist:      { label: "Scaling Maximalist",      targets: mkTarget({ paradigm_ceiling: [7.6, 1.25], rlvr_to_rd_generalization: [0.68, 0.14], paradigm_jump_hazard: [0.11, 0.045], algo_efficiency_rate: [2.50, 0.34] }) },
+    normal_tech_skeptic:     { label: "Normal Tech / Skeptic",   targets: mkTarget({ paradigm_ceiling: [3.65, 0.65], rlvr_to_rd_generalization: [0.28, 0.10], paradigm_jump_hazard: [0.015, 0.010], enterprise_overhead_mult: [3.15, 0.42] }) },
+    fast_takeoff:            { label: "Fast Takeoff",            targets: mkTarget({ paradigm_ceiling: [8.1, 1.15], rlvr_to_rd_generalization: [0.76, 0.11], paradigm_jump_hazard: [0.13, 0.045], safety_defense_scaling: [0.68, 0.16], cyber_offense_asymmetry: [1.30, 0.15] }) },
+    geopolitical_decoupling: { label: "Geopolitical Decoupling", targets: mkTarget({ taiwan_base_hazard: [0.036, 0.010], china_indigenization_rate: [1.32, 0.24], espionage_leak_rate: [0.14, 0.038], grid_fab_lead_friction: [1.22, 0.18] }) }
+  };
+  const mixW = { empirical_baseline: 0.60, scaling_maximalist: 0.10, normal_tech_skeptic: 0.10, fast_takeoff: 0.10, geopolitical_decoupling: 0.10 };
+  const wvKeys = Object.keys(mixW);
+  const outcomeCols = [
+    "us_ai_rd","ai_revenue_usd_b","gw_energized","us_vs_china_gap","max_capex_drawdown",
+    "alignment_assurance","taiwan_ruptured","rsi_activated","broad_agi_activated",
+    "micro_default_rate","micro_gini_labor_stress","refinancing_cliff_stress","gdp_ai_lift_pct"
+  ];
+  const makeHorizon = (yrs) => {
+    const N = 1500, pm = [], om = [];
+    for (let i = 0; i < N; i++) {
+      // Sample from the 5-worldview defensive mixture
+      let u = rng(), chosen = "empirical_baseline";
+      for (const k of wvKeys) { u -= mixW[k]; if (u <= 0) { chosen = k; break; } }
+      const tg = presets[chosen].targets;
+      const row = params.map(p => truncDraw(tg[p][0], tg[p][1], bounds[p].low, bounds[p].high));
+      pm.push(row);
+      const [pc, tw, eo, ci, pj, rlvr, algo, safe] = row;
+      const scale = yrs / 10.0;
+      const jumps = rng() < (1 - Math.exp(-pj * yrs)) ? 1 : 0;
+      const effCeil = pc + 1.25 * jumps;
+      const aiRd = Math.max(1.8, Math.min(effCeil, 1.65 + (0.34 * yrs) * (0.55 + 0.9 * rlvr) * (algo / 2.15) * (effCeil / 5.4) + 0.30 * randn()));
+      const twHit = rng() < (1 - Math.exp(-tw * yrs * 1.45)) ? 1 : 0;
+      const rsi = aiRd >= 4.4 ? 1 : 0;
+      const agi = (aiRd >= 4.65 && eo < 2.75 && yrs >= 5 && rng() < 0.55) ? 1 : 0;
+      const rev = Math.max(180, (245 + 125 * yrs) * (2.5 / eo) * (0.7 + 0.08 * aiRd) * (1 - 0.22 * twHit) + 75 * randn());
+      const gw = Math.max(115, 105 + 24 * yrs + 20 * Math.sqrt(yrs) * randn());
+      const gap = Math.max(-0.25, 0.72 - 0.065 * yrs * ci + 0.07 * (effCeil - 5.4) - 0.22 * twHit + 0.11 * randn());
+      const dd = Math.min(0.85, Math.max(0.12, 0.24 + 0.09 * (eo - 2.0) + 0.15 * twHit + 0.07 * randn()));
+      const align = Math.min(0.95, Math.max(0.05, 0.68 + 0.14 * (safe - 0.96) - 0.24 * rsi - 0.05 * scale + 0.08 * randn()));
+      const defRate = Math.min(0.85, Math.max(0.0, 0.02 + 0.22 * twHit + (dd > 0.45 ? 0.12 : 0)));
+      const gini = Math.min(0.55, Math.max(0.15, 0.18 + 0.14 * scale + 0.05 * (gap > 0.3 ? 1 : -0.4) + 0.03 * randn()));
+      const cliff = (dd > 0.44 || twHit === 1) ? 0.65 : 0.05;
+      const gdp = Math.max(-2.0, 0.55 + 0.9 * scale * (2.5 / eo) - 1.2 * twHit + 0.3 * randn());
+      om.push([aiRd, rev, gw, gap, dd, align, twHit, rsi, agi, defRate, gini, cliff, gdp]);
+    }
+    return {
+      n_samples: N,
+      params_matrix: pm,
+      outcomes_matrix: om,
+      prim_rules: {
+        al5_rsi_breakout: { prim_box: { base_rate_pct: 16.0, rule_summary: "Preview mode: load v5/results/<worldview>/explorer_bundle.json after GPU run." } }
+      },
+      do_counterfactuals: null
+    };
+  };
+  return {
+    model_version: "v5.1-demo-preview",
+    preset: "demo",
+    base_worldview: "empirical_baseline",
+    mixture_weights: mixW,
+    explorer_params: params,
+    primary_sliders: params.slice(0, 5),
+    param_bounds: bounds,
+    outcome_cols: outcomeCols,
+    worldview_presets: presets,
+    horizons: { "3yr": makeHorizon(3), "5yr": makeHorizon(5), "10yr": makeHorizon(10) }
+  };
+}
+
+function initUI(bundle, sourceLabel) {
+  BUNDLE = bundle;
+  document.getElementById("statusLine").textContent =
+    `Loaded ${sourceLabel} (${bundle.model_version}, preset=${bundle.preset}, base=${bundle.base_worldview}).`;
+  renderPresetButtons();
+  applyWorldviewPreset(bundle.base_worldview || "empirical_baseline");
+}
+
+function renderPresetButtons() {
+  const wrap = document.getElementById("presetButtons");
+  wrap.innerHTML = "";
+  for (const [k, v] of Object.entries(BUNDLE.worldview_presets)) {
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.dataset.wv = k;
+    b.textContent = v.label;
+    b.onclick = () => applyWorldviewPreset(k);
+    wrap.appendChild(b);
+  }
+}
+
+function setHorizon(h) {
+  CURRENT_H = h;
+  document.querySelectorAll("[data-h]").forEach(el => el.classList.toggle("active", el.dataset.h === h));
+  renderSliders();
+  recompute();
+}
+
+function applyWorldviewPreset(wvKey) {
+  ACTIVE_PRESET = wvKey;
+  const tmap = BUNDLE.worldview_presets[wvKey].targets;
+  USER_TARGETS = {};
+  for (const p of BUNDLE.explorer_params) {
+    USER_TARGETS[p] = [tmap[p][0], tmap[p][1]];
+  }
+  document.querySelectorAll("[data-wv]").forEach(el => el.classList.toggle("active", el.dataset.wv === wvKey));
+  renderSliders();
+  recompute();
+}
+
+function renderSliders() {
+  const wrap = document.getElementById("sliderContainer");
+  wrap.innerHTML = "";
+  const baseTargets = BUNDLE.worldview_presets.empirical_baseline.targets;
+  for (const p of BUNDLE.primary_sliders) {
+    const bnd = BUNDLE.param_bounds[p];
+    const meta = SLIDER_META[p];
+    const val = USER_TARGETS[p][0];
+    const row = document.createElement("div");
+    row.className = "slider-row";
+    row.innerHTML = `
+      <div class="slider-head">
+        <span>${meta.label}</span>
+        <code id="val_${p}">${meta.fmt(val)}</code>
+      </div>
+      <input type="range" min="${bnd.low}" max="${bnd.high}" step="${meta.step}" value="${val}" data-p="${p}" />
+      <div class="slider-sub">
+        <span>${meta.fmt(bnd.low)}</span>
+        <span>Base: ${meta.fmt(baseTargets[p][0])}</span>
+        <span>${meta.fmt(bnd.high)}</span>
+      </div>
+    `;
+    const inp = row.querySelector("input");
+    inp.addEventListener("input", e => {
+      USER_TARGETS[p][0] = parseFloat(e.target.value);
+      document.getElementById("val_" + p).textContent = meta.fmt(USER_TARGETS[p][0]);
+      document.querySelectorAll("[data-wv]").forEach(el => el.classList.remove("active"));
+      recompute();
+    });
+    wrap.appendChild(row);
+  }
+}
+
+function computeMixtureWeights(hData, targetMap) {
+  const pm = hData.params_matrix;
+  const N = pm.length;
+  const params = BUNDLE.explorer_params;
+  const wvKeys = Object.keys(BUNDLE.mixture_weights);
+  const logW = new Float64Array(N);
+
+  for (let i = 0; i < N; i++) {
+    let lpTarg = 0.0;
+    for (let j = 0; j < params.length; j++) {
+      const p = params[j];
+      const bnd = BUNDLE.param_bounds[p];
+      lpTarg += logTruncNormPdf(pm[i][j], targetMap[p][0], targetMap[p][1], bnd.low, bnd.high);
+    }
+    // Exact log-sum-exp defensive mixture proposal density
+    let maxComp = -Infinity;
+    const compVals = new Float64Array(wvKeys.length);
+    for (let m = 0; m < wvKeys.length; m++) {
+      const wv = wvKeys[m];
+      const tm = BUNDLE.worldview_presets[wv].targets;
+      let lp = Math.log(Math.max(1e-9, BUNDLE.mixture_weights[wv]));
+      for (let j = 0; j < params.length; j++) {
+        const p = params[j];
+        const bnd = BUNDLE.param_bounds[p];
+        lp += logTruncNormPdf(pm[i][j], tm[p][0], tm[p][1], bnd.low, bnd.high);
+      }
+      compVals[m] = lp;
+      if (lp > maxComp) maxComp = lp;
+    }
+    let sumExp = 0.0;
+    for (let m = 0; m < wvKeys.length; m++) sumExp += Math.exp(compVals[m] - maxComp);
+    const lqMix = maxComp + Math.log(sumExp);
+    logW[i] = lpTarg - lqMix;
+  }
+
+  let maxLW = -Infinity;
+  for (let i = 0; i < N; i++) if (logW[i] > maxLW) maxLW = logW[i];
+  const w = new Float64Array(N);
+  let sumW = 0.0;
+  for (let i = 0; i < N; i++) { w[i] = Math.exp(logW[i] - maxLW); sumW += w[i]; }
+  let sumW2 = 0.0;
+  for (let i = 0; i < N; i++) { w[i] /= sumW; sumW2 += w[i] * w[i]; }
+  const ess = 1.0 / Math.max(1e-12, sumW2);
+  return { w, ess, essPct: (ess / N) * 100.0 };
+}
+
+function wMean(om, colIdx, w) {
+  let s = 0;
+  for (let i = 0; i < om.length; i++) s += w[i] * om[i][colIdx];
+  return s;
+}
+function wRate(om, colIdx, thresh, w) {
+  let s = 0;
+  for (let i = 0; i < om.length; i++) if (om[i][colIdx] >= thresh) s += w[i];
+  return s * 100.0;
+}
+
+function recompute() {
+  const hData = BUNDLE.horizons[CURRENT_H];
+  const om = hData.outcomes_matrix;
+  const col = Object.fromEntries(BUNDLE.outcome_cols.map((c, i) => [c, i]));
+  const { w, ess, essPct } = computeMixtureWeights(hData, USER_TARGETS);
+  const { w: wBase } = computeMixtureWeights(hData, BUNDLE.worldview_presets.empirical_baseline.targets);
+
+  const badge = document.getElementById("essBadge");
+  badge.textContent = `${ess.toFixed(0)} / ${om.length} (${essPct.toFixed(1)}%)`;
+  badge.className = "badge " + (essPct >= 15 ? "good" : essPct >= 5 ? "warn" : "bad");
+
+  const kpis = [
+    { lbl: "AI Revenue ($B/yr)", val: wMean(om, col.ai_revenue_usd_b, w),        base: wMean(om, col.ai_revenue_usd_b, wBase),        fmt: v => "$" + v.toFixed(0) + "B" },
+    { lbl: "US AI R&D Score",    val: wMean(om, col.us_ai_rd, w),                base: wMean(om, col.us_ai_rd, wBase),                fmt: v => v.toFixed(2) },
+    { lbl: "Energized GW",       val: wMean(om, col.gw_energized, w),            base: wMean(om, col.gw_energized, wBase),            fmt: v => v.toFixed(1) + " GW" },
+    { lbl: "US–China Gap",       val: wMean(om, col.us_vs_china_gap, w),         base: wMean(om, col.us_vs_china_gap, wBase),         fmt: v => (v >= 0 ? "+" : "") + v.toFixed(2) },
+    { lbl: "Alignment Margin",   val: wMean(om, col.alignment_assurance, w),     base: wMean(om, col.alignment_assurance, wBase),     fmt: v => v.toFixed(3) },
+    { lbl: "K-Gini Stress",      val: wMean(om, col.micro_gini_labor_stress, w), base: wMean(om, col.micro_gini_labor_stress, wBase), fmt: v => v.toFixed(3) }
+  ];
+  document.getElementById("kpiGrid").innerHTML = kpis.map(k => {
+    const d = k.val - k.base;
+    return `<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.fmt(k.val)}</div><div class="delta">vs Empirical Base: ${d >= 0 ? "+" : ""}${d.toFixed(2)}</div></div>`;
+  }).join("");
+
+  const bars = [
+    { lbl: "AL5 RSI Breakout (AI R&D >= 4.4)",          pct: wRate(om, col.rsi_activated, 0.5, w),            color: "var(--purple)" },
+    { lbl: "Broad Deployed AGI (Capability + Readiness)",pct: wRate(om, col.broad_agi_activated, 0.5, w),     color: "var(--good)" },
+    { lbl: "Taiwan Dual-Channel Silicon Rupture",        pct: wRate(om, col.taiwan_ruptured, 0.5, w),         color: "var(--bad)" },
+    { lbl: "Severe Capex Drawdown (>= 35%)",             pct: wRate(om, col.max_capex_drawdown, 0.35, w),     color: "var(--warn)" },
+    { lbl: "Active Neocloud Debt-Rollover Cliff (>= 0.5)",pct: wRate(om, col.refinancing_cliff_stress, 0.5, w),color: "var(--bad)" }
+  ];
+  document.getElementById("regimeBars").innerHTML = bars.map(b => `
+    <div class="bar-row">
+      <div class="bar-meta"><span>${b.lbl}</span><strong>${b.pct.toFixed(1)}%</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, b.pct).toFixed(1)}%;background:${b.color};"></div></div>
+    </div>
+  `).join("");
+
+  const primWrap = document.getElementById("primList");
+  const prims = hData.prim_rules || {};
+  const pKeys = Object.keys(prims);
+  primWrap.innerHTML = pKeys.length ? pKeys.map(k => {
+    const pb = prims[k].prim_box;
+    return `<div class="prim-item"><strong><code>${k}</code></strong> (base ${pb.base_rate_pct}%): ${pb.rule_summary}</div>`;
+  }).join("") : "No PRIM rules in this bundle.";
+
+  const cfWrap = document.getElementById("cfTableWrap");
+  const cf = hData.do_counterfactuals;
+  if (cf && cf.interventions) {
+    let html = `<table><thead><tr><th>Intervention</th><th>US–CN Gap ATE</th><th>Taiwan ATE</th><th>RSI ATE</th><th>Align ATE</th><th>Rev ATE</th></tr></thead><tbody>`;
+    for (const iv of Object.values(cf.interventions)) {
+      const m = iv.ate_by_metric;
+      html += `<tr>
+        <td><strong>${iv.label}</strong></td>
+        <td>${m.us_china_gap.equilibrium_ate >= 0 ? "+" : ""}${m.us_china_gap.equilibrium_ate.toFixed(3)}</td>
+        <td>${m.taiwan_ruptured.equilibrium_ate >= 0 ? "+" : ""}${(m.taiwan_ruptured.equilibrium_ate * 100).toFixed(2)}%</td>
+        <td>${m.rsi_activated.equilibrium_ate >= 0 ? "+" : ""}${(m.rsi_activated.equilibrium_ate * 100).toFixed(2)}%</td>
+        <td>${m.alignment_assurance.equilibrium_ate >= 0 ? "+" : ""}${m.alignment_assurance.equilibrium_ate.toFixed(3)}</td>
+        <td>${m.ai_revenue_usd_b.equilibrium_ate >= 0 ? "+" : ""}$${m.ai_revenue_usd_b.equilibrium_ate.toFixed(1)}B</td>
+      </tr>`;
+    }
+    html += "</tbody></table>";
+    cfWrap.innerHTML = html;
+  } else {
+    cfWrap.textContent = "Run v5/run_v5.py and load explorer_bundle.json to inspect matched-control equilibrium do() ATEs.";
+  }
+}
+
+document.getElementById("fileInput").addEventListener("change", (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      initUI(JSON.parse(reader.result), file.name);
+    } catch (err) {
+      alert("Failed to parse JSON bundle: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+fetch("../results/empirical_baseline/explorer_bundle.json")
+  .then(r => { if (!r.ok) throw new Error("Not found"); return r.json(); })
+  .then(data => initUI(data, "../results/empirical_baseline/explorer_bundle.json"))
+  .catch(() => initUI(makeSyntheticDemoBundle(), "built-in defensive-mixture preview"));
+</script>
+</body>
+</html>

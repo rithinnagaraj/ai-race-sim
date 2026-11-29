@@ -1,0 +1,10 @@
+rank,cluster_id,manifold_type,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured,broad_agi_activated
+1,G_2,continuous_bulk,"US Frontier Lead",18.15,11892,2.886,613.292,195.326,0.309,0.0,0.177,0.758,0.0,0.0
+2,G_8,continuous_bulk,"Bipolar US–China Parity",16.67,10927,2.783,588.132,194.063,0.338,0.0,0.176,0.626,0.0,0.0
+3,G_9,continuous_bulk,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",13.84,9073,3.023,645.695,196.156,0.295,0.0,0.178,0.836,0.0,0.0
+4,G_1,continuous_bulk,"Continuous Baseline Manifold (Grinding Oligopoly)",12.57,8235,2.69,564.343,192.986,0.348,0.0,0.177,0.669,0.0,0.0
+5,G_4,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization",11.81,7738,2.565,537.214,192.715,0.365,0.0,0.176,0.528,0.0,0.0
+6,G_7,continuous_bulk,"Bipolar US–China Parity",10.4,6819,2.958,617.411,194.184,0.327,0.0,0.177,0.631,0.0,0.0
+7,G_6,continuous_bulk,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",10.28,6740,3.23,686.904,198.003,0.272,0.0,0.178,0.859,0.0,0.0
+8,G_3,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech)",6.27,4111,2.579,465.2,185.101,0.45,0.204,0.174,0.524,1.0,0.0
+9,G_5,discrete_attractor,"High-ROI Post-Normalization Expansion + AL5 RSI / Frontier Breakout + US Frontier Lead",0.0,1,4.775,828.802,207.806,0.251,0.0,0.171,1.233,0.0,0.0

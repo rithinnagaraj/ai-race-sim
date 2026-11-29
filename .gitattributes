@@ -1,5 +1,6 @@
 * text=auto
 *.sh text eol=lf
 v4/requirements.txt text eol=lf
+v5/requirements.txt text eol=lf
 *.npz binary
 *.npy binary

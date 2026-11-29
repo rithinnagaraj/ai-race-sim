@@ -1,0 +1,10 @@
+rank,cluster_id,manifold_type,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured,broad_agi_activated
+1,G_6,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + High Alignment Assurance + Open-Weight Commoditization",21.69,14218,3.78,2097.629,348.153,0.345,0.0,0.325,0.559,0.0,0.0
+2,G_1,continuous_bulk,"Broad Deployed AGI Transition",17.7,11601,4.368,2293.629,354.08,0.331,0.0,0.33,0.608,0.0,1.0
+3,G_2,continuous_bulk,"High-ROI Post-Normalization Expansion + Broad Deployed AGI Transition + Eroded Alignment Margin",13.95,9142,4.826,2490.313,360.925,0.312,0.0,0.333,0.726,0.0,1.0
+4,G_4,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + Open-Weight Commoditization + Bipolar US–China Parity",12.24,8022,3.396,1783.134,341.823,0.352,0.0,0.316,0.439,0.0,0.0
+5,G_3,discrete_attractor,"High-ROI Post-Normalization Expansion + Broad Deployed AGI Transition + US Frontier Lead",9.21,6036,6.268,2933.292,371.927,0.284,0.0,0.336,0.973,0.0,1.0
+6,G_5,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech)",7.87,5159,3.611,1791.656,315.702,0.44,0.023,0.281,0.536,0.936,0.0
+7,G_8,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Unregulated Racing Regime + Populist Backlash & Regulatory Drag",7.24,4748,3.886,1802.873,340.727,0.341,0.096,0.32,0.501,1.0,0.257
+8,G_9,discrete_attractor,"AL5 RSI / Frontier Breakout + Transformer/Interconnect Grid Bottleneck + Broadly Absorbed Labor Transition",5.21,3412,4.515,2084.334,324.263,0.397,0.005,0.31,0.698,0.368,0.318
+9,G_7,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Broad Deployed AGI Transition + Closed-Weight Oligopoly Moat",4.88,3198,5.278,2343.998,351.028,0.318,0.056,0.321,0.792,0.864,0.994

@@ -2,41 +2,28 @@
 
 A multi-horizon forecasting engine predicting how the global AI race unfolds over **3-year (2026–2029)**, **5-year (2026–2031)**, and **10-year (2026–2036)** horizons, anchored to empirical late-November 2026 ground truth.
 
-The flagship **`v4/` ("Lean+" v4.2)** architecture runs end-to-end in **~6 minutes on a single NVIDIA L4 (24 GB) GPU** using pure JAX/CUDA 12:
+The flagship **`v5/` (`v5.2`, post-red-team & forensic-realism audited)** architecture runs end-to-end in **~10.5 minutes on a single NVIDIA L4 (24 GB) GPU** using pure JAX/CUDA 12:
 
-1. **Quarterly Stock-Flow Consistent (SFC) World Physics (`dt = 0.25 yr`):** Explicit 16-quarter power/DC FIFO queues, 20-quarter allied vs. China fab pipelines, 16-quarter GPU vintage depreciation, training-vs-inference compute cannibalization, endogenous revenue/FCF/circular-financing balance sheets, Jevons-vs-commoditization token price elasticity, latent Transformer/RLVR architectural ceilings (`paradigm_ceiling`), 5-axis jagged capability vectors, weight exfiltration/espionage, Hawkes self-exciting crisis jump cascades, and macro/election/demographic clocks.
-2. **Stage 1 — 2022–2026 Historical Bayesian Calibration:** Differentiable MAP warm-start (`optax.adam`) + GPU-vectorized **Adaptive Tempered SMC** (`8,192` particles) fitting 12 structural parameters against empirical Q4 2024 and Q4 2026 checkpoints.
-3. **Stage 2 — 7-Agent Multi-Seed Deep MARL Self-Play:** Pure-JAX vectorized IPPO across **5 distinct institutional trade-off archetypes** (*Empirical Balanced*, *Hubristic FOMO Race*, *Precautionary Safety*, *Geopolitical Hardline*, *Frugal ROI-Disciplined*) with bounded sectoral observability (`~90M` environment steps).
-4. **Stage 3 — Eval-Only 20,000-Node Heterogeneous Micro-Contagion + Neural/PUCT MCTS + Rare Tails + Emergent Clustering + Sobol Sensitivity:**
-   - **20,000-node micro-economy** (`80` neoclouds/labs + `200` lenders in a 3-round DebtRank circular-financing cascade, `4,720` multi-sector enterprises, `15,000` heterogeneous labor cohorts).
-   - **Batched Neural/PUCT Strategic MCTS** evaluating Year-1 coalition forks and Year-2 counter-moves.
-   - **Au & Beck Multilevel Subset Simulation** for rare tail risks (alignment/bio catastrophe, Taiwan rupture, systemic credit collapse).
-   - **Zero-Prior Unsupervised Emergent Clustering** (GPU K-Means++ with Silhouette selection over 24-D macro+micro features — no hand-coded scenario buckets).
-   - **Saltelli/Sobol Global Sensitivity** (`S_1`, `S_T`) over the calibrated `[P02, P98]` posterior.
+1. **Quarterly Stock-Flow Consistent (SFC) World Physics (`dt = 0.25 yr`, 68-field `MacroState`):** Explicit 16-quarter power/DC FIFO queues (with war/credit project-cancellation drag & symmetric BTM/moratorium regimes), 20-quarter allied vs. China fab pipelines, 16-quarter GPU vintage depreciation, smooth CES GPU/power serving-capacity ceiling on revenue, training-vs-inference compute cannibalization, endogenous Taylor-rule inflation/rates/term-premium, leverage-gated smooth logistic debt-rollover cliff, dual-channel Taiwan shock (zero double-counting vs. energy drag), autonomous Chinese compute+algo scaling, mechanistic paradigm jumps, binding `Broad AGI` deployment readiness, and bilateral reciprocal treaty mechanics.
+2. **Stage 1 — Quarterly Time-Series Bayesian Calibration & Holdout:** Differentiable MAP warm-start (`optax.adam`) + GPU-vectorized **Multi-Chain Adaptive Tempered SMC** (`4,096` particles × `4` chains) over 6 historically identifiable parameters (`PPC 90%: 10/10`, `Max Split-R_hat: 1.0021`) + 8 externally anchored worldview parameters across 5 contrasting presets, validated via a **2022–2024 → 2025–2026 parameter-only temporal holdout** (`96.9%` 90% coverage, `+0.046` CRPS skill vs. OLS drift).
+3. **Stage 2 — 7-Agent Multi-Seed Deep MARL Self-Play + Discounted NashConv Guard:** Pure-JAX vectorized IPPO across **5 institutional trade-off archetypes** (*Empirical Balanced*, *Hubristic FOMO Race*, *Precautionary Safety*, *Geopolitical Hardline*, *Frugal ROI-Disciplined*) with bounded sectoral observability (`32-D`, un-aliased `PolicyIntervention` channels) and RL best-response exploitability verification (**5/5 `PASS`**, `0.99%–1.42%` normalized NashConv).
+4. **Stage 3 — 20,000-Node Heterogeneous Micro-Contagion + Causal `do()` Counterfactuals + Rare Tails + BIC-GMM/PRIM/CART + Sobol + Falsifiable Ledger & Browser Explorer:**
+   - **20,000-node micro-economy** (systemic-lender hub credit network via Gumbel top-k without replacement, 3-round DebtRank cascade, multi-sector enterprise adoption/churn, proportional labor displacement & K-Gini).
+   - **Matched-Control Equilibrium `do()` Counterfactuals** separating naive fixed-policy effects from Lucas-Critique MARL re-optimization deltas.
+   - **Defensive-Mixture Worldview-Invariance Matrix** (`11.8%–68.1%` ESS across all 5 presets) + zero-backend interactive browser **Prior & Policy Explorer** ([`v5/explorer/index.html`](v5/explorer/index.html)).
+   - **Au & Beck Multilevel Subset Simulation** with empirical Markov chain correlation (`1 + gamma_k`) and exact log-normal 95% CIs.
+   - **BIC-GMM Unsupervised Regime Discovery**, **PRIM/CART Actionable Scenario Boxes**, **Scrambled-LHS Bootstrap Sobol Sensitivity**, and a **Brier/CRPS-scorable 12- & 24-Month Prediction Ledger**.
 
 ---
 
-## Headline De-Biased `v4.2` Findings (L4 GPU Production Sweep)
+## Headline Audited `v5.2` Findings (L4 GPU Production Sweep, `65,536` Rollouts / Horizon)
 
-Full metrics, centroids, medoid paths, MCTS forks, rare-event tails, and Sobol drivers are in [`v4/results/v4_emergent_report.md`](v4/results/v4_emergent_report.md).
+Full metrics, regime tables, PRIM rules, `do()` counterfactuals, worldview-invariance matrix, rare-event tails, and Sobol drivers are in [`v5/results/empirical_baseline/v5_emergent_report.md`](v5/results/empirical_baseline/v5_emergent_report.md); near-term falsifiable forecasts are in [`v5/results/empirical_baseline/prediction_ledger.md`](v5/results/empirical_baseline/prediction_ledger.md).
 
-### 3-Year Horizon (Q4 2026 → Q4 2029)
-- **#1 (`21.36%`):** *Inference-Saturated Fleet + Open-Weight Commoditization + K-Shaped Labor Polarization* — \$571B/yr AI rev, +1.01% GDP lift, 203 GW, US lead `+0.66`.
-- **#2 (`20.45%`):** *High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead* — \$640B/yr rev, +1.13% GDP lift, widest US lead `+0.80`.
-- **#3 (`16.87%`):** *Training-Heavy Compute Allocation + Broadly Absorbed Labor Transition + US Frontier Lead* — \$516B/yr rev, slower adoption (`42.9%`), US lead `+0.77`.
-- *Notable tails:* Architectural Scaling Plateau (`12.62%`), Populist Backlash & Eroded Alignment (`10.41%`), Taiwan Silicon Rupture & Stagflation (`8.76%`, `-0.15%` GDP, `35.4%` DebtRank credit defaults).
-
-### 5-Year Horizon (Q4 2026 → Q4 2031)
-- **#1 (`22.13%`):** *High-ROI Post-Normalization Expansion + Inference-Saturated Fleet + K-Shaped Labor Polarization* — \$997B/yr rev, +1.43% GDP lift, 261 GW, US lead `+0.45`.
-- **#2 (`17.63%`):** *Architectural Scaling Plateau ("Normal Technology") + Open-Weight Commoditization + High Alignment Assurance* — `AI R&D = 2.66`, \$844B/yr rev, `alignment = 0.773`.
-- **#3 (`16.47%`):** *High-ROI Expansion + Accelerated Frontier Scaling + US Frontier Lead* — \$1.06T/yr rev, +1.54% GDP lift, `AI R&D = 3.52`, US lead `+0.57`.
-- *Notable tails:* Populist Backlash & Regulatory Drag (`14.52%`), Taiwan Silicon Rupture & Stagflation (`15.12%` combined across 2 clusters, `20–22%` DebtRank defaults).
-
-### 10-Year Horizon (Q4 2026 → Q4 2036)
-- **#1 (`27.59%`):** *Managed Bipolar Equilibrium + Multilateral Compute Governance* — \$1.54T/yr rev, +1.22% electrification-scale GDP lift, 349 GW, near US–China parity (`+0.09`).
-- **#2 (`15.81%`):** *Architectural Scaling Plateau ("Normal Technology") + Open-Weight Commoditization* — `AI R&D = 3.09`, \$1.25T/yr rev, +0.93% GDP lift, US–China parity (`+0.05`).
-- **#3 (`14.06%`):** *Low-Friction Enterprise Diffusion + High Alignment Assurance + Unregulated Competitive Market* — `77.9%` adoption, \$1.52T/yr rev, `alignment = 0.662`.
-- *Notable runner-ups & tails:* **#4 (`12.04%`)** *AL5 RSI / Frontier Breakout* (`AI R&D = 4.81`, \$1.74T/yr, eroded alignment `0.281`), Taiwan Silicon Rupture & Stagflationary Blocs (`30.50%` combined across `#5–#7`), and **Au & Beck Catastrophic Alignment/Bio Tail = `8.97%`**.
+- **12- & 24-Month Falsifiable Ledger (`Q4 2027` / `Q4 2028`):** Big-5 AI capex P50 `$681B` → `$607B` (disciplined digestion from `$800B` Q4 2026 peak), direct AI revenue `$302B` → `$435B`, global energized DC power `129.5 GW` → `160.2 GW`, HBM adequacy `0.771` → `0.786`.
+- **3-Year Horizon (`Q4 2026 → Q4 2029`):** Mean AI revenue `$596B`, energized power `193.7 GW` (`P10–P90: 173–216 GW`), US–China gap `+0.69`, RSI `0.0%`, Broad AGI `0.0%`, Taiwan rupture `6.27%` (reduces energized GW to `185 GW` with `20.4%` micro-defaults).
+- **5-Year Horizon (`Q4 2026 → Q4 2031`):** Mean AI revenue `$968B`, energized power `247.5 GW` (`215–282 GW`), US–China gap `+0.66`, AL5 RSI `1.41%` (`22.1%` under Scaling Maximalist), Broad AGI deployed `0.01%` (deployment lag gap `1.43%`), Taiwan rupture `10.49%`, catastrophic alignment/bio `0.118%`.
+- **10-Year Horizon (`Q4 2026 → Q4 2036`):** Mean AI revenue `$2.18T`, energized power `346.3 GW` (`291–408 GW`), US–China gap `+0.63`, AL5 RSI `36.2%`, Cognitive AGI `53.1%`, Broad AGI deployed `49.2%`, meaningful bilateral treaty `7.4%`, Taiwan rupture `20.7%`, unipolar ASI escape `1.26%`, and emergent **catastrophic alignment/bio tail `33.9%`** under uncoordinated racing (with `do(Mandatory Safety Eval Gate)` raising alignment assurance by `+0.404` at a `-3.88%` RSI / `-$112.5B` revenue tradeoff).
 
 ---
 
@@ -44,33 +31,40 @@ Full metrics, centroids, medoid paths, MCTS forks, rare-event tails, and Sobol d
 
 | Directory | Description |
 |---|---|
-| [`v4/`](v4/) | **Flagship GPU-Accelerated JAX Engine (`v4.2`)** — Bayesian SMC calibration, 7-agent MARL self-play, 20k-node micro-contagion graph, batched Neural/PUCT MCTS, Au & Beck splitting, unsupervised clustering, Sobol sensitivity, plus full L4 results & checkpoints (`v4/results/`). See [`v4/AUDIT_REPORT.md`](v4/AUDIT_REPORT.md) and [`v4/REDTEAM_V41_FIXES.md`](v4/REDTEAM_V41_FIXES.md) for the full adversarial audit trail. |
+| [`v5/`](v5/) | **Flagship Verified Production GPU Engine (`v5.2`)** — Multi-chain quarterly SMC, temporal holdout, 7-agent MARL + NashConv guard, 20k micro-contagion, matched-control `do()` counterfactuals, defensive-mixture worldview invariance, BIC-GMM/PRIM/CART, bootstrap Sobol, falsifiable 12/24m ledger, browser Prior Explorer (`v5/explorer/index.html`), full L4 GPU results (`v5/results/`), and 35-item adversarial audit trail ([`v5/REDTEAM_V5_AUDIT.md`](v5/REDTEAM_V5_AUDIT.md)). |
+| [`v4/`](v4/) | **Prior Production GPU Engine (`v4.2`)** — Bayesian SMC calibration, 7-agent MARL self-play, 20k-node micro-contagion graph, batched Neural/PUCT MCTS, Au & Beck splitting, unsupervised clustering, Sobol sensitivity, plus full L4 results & checkpoints (`v4/results/`). See [`v4/AUDIT_REPORT.md`](v4/AUDIT_REPORT.md) and [`v4/REDTEAM_V41_FIXES.md`](v4/REDTEAM_V41_FIXES.md). |
 | [`v3/`](v3/) | Multi-core CPU Node.js (`worker_threads`) Stock-Flow + 6-agent QRE game-theoretic prototype with 2022–2026 hindcast validator and unsupervised clustering. |
 | [`v2/`](v2/) | Baseline annual-step MCTS + 1.635M-rollout Monte Carlo + 5-worldview Bayesian sensitivity engine (`mcts_engine.mjs`), empirical November 2026 anchor (`baseline_2026.json`), and ranked trajectory catalog (`v2/results/FULL_TRAJECTORY_CATALOG.md`). |
-| [`scripts/`](scripts/) | Static schema, import, delimiter, and Linux LF verification script (`verify_v4_static.mjs`). |
-| [`docs/`](docs/) | Proposed `v5` engine & physics roadmap ([`docs/V5_PLAN.md`](docs/V5_PLAN.md)) and scientific validation / peer-review protocol ([`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md)). |
+| [`scripts/`](scripts/) | Static schema, JAX-purity, red-team guard, and Linux LF verifiers (`verify_v5_static.mjs`, `verify_v4_static.mjs`) plus closed-domain CRPS/Brier ledger scorer (`score_ledger.py`). |
+| [`docs/`](docs/) | `v5` architecture & physics roadmap ([`docs/V5_PLAN.md`](docs/V5_PLAN.md)) and scientific validation / peer-review protocol ([`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md)). |
 
 ---
 
 ## Reproduction Quickstart
 
-### Flagship `v4` (NVIDIA CUDA 12+ GPU, e.g., L4 24 GB)
+### Flagship `v5` (NVIDIA CUDA 12+ GPU, e.g., L4 24 GB)
 ```bash
-cd v4
+cd v5
 bash setup_vm.sh
-source .venv_v4/bin/activate
+source .venv_v5/bin/activate
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 
-# Fast 3-minute sanity check
-python run_v4.py --preset smoke
+# Fast ~6-minute sanity check
+python -u run_v5.py --preset smoke --worldview empirical_baseline
 
-# Full ~6-minute L4 GPU production sweep
-python run_v4.py --preset full
+# Full ~10.5-minute L4 GPU production sweep (65,536 20k-node rollouts/horizon)
+python -u run_v5.py --preset full --worldview empirical_baseline
+
+# Score the falsifiable 12/24-month ledger once real-world actuals arrive
+python ../scripts/score_ledger.py --ledger results/empirical_baseline/prediction_ledger.json --actuals actuals.json
 ```
 
-### Static Verification & Legacy CPU Sweeps (Node.js 20+)
+### Static Verification & Legacy Sweeps (Node.js 20+)
 ```bash
-# Static schema & import verifier for v4
+# Static schema, red-team regression & Explorer JS syntax verifier for v5
+node scripts/verify_v5_static.mjs
+
+# Static verifier for v4
 node scripts/verify_v4_static.mjs
 
 # Legacy v2 MCTS sweep (~23s)

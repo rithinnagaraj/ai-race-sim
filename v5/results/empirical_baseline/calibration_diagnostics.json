@@ -1,0 +1,421 @@
+{
+  "worldview": "empirical_baseline",
+  "n_particles_total": 4096,
+  "n_chains": 4,
+  "n_smc_params": 6,
+  "n_external_params": 8,
+  "shrunk_smc_params_lt_085": "3/6",
+  "max_split_rhat": 1.0021,
+  "map_final_loss": 6.985,
+  "chain_diagnostics": [
+    {
+      "final_beta": 1.0,
+      "beta_schedule": [
+        0.0,
+        0.4241,
+        1.0
+      ],
+      "ess_trace": [
+        1024.0,
+        614.4,
+        686.9
+      ],
+      "mh_accept_trace": [
+        0.4,
+        0.32
+      ]
+    },
+    {
+      "final_beta": 1.0,
+      "beta_schedule": [
+        0.0,
+        0.4354,
+        1.0
+      ],
+      "ess_trace": [
+        1024.0,
+        614.4,
+        701.1
+      ],
+      "mh_accept_trace": [
+        0.387,
+        0.324
+      ]
+    },
+    {
+      "final_beta": 1.0,
+      "beta_schedule": [
+        0.0,
+        0.4246,
+        1.0
+      ],
+      "ess_trace": [
+        1024.0,
+        614.4,
+        689.1
+      ],
+      "mh_accept_trace": [
+        0.388,
+        0.318
+      ]
+    },
+    {
+      "final_beta": 1.0,
+      "beta_schedule": [
+        0.0,
+        0.4418,
+        1.0
+      ],
+      "ess_trace": [
+        1024.0,
+        614.4,
+        695.4
+      ],
+      "mh_accept_trace": [
+        0.416,
+        0.341
+      ]
+    }
+  ],
+  "ppc_targets_within_90pct": "10/10",
+  "ppc_negative_fcf_rate_pct": 99.6,
+  "ppc_pre_rsi_rate_pct": 100.0,
+  "posterior_summary": {
+    "algo_efficiency_rate": {
+      "group": "smc_calibrated",
+      "prior_mean": 2.15,
+      "prior_std": 0.4,
+      "map_estimate": 2.1273,
+      "post_mean": 2.1023,
+      "effective_worldview_mean": 2.1023,
+      "post_std": 0.259,
+      "std_shrinkage_ratio": 0.647,
+      "kl_divergence_nats": 0.1515,
+      "split_rhat": 1.0011,
+      "ci90": [
+        1.6975,
+        2.5396
+      ]
+    },
+    "enterprise_overhead_mult": {
+      "group": "smc_calibrated",
+      "prior_mean": 2.75,
+      "prior_std": 0.55,
+      "map_estimate": 2.5022,
+      "post_mean": 2.6055,
+      "effective_worldview_mean": 2.6055,
+      "post_std": 0.4738,
+      "std_shrinkage_ratio": 0.861,
+      "kl_divergence_nats": 0.0547,
+      "split_rhat": 1.001,
+      "ci90": [
+        1.8446,
+        3.4189
+      ]
+    },
+    "grid_fab_lead_friction": {
+      "group": "smc_calibrated",
+      "prior_mean": 1.05,
+      "prior_std": 0.22,
+      "map_estimate": 1.0505,
+      "post_mean": 1.0968,
+      "effective_worldview_mean": 1.0968,
+      "post_std": 0.1004,
+      "std_shrinkage_ratio": 0.456,
+      "kl_divergence_nats": 0.4113,
+      "split_rhat": 1.0001,
+      "ci90": [
+        0.942,
+        1.2739
+      ]
+    },
+    "price_erosion_elasticity": {
+      "group": "smc_calibrated",
+      "prior_mean": 0.38,
+      "prior_std": 0.15,
+      "map_estimate": 0.3855,
+      "post_mean": 0.3961,
+      "effective_worldview_mean": 0.3961,
+      "post_std": 0.1309,
+      "std_shrinkage_ratio": 0.873,
+      "kl_divergence_nats": 0.0227,
+      "split_rhat": 1.0005,
+      "ci90": [
+        0.1834,
+        0.6244
+      ]
+    },
+    "china_indigenization_rate": {
+      "group": "smc_calibrated",
+      "prior_mean": 1.02,
+      "prior_std": 0.25,
+      "map_estimate": 1.0201,
+      "post_mean": 1.0367,
+      "effective_worldview_mean": 1.0367,
+      "post_std": 0.2352,
+      "std_shrinkage_ratio": 0.941,
+      "kl_divergence_nats": 0.0058,
+      "split_rhat": 1.0006,
+      "ci90": [
+        0.6542,
+        1.4467
+      ]
+    },
+    "labor_displacement_elasticity": {
+      "group": "smc_calibrated",
+      "prior_mean": 1.05,
+      "prior_std": 0.32,
+      "map_estimate": 1.0535,
+      "post_mean": 1.0559,
+      "effective_worldview_mean": 1.0559,
+      "post_std": 0.2426,
+      "std_shrinkage_ratio": 0.758,
+      "kl_divergence_nats": 0.0645,
+      "split_rhat": 1.0021,
+      "ci90": [
+        0.6654,
+        1.4655
+      ]
+    },
+    "rlvr_to_rd_generalization": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 0.48,
+      "prior_std": 0.19,
+      "map_estimate": null,
+      "post_mean": 0.4935,
+      "effective_worldview_mean": 0.4935,
+      "post_std": 0.1707,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        0.2165,
+        0.7872
+      ]
+    },
+    "paradigm_ceiling": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 5.4,
+      "prior_std": 1.85,
+      "map_estimate": null,
+      "post_mean": 5.6622,
+      "effective_worldview_mean": 5.6622,
+      "post_std": 1.51,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        3.3301,
+        8.3259
+      ]
+    },
+    "paradigm_jump_hazard": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 0.045,
+      "prior_std": 0.035,
+      "map_estimate": null,
+      "post_mean": 0.0536,
+      "effective_worldview_mean": 0.0536,
+      "post_std": 0.0291,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        0.0116,
+        0.1062
+      ]
+    },
+    "credit_crunch_sensitivity": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 1.05,
+      "prior_std": 0.26,
+      "map_estimate": null,
+      "post_mean": 1.0655,
+      "effective_worldview_mean": 1.0655,
+      "post_std": 0.243,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        0.6765,
+        1.481
+      ]
+    },
+    "taiwan_base_hazard": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 0.02,
+      "prior_std": 0.009,
+      "map_estimate": null,
+      "post_mean": 0.021,
+      "effective_worldview_mean": 0.021,
+      "post_std": 0.0081,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        0.0081,
+        0.035
+      ]
+    },
+    "espionage_leak_rate": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 0.085,
+      "prior_std": 0.038,
+      "map_estimate": null,
+      "post_mean": 0.0896,
+      "effective_worldview_mean": 0.0896,
+      "post_std": 0.0336,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        0.0371,
+        0.149
+      ]
+    },
+    "cyber_offense_asymmetry": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 1.1,
+      "prior_std": 0.19,
+      "map_estimate": null,
+      "post_mean": 1.11,
+      "effective_worldview_mean": 1.11,
+      "post_std": 0.1708,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        0.8369,
+        1.412
+      ]
+    },
+    "safety_defense_scaling": {
+      "group": "external_worldview:empirical_baseline",
+      "prior_mean": 0.96,
+      "prior_std": 0.24,
+      "map_estimate": null,
+      "post_mean": 0.9695,
+      "effective_worldview_mean": 0.9695,
+      "post_std": 0.2238,
+      "std_shrinkage_ratio": 1.0,
+      "kl_divergence_nats": 0.0,
+      "split_rhat": null,
+      "ci90": [
+        0.5985,
+        1.349
+      ]
+    }
+  },
+  "posterior_predictive_check": {
+    "q8_capex": {
+      "empirical_target": 360.0,
+      "ppc_median": 442.63,
+      "ppc_ci90": [
+        358.733,
+        483.354
+      ],
+      "z_score": -1.93,
+      "crps": 56.5912,
+      "within_90pct_ppc": true
+    },
+    "q8_gw": {
+      "empirical_target": 72.0,
+      "ppc_median": 68.832,
+      "ppc_ci90": [
+        64.456,
+        73.344
+      ],
+      "z_score": 1.13,
+      "crps": 1.9494,
+      "within_90pct_ppc": true
+    },
+    "q16_capex": {
+      "empirical_target": 800.0,
+      "ppc_median": 812.972,
+      "ppc_ci90": [
+        661.779,
+        914.247
+      ],
+      "z_score": -0.05,
+      "crps": 18.3194,
+      "within_90pct_ppc": true
+    },
+    "q16_gw": {
+      "empirical_target": 105.0,
+      "ppc_median": 106.051,
+      "ppc_ci90": [
+        95.708,
+        116.72
+      ],
+      "z_score": -0.18,
+      "crps": 1.5303,
+      "within_90pct_ppc": true
+    },
+    "q16_shortfall": {
+      "empirical_target": 13.0,
+      "ppc_median": 13.521,
+      "ppc_ci90": [
+        0.0,
+        27.248
+      ],
+      "z_score": -0.04,
+      "crps": 2.2528,
+      "within_90pct_ppc": true
+    },
+    "q16_rev": {
+      "empirical_target": 245.0,
+      "ppc_median": 227.163,
+      "ppc_ci90": [
+        154.162,
+        293.934
+      ],
+      "z_score": 0.43,
+      "crps": 12.4201,
+      "within_90pct_ppc": true
+    },
+    "q16_code": {
+      "empirical_target": 2.35,
+      "ppc_median": 2.402,
+      "ppc_ci90": [
+        1.861,
+        2.9
+      ],
+      "z_score": -0.14,
+      "crps": 0.0746,
+      "within_90pct_ppc": true
+    },
+    "q16_open_gap": {
+      "empirical_target": 0.4,
+      "ppc_median": 0.373,
+      "ppc_ci90": [
+        0.252,
+        0.517
+      ],
+      "z_score": 0.27,
+      "crps": 0.0226,
+      "within_90pct_ppc": true
+    },
+    "q16_hbm": {
+      "empirical_target": 0.76,
+      "ppc_median": 0.765,
+      "ppc_ci90": [
+        0.699,
+        0.81
+      ],
+      "z_score": 0.04,
+      "crps": 0.0071,
+      "within_90pct_ppc": true
+    },
+    "q16_disp": {
+      "empirical_target": 0.035,
+      "ppc_median": 0.036,
+      "ppc_ci90": [
+        0.02,
+        0.055
+      ],
+      "z_score": -0.18,
+      "crps": 0.0025,
+      "within_90pct_ppc": true
+    }
+  }
+}
