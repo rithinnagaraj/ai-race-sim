@@ -589,10 +589,13 @@ def main() -> None:
     else:
         if is_ablation:
             # Reuse the base (full-model) run's Stage 1 outputs; the ablation switches only act post-2026.
+            # v5.7 fix: ALWAYS overwrite from the current base run. Copying only when missing let stale
+            # files from an older model version (different parameter count) be silently reused.
             for fname in ("posterior_particles_14d.npy", "calibration_diagnostics.json"):
                 src = base_results_dir / fname
-                if not (results_dir / fname).exists() and src.exists():
-                    (results_dir / fname).write_bytes(src.read_bytes())
+                if not src.exists():
+                    raise SystemExit(f"Ablation needs the base run's {fname} in {base_results_dir}; run the full model first.")
+                (results_dir / fname).write_bytes(src.read_bytes())
         smc_particles_6d = jnp.asarray(np.load(smc6_path), dtype=jnp.float32)
         if post14_path.exists():
             posterior_particles = jnp.asarray(np.load(post14_path), dtype=jnp.float32)
@@ -642,7 +645,7 @@ def main() -> None:
             return
     else:
         policy_src = marl_path
-        if not marl_path.exists() and is_ablation:
+        if is_ablation:  # v5.7 fix: always use the current full-model policies, never a stale local copy
             # Fixed-policy ablation: reuse policies trained on the full model (documented in the report).
             policy_src = base_results_dir / "marl_population.npz"
             marl_logs_path = base_results_dir / "marl_logs.json"
