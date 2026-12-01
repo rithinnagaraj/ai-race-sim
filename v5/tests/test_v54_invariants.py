@@ -258,7 +258,7 @@ def test_param_recovery_target_generator():
     spec.loader.exec_module(mod)
     theta6 = jnp.asarray(list(baseline_params())[:config.NUM_SMC_PARAMS], dtype=jnp.float32)
     tg = mod.make_synthetic_targets(theta6, jax.random.PRNGKey(8), 0.25)
-    for k in ("capex_annual", "gw_energized", "ai_revenue_annual"):
+    for k in ("capex_annual", "gw_energized"):
         assert tg[k].shape == (16,)
         assert bool(jnp.all(jnp.isfinite(tg[k])))
     assert "q16_shortfall" in tg

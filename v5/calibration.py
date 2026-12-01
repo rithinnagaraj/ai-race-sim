@@ -31,6 +31,7 @@ from config import (
     WORLDVIEW_PRESETS,
     HISTORICAL_QUARTERLY_SERIES,
     HISTORICAL_PPC_TARGETS,
+    LOG_SCALE_SERIES,
     EVAL_ACTION_TEMP,
     INIT_STATE_DISPERSION_SCALE,
     CONTINUITY_MIN_TARGETS_IN_BAND,
@@ -219,7 +220,12 @@ def log_likelihood_timeseries(
         pred = traj[k][:n_quarters]
         targ = targets[k][:n_quarters]
         sig = _OBS_SIGMAS[k]
-        ll = ll - 0.5 * step_weight * jnp.sum(((pred - targ) / sig) ** 2)
+        if k in LOG_SCALE_SERIES:  # v5.7: log-space fit for series spanning orders of magnitude
+            pred = jnp.log(jnp.maximum(pred, 1e-3))
+            targ = jnp.log(jnp.maximum(targ, 1e-3))
+        valid = jnp.isfinite(targ)  # v5.7: NaN = not observed -> masked
+        z2 = jnp.where(valid, ((pred - jnp.where(valid, targ, 0.0)) / sig) ** 2, 0.0)
+        ll = ll - 0.5 * step_weight * jnp.sum(z2)
 
     if n_quarters >= 16:
         sf_targ, sf_sig = HISTORICAL_PPC_TARGETS["q16_shortfall"]
@@ -624,10 +630,21 @@ def run_blind_temporal_backtest(
 
     for k in _OBS_SERIES_KEYS:
         obs_all = np.asarray(HISTORICAL_QUARTERLY_SERIES[k]["values"], dtype=np.float64)
-        slope, intercept = np.polyfit(t_tr, obs_all[:8], 1)
-        resid = obs_all[:8] - (intercept + slope * t_tr)
+        model_k = np.asarray(blind_np[k], dtype=np.float64)
+        if k in LOG_SCALE_SERIES:
+            # v5.7: score log-scale series in log space for the model and all baselines alike
+            obs_all = np.log(np.maximum(obs_all, 1e-3))
+            model_k = np.log(np.maximum(model_k, 1e-3))
+        valid_tr = np.isfinite(obs_all[:8])  # v5.7: unobserved quarters (NaN) are skipped
+        t_v = t_tr[valid_tr]
+        y_v = obs_all[:8][valid_tr]
+        t_bar = float(np.mean(t_v))
+        s_tt = float(np.sum((t_v - t_bar) ** 2))
+        n_tr = int(valid_tr.sum())
+        slope, intercept = np.polyfit(t_v, y_v, 1)
+        resid = y_v - (intercept + slope * t_v)
         # Unbiased OLS residual SD (ddof=2 for slope+intercept) with minimum observation noise floor
-        s_ols = float(np.sqrt(np.sum(resid ** 2) / max(1, 8 - 2)))
+        s_ols = float(np.sqrt(np.sum(resid ** 2) / max(1, n_tr - 2)))
         s_eff = max(s_ols, 0.25 * _OBS_SIGMAS[k])
 
         oos_crps = []
@@ -637,14 +654,19 @@ def run_blind_temporal_backtest(
         # v5.4 extra baselines (Gaussian predictive): no-change random walk and random walk with drift,
         # both with step SD estimated from the 8 training-quarter first differences.
         diffs = np.diff(obs_all[:8])
+        diffs = diffs[np.isfinite(diffs)]
         rw_step_sd = max(float(np.std(diffs, ddof=1)), 0.25 * _OBS_SIGMAS[k])
         rw_drift = float(np.mean(diffs))
         nochange_crps = []
         rwdrift_crps = []
 
+        n_scored = 0
         for q in range(8, 16):
             y_true = float(obs_all[q])
-            preds_q = blind_np[k][:, q]
+            if not np.isfinite(y_true):
+                continue
+            n_scored += 1
+            preds_q = model_k[:, q]
             p05, p95 = float(np.percentile(preds_q, 5)), float(np.percentile(preds_q, 95))
             in90 = (y_true >= p05) and (y_true <= p95)
             oos_in90 += int(in90)
@@ -661,7 +683,7 @@ def run_blind_temporal_backtest(
 
             # Exact OLS out-of-sample prediction SE: s * sqrt(1 + 1/n + (q - t_bar)^2 / S_tt)
             naive_mu = intercept + slope * q
-            naive_sd = s_eff * float(np.sqrt(1.0 + 1.0 / 8.0 + ((q - t_bar) ** 2) / s_tt))
+            naive_sd = s_eff * float(np.sqrt(1.0 + 1.0 / max(1, n_tr) + ((q - t_bar) ** 2) / max(1e-9, s_tt)))
             z = (y_true - naive_mu) / max(1e-6, naive_sd)
             phi = np.exp(-0.5 * z * z) / np.sqrt(2.0 * np.pi)
             Phi = 0.5 * (1.0 + float(jax.scipy.special.erf(z / np.sqrt(2.0))))
@@ -683,13 +705,13 @@ def run_blind_temporal_backtest(
         skill_rwdrift_list.append(skill_rwdrift)
 
         series_scores[k] = {
-            "q16_actual": round(float(obs_all[15]), 3),
+            "q16_actual": round(float(HISTORICAL_QUARTERLY_SERIES[k]["values"][15]), 3),
             "q16_blind_median": round(float(np.percentile(blind_np[k][:, 15], 50)), 3),
             "q16_blind_ci90": [
                 round(float(np.percentile(blind_np[k][:, 15], 5)), 3),
                 round(float(np.percentile(blind_np[k][:, 15], 95)), 3),
             ],
-            "holdout_90pct_coverage": round(oos_in90 / 8.0, 3),
+            "holdout_90pct_coverage": round(oos_in90 / max(1, n_scored), 3),
             "mean_oos_crps": round(mean_m, 4),
             "naive_drift_crps": round(mean_n, 4),
             "crps_skill_vs_naive": round(skill, 3),
@@ -770,7 +792,7 @@ def sample_q16_initial_states(
 
     base_tiled = jax.tree.map(lambda x: jnp.broadcast_to(x[None, ...], (n_states,) + x.shape), anchor_26)
     capex_s = anchor_field(q16_raw.capex_annual, anchor_26.capex_annual, 700.0, 1250.0)
-    rev_s = anchor_field(q16_raw.ai_revenue_annual, anchor_26.ai_revenue_annual, 160.0, 340.0)
+    rev_s = anchor_field(q16_raw.ai_revenue_annual, anchor_26.ai_revenue_annual, 70.0, 220.0)
     gw_s = anchor_field(q16_raw.gw_energized, anchor_26.gw_energized, 88.0, 122.0)
     gwd_s = jnp.maximum(gw_s + 2.0, anchor_field(q16_raw.gw_demand, anchor_26.gw_demand, 95.0, 145.0))
     hbm_s = anchor_field(q16_raw.hbm_adequacy, anchor_26.hbm_adequacy, 0.64, 0.88)

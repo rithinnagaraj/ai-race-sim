@@ -29,7 +29,7 @@ from clustering_and_sobol import EVAL_FEATURE_NAMES
 # (key, label, unit, threshold, direction, observability_class)
 LEDGER_SERIES_SPEC: Tuple[Tuple[str, str, str, float, str, str], ...] = (
     ("capex_annual",      "Big-5 AI Capex",              "$B/yr",  1000.0, ">=", "market_observable"),
-    ("ai_revenue_annual", "Direct AI Cloud/API Revenue", "$B/yr",   450.0, ">=", "market_observable"),
+    ("ai_revenue_annual", "Frontier-Lab AI Revenue Run-Rate (OpenAI+Anthropic concept)", "$B/yr",   450.0, ">=", "market_observable"),
     ("gw_energized",      "Global Energized DC Power",   "GW",      160.0, ">=", "market_observable"),
     ("credit_spread_bps", "AI / Neocloud Credit Spread", "bps",     260.0, ">=", "market_observable"),
     ("us_open_gap",       "US-Closed vs Open-Weight Gap","index",     0.35, "<=", "model_proxy_index"),

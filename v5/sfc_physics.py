@@ -34,6 +34,9 @@ from config import (
     no_intervention,
     MODEL_SWITCHES,
     CATASTROPHE_SHOCK_DECAY,
+    FORWARD_ROI_HORIZON_Q,
+    FORWARD_ROI_MAX_LOG,
+    REVENUE_CAP_REFERENCE,
 )
 
 CAP_WEIGHTS = jnp.asarray([0.22, 0.24, 0.24, 0.12, 0.18], dtype=jnp.float32)
@@ -65,7 +68,12 @@ def compute_diagnostics(s: MacroState, p: Params) -> Dict[str, jnp.ndarray]:
     annual_power_opex = jnp.maximum(10.0, s.gw_energized - 40.0) * 0.65 * s.electricity_price_idx
     debt_service = effective_ai_borrowing_rate * s.ai_debt_stock
     required_direct_rev = 0.34 * s.capex_annual + annual_power_opex + debt_service
-    roi_coverage = s.ai_revenue_annual / jnp.maximum(25.0, required_direct_rev)
+    # v5.7: forward-looking coverage (expected revenue one horizon ahead at current smoothed growth)
+    expected_rev = s.ai_revenue_annual * jnp.exp(
+        jnp.clip(FORWARD_ROI_HORIZON_Q * s.ai_revenue_growth, -1.0, FORWARD_ROI_MAX_LOG)
+    )
+    roi_coverage = expected_rev / jnp.maximum(25.0, required_direct_rev)
+    roi_coverage_current = s.ai_revenue_annual / jnp.maximum(25.0, required_direct_rev)
 
     # Stock-flow consistent Net FCF (subtracts endogenous debt_service!)
     hyperscaler_net_fcf = s.core_fcf_annual + 0.58 * s.ai_revenue_annual - s.capex_annual - debt_service
@@ -98,6 +106,7 @@ def compute_diagnostics(s: MacroState, p: Params) -> Dict[str, jnp.ndarray]:
         "debt_service": debt_service,
         "required_direct_rev": required_direct_rev,
         "roi_coverage": roi_coverage,
+        "roi_coverage_current": roi_coverage_current,
         "hyperscaler_net_fcf": hyperscaler_net_fcf,
         "leverage_ratio": leverage_ratio,
         "us_mean": us_mean,
@@ -547,18 +556,24 @@ def step_quarter(
     )
     enterprise_adoption = jnp.clip(s.enterprise_adoption + gross_adopt - pilot_churn, 0.01, 0.92)
 
-    # Calibrated Direct AI Revenue (hits ~$95B Q8, ~$245B Q16) WITH realistic GPU/Power serving-capacity ceiling!
+    # v5.7 AI revenue = disclosed end-customer frontier-model revenue. Grows exponentially with frontier
+    # capability (fitted level & elasticity), scaled by enterprise adoption, capped by GPU serving capacity.
     open_substitution = jax.nn.sigmoid((0.50 - d["us_open_gap"]) * 6.0) * (0.40 + 0.60 * a_open[0])
     price_rev_factor = jnp.power(jnp.clip(token_price, 0.12, 1.5), 0.40 * p.price_erosion_elasticity * open_substitution)
     monetization_margin = 1.0 + 0.14 * a_us[2] + 0.06 * a_open[1]
 
-    dev_consumer_rev = 52.0 * jnp.power(jnp.maximum(0.0, 0.60 * s.cap_us_closed[CAP_CODE_MATH] + 0.40 * s.cap_us_closed[CAP_AGENCY]), 1.12)
-    enterprise_rev = 1080.0 * enterprise_adoption * (0.46 + 0.24 * d["us_mean"])
+    cap_rev = 0.60 * s.cap_us_closed[CAP_CODE_MATH] + 0.40 * s.cap_us_closed[CAP_AGENCY]
+    adoption_factor = 0.5 + 0.5 * jnp.clip(enterprise_adoption / 0.14, 0.0, 6.0)
+    demand_rev = (
+        p.ai_rev_level
+        * jnp.exp(jnp.clip(p.ai_rev_cap_elasticity * (cap_rev - REVENUE_CAP_REFERENCE), -12.0, 8.0))
+        * adoption_factor
+    )
     phys_rev = 55.0 * jnp.power(jnp.maximum(0.0, s.cap_us_closed[CAP_PHYS_WETLAB] - 1.25), 1.38)
 
     total_fleet = jnp.sum(gpu_vintages)
     raw_target_rev = (
-        (dev_consumer_rev + enterprise_rev) * price_rev_factor * monetization_margin + phys_rev
+        demand_rev * price_rev_factor * monetization_margin + phys_rev
     ) * (1.0 + 2.8 * macro_gap) * (1.0 - 0.22 * taiwan_trade_shock) * (1.0 - 0.10 * refinancing_cliff_stress) * (1.0 - 0.45 * s.catastrophe_shock)
     # v5.4: removed the v5.3 `(1 - 0.10 * a_fin[3])` revenue hit. A hyperscaler deleveraging does not
     # directly cut what customers pay; the freeze already acts through lower capex -> fleet -> serving cap.
@@ -571,10 +586,11 @@ def step_quarter(
         * (0.65 + 0.35 * jnp.log2(2.0 + s.algo_efficiency_cum))
     )
     target_rev = raw_target_rev / jnp.power(
-        1.0 + jnp.power(jnp.maximum(1.0, raw_target_rev) / jnp.maximum(35.0, serving_cap_rev), 3.0),
+        1.0 + jnp.power(jnp.maximum(0.1, raw_target_rev) / jnp.maximum(5.0, serving_cap_rev), 3.0),
         1.0 / 3.0,
     )
-    ai_revenue = jnp.clip(0.64 * s.ai_revenue_annual + 0.36 * jnp.maximum(15.0, target_rev), 15.0, 6800.0)
+    ai_revenue = jnp.clip(0.64 * s.ai_revenue_annual + 0.36 * jnp.maximum(0.1, target_rev), 0.1, 6800.0)
+    ai_revenue_growth = 0.70 * s.ai_revenue_growth + 0.30 * jnp.log(ai_revenue / jnp.maximum(0.1, s.ai_revenue_annual))
     core_fcf_growth = (
         0.013 * (1.0 / (1.0 + (s.core_fcf_annual / 1200.0) ** 2))
         + 0.45 * macro_gap
@@ -1006,6 +1022,7 @@ def step_quarter(
         inference_share=inference_share,
         capex_annual=capex_annual,
         ai_revenue_annual=ai_revenue,
+        ai_revenue_growth=ai_revenue_growth,
         token_price_index=token_price,
         core_fcf_annual=core_fcf,
         ai_debt_stock=ai_debt,

@@ -54,7 +54,8 @@ def test_1_csv_loading() -> None:
     for k, spec in HISTORICAL_QUARTERLY_SERIES.items():
         vals = spec["values"]
         assert len(vals) == 16, f"{k} expected 16 quarters, got {len(vals)}"
-        assert all(np.isfinite(vals)), f"{k} has non-finite values"
+        n_obs = int(np.sum(np.isfinite(vals)))
+        assert n_obs >= (13 if k == "ai_revenue_annual" else 16), f"{k} has too few observed quarters ({n_obs})"  # v5.7: revenue unobserved before 2023-Q4
     assert abs(HISTORICAL_QUARTERLY_SERIES["capex_annual"]["values"][-1] - 948.9) < 1e-6  # v5.6 sourced run-rate
     assert HISTORICAL_QUARTERLY_SERIES["gw_energized"]["values"][-1] == 105.0
     print("[PASS] 1. Historical CSV loads cleanly (8 series x 16 quarters)")

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import NamedTuple, Dict, Tuple, Any
 import jax.numpy as jnp
 
-ENGINE_VERSION: str = "v5.6"
+ENGINE_VERSION: str = "v5.7"
 DT_YEARS: float = 0.25          # Quarterly resolution
 EVAL_ACTION_TEMP: float = 1.0   # Unified action temperature across MARL, Eval, ForkTree, Tails, Sobol, CF
 
@@ -36,6 +36,17 @@ CATASTROPHE_SHOCK_DECAY: float = 0.88
 # Scale applied to the calibrated Q4-2026 state dispersion when sampling initial states.
 # v5.3 hard-coded 0.65 with no justification; v5.4 uses the calibrated spread as-is (1.0).
 INIT_STATE_DISPERSION_SCALE: float = 1.0
+
+# v5.7 forward-looking AI ROI. Investors judge the AI build-out on revenue they expect, not just current
+# revenue: roi_coverage = revenue * exp(clip(H * g, -1, MAX_LOG)) / required revenue, where g is the
+# smoothed quarterly log-growth of AI revenue (state ai_revenue_growth). With disclosed revenue growing
+# ~40%/quarter in 2026, expected coverage is ~1.4 at the anchor (calm credit markets, as observed) and
+# falls as growth decays, so credit stress arises endogenously from a growth slowdown. Judgement values.
+FORWARD_ROI_HORIZON_Q: float = 4.0
+FORWARD_ROI_MAX_LOG: float = 1.5
+# Capability level (0.6 x code_math + 0.4 x agency of US closed frontier) at the Q4-2026 anchor; the
+# revenue equation is normalised here so ai_rev_level is revenue-scale at today's capability.
+REVENUE_CAP_REFERENCE: float = 2.15
 
 # Behaviour prior for MARL. Fixes the Stage-1 -> Stage-2 continuity failure: v5.3 agents rolled over
 # 2022-2026 ended at ~92B USD capex instead of ~800B. PPO adds coef * KL(pi || pi_heuristic), where
@@ -72,6 +83,8 @@ SMC_PARAM_NAMES: Tuple[str, ...] = (
     "china_indigenization_rate",     # 4: Domestic Chinese silicon/packaging ramp speed
     "labor_displacement_elasticity", # 5: Task-exposure -> net workforce displacement elasticity
     "capex_saturation_level",        # 6: v5.6 Big-5 capex level ($B/yr) at which S-curve growth halves
+    "ai_rev_level",                  # 7: v5.7 AI revenue scale ($B/yr target) at the Q4-2026 capability level
+    "ai_rev_cap_elasticity",         # 8: v5.7 log-revenue per unit of frontier capability index
 )
 
 EXTERNAL_PARAM_NAMES: Tuple[str, ...] = (
@@ -103,6 +116,11 @@ PARAM_PRIOR_SPEC: Dict[str, Tuple[float, float, float, float]] = {
     # ~$1T/yr. Real Big-5 capex accelerated through 2026 (run-rate ~$949B in 2026-Q3), so the level is
     # now fitted. Wide prior: the 2023-2026 data can only bound it from below.
     "capex_saturation_level":        (700.0, 3500.0, 1400.0, 450.0),
+    # v5.7 revenue equation: target = level * exp(elasticity * (cap - 2.15)) * adoption factor. Disclosed
+    # frontier-lab revenue grew ~75x from 2023-Q4 to 2026-Q3 while the capability index rose ~1.6, which
+    # implies an elasticity around 2-3; the level absorbs the 0.64/0.36 revenue smoothing.
+    "ai_rev_level":                  (40.0, 500.0, 180.0, 70.0),
+    "ai_rev_cap_elasticity":         (0.8, 4.5, 2.4, 0.7),
     # --- 8 Externally Anchored Future / Regime Parameters ---
     "rlvr_to_rd_generalization":     (0.15, 0.92, 0.48, 0.19),
     "paradigm_ceiling":              (2.90, 9.50, 5.40, 1.85),
@@ -246,6 +264,8 @@ class Params(NamedTuple):
     china_indigenization_rate: jnp.ndarray
     labor_displacement_elasticity: jnp.ndarray
     capex_saturation_level: jnp.ndarray
+    ai_rev_level: jnp.ndarray
+    ai_rev_cap_elasticity: jnp.ndarray
     rlvr_to_rd_generalization: jnp.ndarray
     paradigm_ceiling: jnp.ndarray
     paradigm_jump_hazard: jnp.ndarray
@@ -531,6 +551,7 @@ class MacroState(NamedTuple):
     broad_agi_activated: jnp.ndarray
     catastrophic_failure: jnp.ndarray
     catastrophe_shock: jnp.ndarray         # v5.4: decaying post-catastrophe disruption (1.0 at trigger)
+    ai_revenue_growth: jnp.ndarray         # v5.7: smoothed quarterly log-growth of AI revenue (forward ROI)
 
     # Micro-contagion feedback slots
     micro_default_rate: jnp.ndarray
@@ -563,7 +584,9 @@ def initial_state_2026_q4() -> MacroState:
         inference_share=f(0.56),
         # v5.6: latest observed Big-5 run-rate (2026-Q3 x4 = ~949B, company filings); was 800
         capex_annual=f(950.0),
-        ai_revenue_annual=f(245.0),
+        # v5.7: disclosed frontier-lab run-rate (OpenAI + Anthropic, 2026-Q3 ~130B); was a 245B estimate
+        ai_revenue_annual=f(130.0),
+        ai_revenue_growth=f(0.40),
         token_price_index=f(1.0),
         # Big-5 combined pre-AI-capex operating cash flow (~$640B/yr in late 2026) -> mild ~-$38B net FCF deficit, not -$168B cliff!
         core_fcf_annual=f(640.0),
@@ -640,7 +663,8 @@ def initial_state_2022_q4() -> MacroState:
         algo_efficiency_cum=f(0.06),
         inference_share=f(0.35),
         capex_annual=f(165.0),
-        ai_revenue_annual=f(18.0),
+        ai_revenue_annual=f(0.8),
+        ai_revenue_growth=f(0.35),
         token_price_index=f(12.0),
         core_fcf_annual=f(510.0),
         ai_debt_stock=f(40.0),
@@ -705,13 +729,18 @@ HISTORICAL_DATA_CSV_PATH: Path = Path(__file__).resolve().parent / "data" / "his
 _HISTORICAL_SERIES_SIGMAS: Dict[str, float] = {
     "capex_annual": 75.0,
     "gw_energized": 10.5,
-    "ai_revenue_annual": 38.0,
+    "ai_revenue_annual": 0.35,   # v5.7: fitted in LOG space (see LOG_SCALE_SERIES)
     "log_token_price": 0.40,
     "us_code_math": 0.28,
     "hbm_adequacy": 0.085,
     "us_open_gap": 0.14,
     "displacement_rate": 0.012,
 }
+
+
+# v5.7: series compared in log space in the likelihood (sigma above is then a log-SD). Empty CSV cells are
+# NaN and are masked out of the likelihood (e.g. AI revenue before the first disclosure in 2023-Q4).
+LOG_SCALE_SERIES: Tuple[str, ...] = ("ai_revenue_annual",)
 
 
 def _load_historical_quarterly_series() -> Dict[str, Dict[str, Any]]:
@@ -721,7 +750,7 @@ def _load_historical_quarterly_series() -> Dict[str, Dict[str, Any]]:
     reader = csv.DictReader(lines)
     for row in reader:
         for k in cols:
-            cols[k].append(float(row[k]))
+            cols[k].append(float(row[k]) if str(row[k]).strip() != "" else float("nan"))
     return {
         k: {"values": tuple(vals), "sigma": _HISTORICAL_SERIES_SIGMAS[k]}
         for k, vals in cols.items()
@@ -736,7 +765,7 @@ HISTORICAL_PPC_TARGETS: Dict[str, Tuple[float, float]] = {
     "q16_capex":     (949.0, 160.0),  # v5.6: 2026-Q4 nowcast = 2026-Q3 sourced run-rate
     "q16_gw":        (105.0, 14.0),
     "q16_shortfall": (13.0, 6.0),
-    "q16_rev":       (245.0, 65.0),
+    "q16_rev":       (130.0, 45.0),   # v5.7: disclosed frontier-lab revenue run-rate (nowcast)
     "q16_code":      (2.35, 0.35),
     "q16_open_gap":  (0.40, 0.18),
     "q16_hbm":       (0.76, 0.10),

@@ -41,7 +41,9 @@ import jax.numpy as jnp
 V5_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(V5_DIR))
 
-from config import SMC_PARAM_NAMES, NUM_SMC_PARAMS, HISTORICAL_PPC_TARGETS, ENGINE_VERSION  # noqa: E402
+from config import (  # noqa: E402
+    SMC_PARAM_NAMES, NUM_SMC_PARAMS, HISTORICAL_PPC_TARGETS, ENGINE_VERSION, LOG_SCALE_SERIES, HISTORICAL_QUARTERLY_SERIES,
+)
 from calibration import (  # noqa: E402
     _OBS_SERIES_KEYS,
     _OBS_SIGMAS,
@@ -60,7 +62,11 @@ def make_synthetic_targets(theta6: jnp.ndarray, key: jax.Array, obs_noise_frac: 
     noise_keys = jax.random.split(k_noise, len(_OBS_SERIES_KEYS))
     for nk, k in zip(noise_keys, _OBS_SERIES_KEYS):
         eps = jax.random.normal(nk, shape=(16,), dtype=jnp.float32) * (obs_noise_frac * _OBS_SIGMAS[k])
-        targets[k] = jnp.asarray(traj[k][:16], dtype=jnp.float32) + eps
+        clean = jnp.asarray(traj[k][:16], dtype=jnp.float32)
+        # v5.7: log-scale series get multiplicative noise; quarters unobserved in the real data stay NaN
+        noisy = clean * jnp.exp(eps) if k in LOG_SCALE_SERIES else clean + eps
+        real = jnp.asarray(HISTORICAL_QUARTERLY_SERIES[k]["values"], dtype=jnp.float32)
+        targets[k] = jnp.where(jnp.isfinite(real), noisy, jnp.nan)
     targets["q16_shortfall"] = float(traj["power_shortfall"][15])
     return targets
 
