@@ -1,0 +1,30 @@
+# Publicly disclosed AI revenue figures (USD billions), compiled 2026-12-02 by an automated search of company
+# statements and reputable reporting. NOT yet used for calibration: the model's ai_revenue_annual concept and
+# equations do not match this series (see v5/LIMITATIONS.md section A). Values as reported; nothing interpolated.
+# source_quality: primary = company statement/filing; reported = reputable outlet citing company or sources;
+# secondary = aggregator / not opened; projection = not a disclosure (excluded from totals).
+date_or_quarter,entity,metric,value_usd_b,source_quality,definition_notes,source_url
+2023-10-12,OpenAI,run rate,1.3,reported,Annualized revenue (CEO to staff),https://www.theinformation.com/articles/openais-revenue-crossed-1-3-billion-annualized-rate-ceo-tells-staff
+2023-12-30,OpenAI,run rate,1.6,reported,Annualized revenue per The Information,https://www.reuters.com/technology/openai-annualized-revenue-tops-16-billion-information-2023-12-30/
+2023-12-31,OpenAI,ARR,2.0,primary,CFO blog: $2B ARR in 2023,https://openai.com/index/a-business-that-scales-with-the-value-of-intelligence/
+2024-12-31,OpenAI,run rate,6.0,primary,Exit-2024 annualized per CFO blog,https://openai.com/index/a-business-that-scales-with-the-value-of-intelligence/
+2025-06-09,OpenAI,run rate,10.0,reported,Excludes Microsoft licensing and one-time deals,https://www.reuters.com/business/media-telecom/openais-annualized-revenue-hits-10-billion-up-55-billion-december-2024-2025-06-09/
+2025-07-30,OpenAI,run rate,12.0,reported,Per The Information,https://www.reuters.com/business/openai-hits-12-billion-annualized-revenue-information-reports-2025-07-31/
+2025-12-31,OpenAI,ARR,20.0,primary,CFO: $20B+ annualized for 2025,https://openai.com/index/a-business-that-scales-with-the-value-of-intelligence/
+2026-02-28,OpenAI,run rate,25.0,reported,Per The Information,https://www.reuters.com/technology/openai-tops-25-billion-annualized-revenue-last-month-information-reports-2026-03-05/
+2026-08-13,OpenAI,run rate,40.0,secondary,Topped $40B per Bloomberg (aggregator),https://getlatka.com/blog/openai-revenue
+2026-09-29,OpenAI,ARR,70.0,reported,"Approaching $70B per source (Axios/Reuters); accounting basis disputed",https://www.reuters.com/technology/openais-annual-recurring-revenue-nears-70-billion-axios-reports-2026-09-29/
+2024-01-01,Anthropic,run rate,0.087,reported,Run rate at start of 2024 per Anthropic,https://venturebeat.com/technology/anthropic-says-it-hit-a-30-billion-revenue-run-rate-after-crazy-80x-growth
+2024-12-31,Anthropic,run rate,1.0,secondary,Dec 2024 annualized (CNBC),https://www.cnbc.com/2025/01/22/google-agrees-to-new-1-billion-investment-in-anthropic.html
+2025-05-30,Anthropic,run rate,3.0,secondary,Annualized per CNBC,https://www.cnbc.com/2025/05/30/anthropic-hits-3-billion-in-annualized-revenue-on-business-demand-for-ai.html
+2025-10-21,Anthropic,run rate,7.0,primary,Company statement,https://www.anthropic.com/news/statement-dario-amodei-american-ai-leadership
+2025-12-31,Anthropic,run rate,9.0,reported,More than $9B (Bloomberg sources),https://www.bloomberg.com/news/articles/2026-01-21/anthropic-s-revenue-run-rate-tops-9-billion-as-vcs-pile-in
+2026-03-03,Anthropic,run rate,19.0,reported,Surpassed $19B (Bloomberg sources),https://www.bloomberg.com/news/articles/2026-03-03/anthropic-nears-20-billion-revenue-run-rate-amid-pentagon-feud
+2026-05-28,Anthropic,run rate,47.0,secondary,Cloud resale booked gross (via Moneycontrol citing CNBC),https://www.moneycontrol.com/news/business/information-technology/anthropic-revenue-growth-run-rate-ipo-filing-claude-13938314.html
+2026-07-31,Anthropic,run rate,65.0,reported,Topped $65B (Reuters source),https://www.investing.com/news/stock-market-news/anthropic-revenue-run-rate-tops-65-billion-source-says-4864031
+2026-10-31,Anthropic,run rate,80.0,secondary,Topped $80B per WSJ (via Dealroom),https://dealroom.co/news/x-2118734709005988251-anthropic-is-re-accelerating-october-run-rate-topped-80b-per-wsj-tickert/
+2024-12-31,Microsoft,AI business run rate,13.0,primary,Includes Azure OpenAI (overlaps OpenAI),https://www.sec.gov/Archives/edgar/data/789019/000095017025010484/msft-ex99_1.htm
+2026-03-31,Microsoft,AI business run rate,37.0,primary,Includes Azure OpenAI and Copilot (overlaps labs),https://news.microsoft.com/source/2026/04/29/microsoft-cloud-and-ai-strength-fuels-third-quarter-results/
+2026-04-29,AWS,AI revenue run rate,15.0,primary,Over $15B (Q1 2026 call),https://www.aboutamazon.com/news/company-news/amazon-ceo-andy-jassy-aws-ai-q1-2026-earnings
+2026-06-30,AWS,AI revenue run rate,25.0,primary,Over $25B (Q2 2026 call); includes Bedrock hosting lab models,https://www.aboutamazon.com/news/company-news/amazon-ceo-andy-jassy-aws-revenue-growth-q2-2026-earnings
+2026-09-30,CoreWeave,quarterly revenue,3.661,primary,Quarterly AI-cloud revenue (not run rate),https://investors.coreweave.com/news/news-details/2026/CoreWeave-Reports-Strong-Third-Quarter-2026-Results/default.aspx

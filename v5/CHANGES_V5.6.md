@@ -72,11 +72,11 @@ Details: [`results/empirical_baseline/v5_emergent_report.md`](results/empirical_
 | 10y Broad AGI | 64.1% | 50.8% | **20.4%** |
 | 10y RSI | 45.4% | 37.6% | **20.7%** |
 | 10y catastrophe | 0.49% | 1.29% | **0.33%** |
-| 10y systemic credit collapse | 1.0% | n/a | **35.7%** (see LIMITATIONS §12) |
+| 10y systemic credit collapse | 1.0% | n/a | **35.7%** (see LIMITATIONS §13) |
 | Exploitability (best-response gain) | 0.04–0.06 SD, "PASS" | 0.34–0.42 SD | **0.87–1.16 SD** (agents are behaviour-anchored, not an equilibrium) |
 | Catastrophe cross-check (subset sim vs direct) | n/a | disagree at 3/5/10y | **agree 3y & 10y; disagree 5y** |
 
 How to read this:
 - The **near-term capex ledger now matches external expectations** (IMF/LSEG about $1T for 2027) instead of forecasting a decline. That decline was an artefact of the agents' capex cuts and the hard-coded S-curve.
 - **10-year AGI and RSI fell sharply** because the agents now behave close to the calibrated heuristic. The ablations show the learned strategic layer adds about 6–8 points on top of heuristic behaviour (heuristic agents: AGI 11.9%, RSI 15.0%).
-- **Credit-stress outcomes rose sharply** because sourced capex is far above the model's revenue. This is a conditional result; see [LIMITATIONS.md](LIMITATIONS.md) §12.
+- **Credit-stress outcomes rose sharply** because sourced capex is far above the model's revenue. This is a conditional result; see [LIMITATIONS.md](LIMITATIONS.md) §13.
