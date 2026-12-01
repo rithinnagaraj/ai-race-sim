@@ -755,6 +755,7 @@ def main() -> None:
             marl_population=marl_pop,
             rollouts_per_fork=cfg["mcts_rollouts_per_fork"],
             key=jax.random.PRNGKey(args.seed + 40000 + h_idx),
+            init_state_pool=q16_init_states,
         )
 
         tails_res = run_all_gpu_subset_simulations(
@@ -763,6 +764,7 @@ def main() -> None:
             marl_population=marl_pop,
             n_per_level=cfg["subset_n_per_level"],
             base_key=jax.random.PRNGKey(args.seed + 50000 + h_idx * 100),
+            init_state_pool=q16_init_states,
         )
         rare_xcheck = _rare_event_crosscheck(tails_res, eval_ms, cfg["eval_rollouts"])
 
@@ -774,6 +776,7 @@ def main() -> None:
             replicates=cfg["sobol_replicates"],
             n_bootstraps=cfg["sobol_bootstraps"],
             seed=args.seed + 60000 + h_idx,
+            init_state_pool=q16_init_states,
         )
 
         cf_res = None

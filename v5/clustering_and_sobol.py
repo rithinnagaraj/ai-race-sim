@@ -638,6 +638,7 @@ def run_gpu_sobol_sensitivity(
     replicates: int = 8,
     n_bootstraps: int = 1000,
     seed: int = 4242,
+    init_state_pool: MacroState | None = None,
 ) -> Dict:
     """
     GPU-vectorized Saltelli (S_1) & Jansen (S_T) Global Sensitivity over all 14 parameters:
@@ -670,7 +671,10 @@ def run_gpu_sobol_sensitivity(
         bounds_mode = "prior_uniform_bounds"
 
     n_pop = jax.tree.leaves(marl_population)[0].shape[0]
-    init_s = initial_state_2026_q4()
+    # v5.5: each replicate draws its Q4-2026 initial state from the same pool as the main sweep
+    if init_state_pool is None:
+        init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
+    n_init = int(init_state_pool.quarter.shape[0])
 
     output_names = (
         "us_ai_rd",
@@ -689,8 +693,10 @@ def run_gpu_sobol_sensitivity(
             p = params_from_vector(theta_vec)
 
             def eval_rep(rk):
-                k_m, k_scan = jax.random.split(rk)
+                k_m, k_scan, k_init = jax.random.split(rk, 3)
                 mi = jax.random.randint(k_m, (), 0, n_pop)
+                si = jax.random.randint(k_init, (), 0, n_init)
+                init_s = jax.tree.map(lambda a: a[si], init_state_pool)
                 net = jax.tree.map(lambda arr: arr[mi], marl_population)
                 step_ks = jax.random.split(k_scan, horizon_quarters)
 

@@ -73,19 +73,24 @@ def _run_batch_with_fork(
     fork_vals_y2: jnp.ndarray,
     n_rollouts: int,
     key: jax.Array,
+    init_state_pool: MacroState | None = None,
 ) -> Dict[str, jnp.ndarray]:
     n_post = posterior_particles.shape[0]
     n_pop = jax.tree.leaves(marl_population)[0].shape[0]
-    init_s = initial_state_2026_q4()
+    if init_state_pool is None:
+        init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
+    n_init = int(init_state_pool.quarter.shape[0])
 
     k_p, k_m, k_r = jax.random.split(key, 3)
     p_idx = jax.random.randint(k_p, shape=(n_rollouts,), minval=0, maxval=n_post)
     pop_idx = jax.random.randint(k_m, shape=(n_rollouts,), minval=0, maxval=n_pop)
     thetas = posterior_particles[p_idx]
+    # v5.5: start from the sampled Q4-2026 state pool (paired to the particle index, as in the tails)
+    init_states = jax.tree.map(lambda a: a[p_idx % n_init], init_state_pool)
     r_keys = jax.random.split(k_r, n_rollouts)
     post_y1_idx = min(4, horizon_quarters - 1)
 
-    def rollout_one(theta_vec, m_idx, r_key):
+    def rollout_one(theta_vec, init_s, m_idx, r_key):
         p = params_from_vector(theta_vec)
         team_net = jax.tree.map(lambda arr: arr[m_idx], marl_population)
         step_keys = jax.random.split(r_key, horizon_quarters)
@@ -118,7 +123,7 @@ def _run_batch_with_fork(
             "critic_val_mean": jnp.mean(vals_hist[post_y1_idx]),
         }
 
-    return jax.vmap(rollout_one)(thetas, pop_idx, r_keys)
+    return jax.vmap(rollout_one)(thetas, init_states, pop_idx, r_keys)
 
 
 def run_batched_neural_mcts(
@@ -127,6 +132,7 @@ def run_batched_neural_mcts(
     marl_population: ActorCriticParams,
     rollouts_per_fork: int = 2048,
     key: jax.Array | None = None,
+    init_state_pool: MacroState | None = None,
 ) -> Dict:
     """
     2-Stage GPU-Batched Strategic Fork Tree Evaluation (paired CRN across all forks):
@@ -142,7 +148,8 @@ def run_batched_neural_mcts(
 
     eval_jit = jax.jit(
         lambda m1, v1, m2, v2, k: _run_batch_with_fork(
-            horizon_quarters, posterior_particles, marl_population, m1, v1, m2, v2, rollouts_per_fork, k
+            horizon_quarters, posterior_particles, marl_population, m1, v1, m2, v2, rollouts_per_fork, k,
+            init_state_pool,
         )
     )
 
@@ -200,7 +207,8 @@ def run_batched_neural_mcts(
         sub_rollouts = max(128, rollouts_per_fork // 2)
         eval_d2 = jax.jit(
             lambda m1, v1, m2, v2, k: _run_batch_with_fork(
-                horizon_quarters, posterior_particles, marl_population, m1, v1, m2, v2, sub_rollouts, k
+                horizon_quarters, posterior_particles, marl_population, m1, v1, m2, v2, sub_rollouts, k,
+                init_state_pool,
             )
         )
         for f1_id in top3_ids:
@@ -306,13 +314,21 @@ def run_all_gpu_subset_simulations(
     p0: float = 0.20,
     max_levels: int = 5,
     base_key: jax.Array | None = None,
+    init_state_pool: MacroState | None = None,
 ) -> Dict[str, Dict]:
+    """
+    Au & Beck subset simulation for 4 tail events. v5.5: each sample's initial state is drawn from
+    the same sampled Q4-2026 state pool as the main forecast sweep, paired to its posterior-particle
+    index (state = pool[p_idx % n_init]), so the MCMC refresh of p_idx also refreshes the state.
+    """
     if base_key is None:
         base_key = jax.random.PRNGKey(31415)
 
     n_post = posterior_particles.shape[0]
     n_pop = jax.tree.leaves(marl_population)[0].shape[0]
-    init_s = initial_state_2026_q4()
+    if init_state_pool is None:
+        init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
+    n_init = int(init_state_pool.quarter.shape[0])
 
     # Exact divisibility eliminates sorted-chain truncation bias!
     chain_len = max(2, int(round(1.0 / p0)))
@@ -322,8 +338,9 @@ def run_all_gpu_subset_simulations(
     @jax.jit
     def eval_pool(p_idxs: jnp.ndarray, m_idxs: jnp.ndarray, q_seeds: jnp.ndarray, tail_idx: jnp.ndarray) -> jnp.ndarray:
         thetas = posterior_particles[p_idxs]
+        init_states = jax.tree.map(lambda a: a[p_idxs % n_init], init_state_pool)
 
-        def sim_one(th, mi, seeds_row):
+        def sim_one(th, init_s, mi, seeds_row):
             p = params_from_vector(th)
             net = jax.tree.map(lambda arr: arr[mi], marl_population)
 
@@ -338,7 +355,7 @@ def run_all_gpu_subset_simulations(
             final_s, _ = jax.lax.scan(body, init_s, seeds_row)
             return _tail_performance_score(final_s, tail_idx)
 
-        return jax.vmap(sim_one)(thetas, m_idxs, q_seeds)
+        return jax.vmap(sim_one)(thetas, init_states, m_idxs, q_seeds)
 
     out: Dict[str, Dict] = {}
 
