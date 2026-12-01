@@ -443,7 +443,8 @@ def step_quarter(
     max_refinancing_cliff = jnp.maximum(s.max_refinancing_cliff, refinancing_cliff_stress)
 
     # Calibrated Capex S-curve: hits ~$360B Q8 & ~$800B Q16, decelerates smoothly under balance-sheet gravity
-    scurve_capex = 1.0 / (1.0 + jnp.power(s.capex_annual / 920.0, 1.85))
+    # v5.6: saturation level is an SMC-fitted parameter (was hard-coded 920)
+    scurve_capex = 1.0 / (1.0 + jnp.power(s.capex_annual / p.capex_saturation_level, 1.85))
     fcf_gravity = 0.035 * jnp.maximum(0.0, -d["hyperscaler_net_fcf"] / 400.0)
     capex_growth = (
         (0.015 + 0.135 * scurve_capex) * a_fin[0]

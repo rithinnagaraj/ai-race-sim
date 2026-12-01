@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import NamedTuple, Dict, Tuple, Any
 import jax.numpy as jnp
 
-ENGINE_VERSION: str = "v5.4"
+ENGINE_VERSION: str = "v5.6"
 DT_YEARS: float = 0.25          # Quarterly resolution
 EVAL_ACTION_TEMP: float = 1.0   # Unified action temperature across MARL, Eval, ForkTree, Tails, Sobol, CF
 
@@ -42,8 +42,11 @@ INIT_STATE_DISPERSION_SCALE: float = 1.0
 # pi_heuristic is the QRE heuristic policy used to calibrate Stage 1. The coefficient anneals linearly
 # from START to END over training: agents begin near historically consistent behaviour and deviate
 # only where their rewards justify it. Set both to 0.0 to disable (reproduces v5.3 training).
+# v5.6: chosen by validation/tune_behavior_prior.py (results/validation/behavior_prior_sweep.md):
+# 0.30 -> 0.05 failed the continuity gate (capex log-ratio -0.70), 0.30 -> 0.15 failed (-0.43),
+# a constant 0.30 with historical episodes every 2 updates passed (-0.16, 7/7 targets in band).
 BEHAVIOR_PRIOR_KL_START: float = 0.30
-BEHAVIOR_PRIOR_KL_END: float = 0.05
+BEHAVIOR_PRIOR_KL_END: float = 0.30
 
 # Continuity gate for the Stage 2B diagnostic: minimum number of the 7 Q4-2026 targets inside the MARL
 # 90% band, and maximum |log(median / target)| for capex and revenue, for Stage 2 to count as consistent.
@@ -52,10 +55,10 @@ CONTINUITY_MAX_ABS_LOG_RATIO: float = 0.35
 
 # Every N PPO updates, run one extra PPO update on Q4-2022 -> Q4-2026 episodes (historical_mode=True)
 # so agents are trained in the regime the continuity check evaluates. 0 disables (v5.3 behaviour).
-MARL_HISTORICAL_EPISODE_EVERY: int = 4
+MARL_HISTORICAL_EPISODE_EVERY: int = 2
 
 # =============================================================================
-# 1. STRUCTURAL PARAMETER PYTREE (14 PARAMS = 6 SMC-IDENTIFIABLE + 8 EXTERNAL)
+# 1. STRUCTURAL PARAMETER PYTREE (15 PARAMS = 7 SMC-FITTED + 8 EXTERNAL)
 # =============================================================================
 
 SMC_PARAM_NAMES: Tuple[str, ...] = (
@@ -65,17 +68,18 @@ SMC_PARAM_NAMES: Tuple[str, ...] = (
     "price_erosion_elasticity",      # 3: Open-weight token deflation -> vendor revenue erosion
     "china_indigenization_rate",     # 4: Domestic Chinese silicon/packaging ramp speed
     "labor_displacement_elasticity", # 5: Task-exposure -> net workforce displacement elasticity
+    "capex_saturation_level",        # 6: v5.6 Big-5 capex level ($B/yr) at which S-curve growth halves
 )
 
 EXTERNAL_PARAM_NAMES: Tuple[str, ...] = (
-    "rlvr_to_rd_generalization",     # 6: Verifiable RLVR -> autonomous AI R&D taste
-    "paradigm_ceiling",              # 7: Latent Transformer/RLVR architectural ceiling before wall
-    "paradigm_jump_hazard",          # 8: Annual hazard of discrete post-Transformer algorithmic jump
-    "credit_crunch_sensitivity",     # 9: Credit-spread & rollover-cliff sensitivity to ROI stress
-    "taiwan_base_hazard",            # 10: Annual baseline Taiwan kinetic/blockade rupture hazard
-    "espionage_leak_rate",           # 11: Annual baseline frontier weight exfiltration hazard
-    "cyber_offense_asymmetry",       # 12: Cyber/bio offense-vs-defense scaling asymmetry
-    "safety_defense_scaling",        # 13: Effectiveness of AI-assisted safety & alignment defense
+    "rlvr_to_rd_generalization",     # 7: Verifiable RLVR -> autonomous AI R&D taste
+    "paradigm_ceiling",              # 8: Latent Transformer/RLVR architectural ceiling before wall
+    "paradigm_jump_hazard",          # 9: Annual hazard of discrete post-Transformer algorithmic jump
+    "credit_crunch_sensitivity",     # 10: Credit-spread & rollover-cliff sensitivity to ROI stress
+    "taiwan_base_hazard",            # 11: Annual baseline Taiwan kinetic/blockade rupture hazard
+    "espionage_leak_rate",           # 12: Annual baseline frontier weight exfiltration hazard
+    "cyber_offense_asymmetry",       # 13: Cyber/bio offense-vs-defense scaling asymmetry
+    "safety_defense_scaling",        # 14: Effectiveness of AI-assisted safety & alignment defense
 )
 
 PARAM_NAMES: Tuple[str, ...] = SMC_PARAM_NAMES + EXTERNAL_PARAM_NAMES
@@ -92,6 +96,10 @@ PARAM_PRIOR_SPEC: Dict[str, Tuple[float, float, float, float]] = {
     "price_erosion_elasticity":      (0.12, 0.72, 0.38, 0.15),
     "china_indigenization_rate":     (0.50, 1.65, 1.02, 0.25),
     "labor_displacement_elasticity": (0.45, 2.20, 1.05, 0.32),
+    # v5.6: was a hard-coded 920 in sfc_physics.py, which forced capex growth to decelerate below
+    # ~$1T/yr. Real Big-5 capex accelerated through 2026 (run-rate ~$949B in 2026-Q3), so the level is
+    # now fitted. Wide prior: the 2023-2026 data can only bound it from below.
+    "capex_saturation_level":        (700.0, 3500.0, 1400.0, 450.0),
     # --- 8 Externally Anchored Future / Regime Parameters ---
     "rlvr_to_rd_generalization":     (0.15, 0.92, 0.48, 0.19),
     "paradigm_ceiling":              (2.90, 9.50, 5.40, 1.85),
@@ -127,6 +135,10 @@ PARAM_PROVENANCE: Dict[str, Dict[str, str]] = {
     "labor_displacement_elasticity": {
         "tag": "SMC Calibrated",
         "source": "Entry-level SWE/white-collar hiring & BLS task-exposure data (2023-2026) + SMC",
+    },
+    "capex_saturation_level": {
+        "tag": "SMC Calibrated",
+        "source": "Big-5 quarterly capex from company filings (v5/data/big5_capex_quarterly_sourced.csv) + SMC",
     },
     "rlvr_to_rd_generalization": {
         "tag": "Stylized Assumption",
@@ -230,6 +242,7 @@ class Params(NamedTuple):
     price_erosion_elasticity: jnp.ndarray
     china_indigenization_rate: jnp.ndarray
     labor_displacement_elasticity: jnp.ndarray
+    capex_saturation_level: jnp.ndarray
     rlvr_to_rd_generalization: jnp.ndarray
     paradigm_ceiling: jnp.ndarray
     paradigm_jump_hazard: jnp.ndarray
@@ -545,7 +558,8 @@ def initial_state_2026_q4() -> MacroState:
         gpu_vintages=f([2.2, 2.5, 2.9, 3.4, 4.0, 4.6, 5.4, 6.2, 7.2, 8.3, 9.6, 11.0, 12.6, 14.5, 16.5, 18.8]),
         algo_efficiency_cum=f(1.0),
         inference_share=f(0.56),
-        capex_annual=f(800.0),
+        # v5.6: latest observed Big-5 run-rate (2026-Q3 x4 = ~949B, company filings); was 800
+        capex_annual=f(950.0),
         ai_revenue_annual=f(245.0),
         token_price_index=f(1.0),
         # Big-5 combined pre-AI-capex operating cash flow (~$640B/yr in late 2026) -> mild ~-$38B net FCF deficit, not -$168B cliff!
@@ -590,7 +604,7 @@ def initial_state_2026_q4() -> MacroState:
         taiwan_frontier_shock=f(0.0),
         taiwan_trade_shock=f(0.0),
         capex_bust_count=f(0.0),
-        peak_capex_annual=f(800.0),
+        peak_capex_annual=f(950.0),
         max_capex_drawdown=f(0.0),
         major_incidents=f(0.0),
         espionage_leaks=f(0.0),
@@ -714,9 +728,9 @@ def _load_historical_quarterly_series() -> Dict[str, Dict[str, Any]]:
 HISTORICAL_QUARTERLY_SERIES: Dict[str, Dict[str, Any]] = _load_historical_quarterly_series()
 
 HISTORICAL_PPC_TARGETS: Dict[str, Tuple[float, float]] = {
-    "q8_capex":      (360.0, 90.0),
+    "q8_capex":      (334.0, 90.0),   # v5.6: sourced 2024-Q4 run-rate
     "q8_gw":         (72.0, 12.0),
-    "q16_capex":     (800.0, 140.0),
+    "q16_capex":     (949.0, 160.0),  # v5.6: 2026-Q4 nowcast = 2026-Q3 sourced run-rate
     "q16_gw":        (105.0, 14.0),
     "q16_shortfall": (13.0, 6.0),
     "q16_rev":       (245.0, 65.0),

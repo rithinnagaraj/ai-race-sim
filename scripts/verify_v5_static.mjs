@@ -121,8 +121,8 @@ const microFields = extractNamedTupleFields(contSrc, "MicroState");
 if (!macroFields || macroFields.length !== 69) fail(`MacroState expected 69 fields (v5.4 adds catastrophe_shock), got ${macroFields?.length}`);
 else ok(`[SCHEMA] MacroState fields: ${macroFields.length}`);
 
-if (!paramFields || paramFields.length !== 14) fail(`Params expected 14 fields, got ${paramFields?.length}`);
-else ok(`[SCHEMA] Params fields: ${paramFields.length} (6 SMC + 8 External)`);
+if (!paramFields || paramFields.length !== 15) fail(`Params expected 15 fields (v5.6 adds capex_saturation_level), got ${paramFields?.length}`);
+else ok(`[SCHEMA] Params fields: ${paramFields.length} (7 SMC + 8 External)`);
 
 if (!policyFields || policyFields.length !== 4) fail(`PolicyIntervention expected 4 fields, got ${policyFields?.length}`);
 else ok(`[SCHEMA] PolicyIntervention fields: ${policyFields.length}`);
@@ -213,5 +213,5 @@ if (errors > 0) {
   console.error(`\nSTATIC VERIFICATION FAILED (${errors} errors)`);
   process.exit(1);
 } else {
-  console.log("\nALL v5.4 STATIC & RED-TEAM REGRESSION CHECKS PASSED (0 errors)");
+  console.log("\nALL v5.6 STATIC & RED-TEAM REGRESSION CHECKS PASSED (0 errors)");
 }

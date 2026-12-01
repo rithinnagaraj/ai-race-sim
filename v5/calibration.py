@@ -769,7 +769,7 @@ def sample_q16_initial_states(
         return jnp.clip(centered, lo, hi)
 
     base_tiled = jax.tree.map(lambda x: jnp.broadcast_to(x[None, ...], (n_states,) + x.shape), anchor_26)
-    capex_s = anchor_field(q16_raw.capex_annual, anchor_26.capex_annual, 580.0, 1020.0)
+    capex_s = anchor_field(q16_raw.capex_annual, anchor_26.capex_annual, 700.0, 1250.0)
     rev_s = anchor_field(q16_raw.ai_revenue_annual, anchor_26.ai_revenue_annual, 160.0, 340.0)
     gw_s = anchor_field(q16_raw.gw_energized, anchor_26.gw_energized, 88.0, 122.0)
     gwd_s = jnp.maximum(gw_s + 2.0, anchor_field(q16_raw.gw_demand, anchor_26.gw_demand, 95.0, 145.0))
@@ -858,13 +858,14 @@ def evaluate_marl_historical_continuity(
 
     mat = np.asarray(jax.device_get(roll_marl_hist(posterior_particles[p_idx], m_idx, r_keys)), dtype=np.float64)
     specs = (
-        ("q16_capex", 0, 800.0),
-        ("q16_gw", 1, 105.0),
-        ("q16_rev", 2, 245.0),
-        ("q16_code", 3, 2.35),
-        ("q16_open_gap", 4, 0.40),
-        ("q16_hbm", 5, 0.76),
-        ("q16_disp", 6, 0.035),
+        # v5.6: targets read from the calibration CSV instead of hard-coded literals
+        ("q16_capex", 0, float(HISTORICAL_QUARTERLY_SERIES["capex_annual"]["values"][-1])),
+        ("q16_gw", 1, float(HISTORICAL_QUARTERLY_SERIES["gw_energized"]["values"][-1])),
+        ("q16_rev", 2, float(HISTORICAL_QUARTERLY_SERIES["ai_revenue_annual"]["values"][-1])),
+        ("q16_code", 3, float(HISTORICAL_QUARTERLY_SERIES["us_code_math"]["values"][-1])),
+        ("q16_open_gap", 4, float(HISTORICAL_QUARTERLY_SERIES["us_open_gap"]["values"][-1])),
+        ("q16_hbm", 5, float(HISTORICAL_QUARTERLY_SERIES["hbm_adequacy"]["values"][-1])),
+        ("q16_disp", 6, float(HISTORICAL_QUARTERLY_SERIES["displacement_rate"]["values"][-1])),
     )
     out = {}
     in_90 = 0

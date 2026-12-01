@@ -1,0 +1,85 @@
+# Big-5 hyperscaler quarterly capital expenditures (USD billions), calendar quarters, compiled 2026-12-01.
+# Definitions: Microsoft = capex incl. finance leases; Alphabet = purchases of property & equipment;
+# Amazon = gross purchases of property & equipment; Meta = capex incl. principal payments on finance leases;
+# Oracle = capital expenditures. Fiscal-to-calendar mapping: MSFT FY Q1 (Jul-Sep) = cal Q3; ORCL FY Q1 (Jun-Aug) = cal Q3.
+# source_quality: primary = company filing / IR release / earnings call; secondary = mirror, aggregator or broker note
+# (value not seen in a primary excerpt); derived = computed from primary TTM / 9M / combined totals;
+# derived_split = a primary two-quarter combined total split evenly (individual quarter not retrieved).
+# Compiled by an automated literature/filings search; secondary and derived rows should be re-verified against
+# the primary filing before publication.
+calendar_quarter,company,capex_usd_b,source_quality,metric_definition,source_url
+2023-Q1,Alphabet,6.289,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204424000047/googexhibit991q12024.htm
+2023-Q2,Alphabet,6.888,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204424000076/googexhibit991q22024.htm
+2023-Q3,Alphabet,8.055,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204424000115/googexhibit991q32024.htm
+2023-Q4,Alphabet,11.019,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204425000010/googexhibit991q42024.htm
+2024-Q1,Alphabet,12.012,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204424000047/googexhibit991q12024.htm
+2024-Q2,Alphabet,13.186,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204424000076/googexhibit991q22024.htm
+2024-Q3,Alphabet,13.061,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204424000115/googexhibit991q32024.htm
+2024-Q4,Alphabet,14.276,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204425000010/googexhibit991q42024.htm
+2025-Q1,Alphabet,17.197,secondary,Purchases of property and equipment (ties to 9M-2025 primary total),https://exa.ai/library/organization/f674x9kvd3z/earnings/h4q6ffrgtmy/slides
+2025-Q2,Alphabet,22.446,secondary,Purchases of property and equipment (ties to 9M-2025 primary total),https://exa.ai/library/organization/f674x9kvd3z/earnings/h4q6ffrgtmy/slides
+2025-Q3,Alphabet,23.953,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm
+2025-Q4,Alphabet,27.851,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm
+2026-Q1,Alphabet,35.674,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm
+2026-Q2,Alphabet,44.924,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm
+2026-Q3,Alphabet,51.355,primary,Purchases of property and equipment,https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm
+2023-Q1,Amazon,14.207,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-First-Quarter-Results-68b9258cd/default.aspx
+2023-Q2,Amazon,11.455,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Second-Quarter-Results/default.aspx
+2023-Q3,Amazon,12.479,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Third-Quarter-Results/default.aspx
+2023-Q4,Amazon,14.588,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx
+2024-Q1,Amazon,14.925,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-First-Quarter-Results-68b9258cd/default.aspx
+2024-Q2,Amazon,17.620,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Second-Quarter-Results/default.aspx
+2024-Q3,Amazon,22.620,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Third-Quarter-Results/default.aspx
+2024-Q4,Amazon,27.834,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx
+2025-Q1,Amazon,25.019,derived,Purchases of property and equipment (gross; six-month total less Q2),https://ir.aboutamazon.com/news-release/news-release-details/2025/Amazon-com-Announces-Second-Quarter-Results/default.aspx
+2025-Q2,Amazon,32.183,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2025/Amazon-com-Announces-Second-Quarter-Results/default.aspx
+2025-Q3,Amazon,35.095,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/default.aspx
+2025-Q4,Amazon,39.522,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx
+2026-Q1,Amazon,44.203,secondary,Purchases of property and equipment (gross; aggregator; H1 ties to 9M less Q3 primary),https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/default.aspx
+2026-Q2,Amazon,54.208,secondary,Purchases of property and equipment (gross; aggregator; H1 ties to 9M less Q3 primary),https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Second-Quarter-Results/default.aspx
+2026-Q3,Amazon,77.259,primary,Purchases of property and equipment (gross),https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/default.aspx
+2023-Q1,Meta,7.087,primary,Capex incl. principal payments on finance leases (6.823 + 0.264),https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Earnings-Presentation-Q4-2024.pdf
+2023-Q2,Meta,6.354,primary,Capex incl. principal payments on finance leases,https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Earnings-Presentation-Q4-2024.pdf
+2023-Q3,Meta,6.763,primary,Capex incl. principal payments on finance leases,https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Earnings-Presentation-Q4-2024.pdf
+2023-Q4,Meta,7.899,primary,Capex incl. principal payments on finance leases,https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Earnings-Presentation-Q4-2024.pdf
+2024-Q1,Meta,6.715,primary,Capex incl. principal payments on finance leases,https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Earnings-Presentation-Q4-2024.pdf
+2024-Q2,Meta,8.472,primary,Capex incl. principal payments on finance leases,https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Earnings-Presentation-Q4-2024.pdf
+2024-Q3,Meta,9.202,primary,Capex incl. principal payments on finance leases,https://s21.q4cdn.com/399680738/files/doc_financials/2024/q4/Earnings-Presentation-Q4-2024.pdf
+2024-Q4,Meta,14.836,primary,Capex incl. principal payments on finance leases,https://investor.atmeta.com/investor-news/press-release-details/2025/Meta-Reports-Fourth-Quarter-and-Full-Year-2024-Results/
+2025-Q1,Meta,13.692,secondary,Capex incl. principal payments on finance leases (deck mirror),https://slidedeck.co/library/meta-investor-update-2026/
+2025-Q2,Meta,17.012,secondary,Capex incl. principal payments on finance leases (deck mirror),https://slidedeck.co/library/meta-investor-update-2026/
+2025-Q3,Meta,19.374,primary,Capex incl. principal payments on finance leases,https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx
+2025-Q4,Meta,22.137,secondary,Capex incl. principal payments on finance leases (deck mirror),https://slidedeck.co/library/meta-investor-update-2026/
+2026-Q1,Meta,19.840,primary,Capex incl. principal payments on finance leases,https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-First-Quarter-2026-Results/default.aspx
+2026-Q2,Meta,31.078,primary,Capex incl. principal payments on finance leases,https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Second-Quarter-2026-Results/default.aspx
+2026-Q3,Meta,34.906,primary,Capex incl. principal payments on finance leases,https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx
+2023-Q1,Microsoft,7.8,primary,Capex incl. finance leases (FY23 Q3),https://www.microsoft.com/en-us/investor/events/fy-2023/earnings-fy-2023-q3
+2023-Q2,Microsoft,10.7,secondary,Capex incl. finance leases (FY23 Q4; broker note),https://pdf.dfcfw.com/pdf/H3_AP202408011638811345_1.pdf
+2023-Q3,Microsoft,11.2,primary,Capex incl. finance leases (FY24 Q1),https://www.microsoft.com/en-us/investor/events/fy-2024/earnings-fy-2024-q1
+2023-Q4,Microsoft,11.5,primary,Capex incl. finance leases (FY24 Q2 call),https://exa.ai/library/organization/k4564wp09vz/earnings/20bvyh5kxck/transcript
+2024-Q1,Microsoft,14.0,secondary,Capex incl. finance leases (FY24 Q3; rounded broker note),https://pdf.dfcfw.com/pdf/H3_AP202408011638811345_1.pdf
+2024-Q2,Microsoft,19.0,primary,Capex incl. finance leases (FY24 Q4),https://www.microsoft.com/en-us/investor/events/fy-2024/earnings-fy-2024-q4
+2024-Q3,Microsoft,20.0,primary,Capex incl. finance leases (FY25 Q1),https://www.microsoft.com/en-us/investor/events/fy-2025/earnings-fy-2025-q1
+2024-Q4,Microsoft,22.6,primary,Capex incl. finance leases (FY25 Q2),https://www.microsoft.com/en-us/investor/events/fy-2025/earnings-fy-2025-q2
+2025-Q1,Microsoft,21.4,secondary,Capex incl. finance leases (FY25 Q3; deck trend-table mirror),https://exa.ai/library/organization/k4564wp09vz/earnings/3cxcsrcq3rh/slides
+2025-Q2,Microsoft,24.2,primary,Capex incl. finance leases (FY25 Q4),https://www.microsoft.com/en-us/investor/events/fy-2025/earnings-fy-2025-q4
+2025-Q3,Microsoft,34.9,secondary,Capex incl. finance leases (FY26 Q1; deck trend-table mirror),https://exa.ai/library/organization/k4564wp09vz/earnings/3cxcsrcq3rh/slides
+2025-Q4,Microsoft,37.5,secondary,Capex incl. finance leases (FY26 Q2; deck trend-table mirror),https://exa.ai/library/organization/k4564wp09vz/earnings/3cxcsrcq3rh/slides
+2026-Q1,Microsoft,31.9,primary,Capex incl. finance leases (FY26 Q3),https://www.microsoft.com/en-us/investor/events/fy-2026/earnings-fy-2026-q3
+2026-Q2,Microsoft,41.0,primary,Capex incl. finance leases (FY26 Q4 call),https://www.microsoft.com/en-us/investor/events/fy-2026/earnings-fy-2026-q4
+2026-Q3,Microsoft,45.2,primary,Capex incl. finance leases (FY27 Q1; lease reclassification makes it partly non-comparable),https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast
+2023-Q1,Oracle,2.532,derived_split,Capital expenditures (FY23 Q3; half of FY23 Q2+Q3 combined 5.063),
+2023-Q2,Oracle,1.913,derived,Capital expenditures (FY23 Q4; TTM less 9M),https://investor.oracle.com/investor-news/news-details/2024/Oracle-Announces-Fiscal-2024-Third-Quarter-Financial-Results/default.aspx
+2023-Q3,Oracle,1.314,primary,Capital expenditures (FY24 Q1),https://www.sec.gov/Archives/edgar/data/1341439/000095017023047713/orcl-20230831.htm
+2023-Q4,Oracle,1.377,derived_split,Capital expenditures (FY24 Q2; half of FY24 Q2+Q3 combined 2.754),
+2024-Q1,Oracle,1.377,derived_split,Capital expenditures (FY24 Q3; half of FY24 Q2+Q3 combined 2.754),
+2024-Q2,Oracle,2.798,derived,Capital expenditures (FY24 Q4; TTM less 9M),https://investor.oracle.com/investor-news/news-details/2025/Oracle-Announces-Fiscal-2025-Third-Quarter-Financial-Results/default.aspx
+2024-Q3,Oracle,2.303,primary,Capital expenditures (FY25 Q1),https://www.oracle.com/news/announcement/q1fy26-earnings-release-2025-09-09/
+2024-Q4,Oracle,3.970,derived,Capital expenditures (FY25 Q2; TTM chain),https://www.sec.gov/Archives/edgar/data/1341439/000095017025037143/orcl-20250228.htm
+2025-Q1,Oracle,5.862,derived,Capital expenditures (FY25 Q3; TTM chain),https://www.oracle.com/news/announcement/q1fy26-earnings-release-2025-09-09/
+2025-Q2,Oracle,9.080,derived,Capital expenditures (FY25 Q4; FY total less 9M),https://www.oracle.com/news/announcement/q4fy26-earnings-release-2026-06-10/
+2025-Q3,Oracle,8.502,primary,Capital expenditures (FY26 Q1),https://www.oracle.com/news/announcement/q1fy26-earnings-release-2025-09-09/
+2025-Q4,Oracle,12.033,primary,Capital expenditures (FY26 Q2),https://investor.oracle.com/investor-news/news-details/2026/Oracle-Announces-Q1-Results-Driven-by-Triple-Digit-Growth-in-Cloud-Infrastructure-Revenues/
+2026-Q1,Oracle,18.635,primary,Capital expenditures (FY26 Q3),https://investor.oracle.com/investor-news/news-details/2026/Oracle-Announces-Q1-Results-Driven-by-Triple-Digit-Growth-in-Cloud-Infrastructure-Revenues/
+2026-Q2,Oracle,16.493,primary,Capital expenditures (FY26 Q4),https://investor.oracle.com/investor-news/news-details/2026/Oracle-Announces-Q1-Results-Driven-by-Triple-Digit-Growth-in-Cloud-Infrastructure-Revenues/
+2026-Q3,Oracle,28.499,primary,Capital expenditures (FY27 Q1),https://investor.oracle.com/investor-news/news-details/2026/Oracle-Announces-Q1-Results-Driven-by-Triple-Digit-Growth-in-Cloud-Infrastructure-Revenues/

@@ -55,7 +55,7 @@ def test_1_csv_loading() -> None:
         vals = spec["values"]
         assert len(vals) == 16, f"{k} expected 16 quarters, got {len(vals)}"
         assert all(np.isfinite(vals)), f"{k} has non-finite values"
-    assert HISTORICAL_QUARTERLY_SERIES["capex_annual"]["values"][-1] == 800.0
+    assert abs(HISTORICAL_QUARTERLY_SERIES["capex_annual"]["values"][-1] - 948.9) < 1e-6  # v5.6 sourced run-rate
     assert HISTORICAL_QUARTERLY_SERIES["gw_energized"]["values"][-1] == 105.0
     print("[PASS] 1. Historical CSV loads cleanly (8 series x 16 quarters)")
 
@@ -156,7 +156,7 @@ def test_7_worldviews_preserve_smc_posterior() -> None:
 def test_8_prim_plateau_not_tautology() -> None:
     rng = np.random.default_rng(8)
     n = 400
-    Xp = rng.uniform(0.0, 1.0, size=(n, 14))
+    Xp = rng.uniform(0.0, 1.0, size=(n, len(list(baseline_params()))))
     Xf_low = np.zeros((n, len(EVAL_FEATURE_NAMES)), dtype=np.float64)
     Xf_high = np.zeros((n, len(EVAL_FEATURE_NAMES)), dtype=np.float64)
     rd_i = EVAL_FEATURE_NAMES.index("us_ai_rd")
@@ -171,7 +171,7 @@ def test_8_prim_plateau_not_tautology() -> None:
 
 def test_9_q40_value_bootstrap() -> None:
     net = init_team_params(jax.random.PRNGKey(9), hidden_dim=32)
-    p14 = jnp.broadcast_to(jnp.asarray(list(baseline_params()), dtype=jnp.float32)[None, :], (16, 14))
+    p14 = jnp.broadcast_to(jnp.asarray(list(baseline_params()), dtype=jnp.float32)[None, :], (16, len(list(baseline_params()))))
     arch = jnp.ones((5,), dtype=jnp.float32)
     pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
     batch, _ = _collect_marl_rollouts_jit(net, p14, arch, no_intervention(), pool, jax.random.PRNGKey(99), 8, 8)

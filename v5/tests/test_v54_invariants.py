@@ -185,7 +185,7 @@ def test_heuristic_logits_and_policy_shapes():
 def test_behavior_prior_kl_pulls_policy_toward_heuristic():
     from marl_selfplay import init_team_params, _collect_marl_rollouts_jit, _ppo_update_jit, _BASE_PPO_OPT
 
-    p14 = jnp.broadcast_to(jnp.asarray(list(baseline_params()), dtype=jnp.float32)[None, :], (8, 14))
+    p14 = jnp.broadcast_to(jnp.asarray(list(baseline_params()), dtype=jnp.float32)[None, :], (8, len(list(baseline_params()))))
     arch = jnp.ones((5,), dtype=jnp.float32)
     pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
 
@@ -238,7 +238,7 @@ def test_gaussian_crps_known_value():
 def test_initial_state_pool_keeps_stocks_consistent_with_capex():
     from calibration import sample_q16_initial_states
 
-    smc6 = jnp.broadcast_to(jnp.asarray(list(baseline_params())[:6], dtype=jnp.float32)[None, :], (16, 6))
+    smc6 = jnp.broadcast_to(jnp.asarray(list(baseline_params())[:config.NUM_SMC_PARAMS], dtype=jnp.float32)[None, :], (16, config.NUM_SMC_PARAMS))
     pool = sample_q16_initial_states(smc6, jax.random.PRNGKey(7), n_states=8)
     anchor = initial_state_2026_q4()
     ratio = np.asarray(pool.capex_annual) / float(anchor.capex_annual)
@@ -256,7 +256,7 @@ def test_param_recovery_target_generator():
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    theta6 = jnp.asarray(list(baseline_params())[:6], dtype=jnp.float32)
+    theta6 = jnp.asarray(list(baseline_params())[:config.NUM_SMC_PARAMS], dtype=jnp.float32)
     tg = mod.make_synthetic_targets(theta6, jax.random.PRNGKey(8), 0.25)
     for k in ("capex_annual", "gw_energized", "ai_revenue_annual"):
         assert tg[k].shape == (16,)
