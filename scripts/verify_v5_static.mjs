@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static schema, import, JAX-purity, red-team regression guard, JS-syntax, and Linux LF verifier for v5.3.
+ * Static schema, import, JAX-purity, red-team regression guard, JS-syntax, and Linux LF verifier for v5.3+ (updated for v5.4).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -42,6 +42,12 @@ const pyFiles = [
   ...fs.readdirSync(V5_DIR).filter((f) => f.endsWith(".py")).sort().map((f) => path.join(V5_DIR, f)),
   path.join(SCRIPTS_DIR, "score_ledger.py"),
   path.join(SCRIPTS_DIR, "test_v5_physics.py"),
+  path.join(SCRIPTS_DIR, "compare_ablations.py"),
+  // v5.4: tests and validation harnesses
+  ...["tests", "validation"].flatMap((sub) => {
+    const d = path.join(V5_DIR, sub);
+    return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".py")).sort().map((f) => path.join(d, f)) : [];
+  }),
 ];
 
 const pySources = {};
@@ -112,7 +118,7 @@ const paramFields = extractNamedTupleFields(cfgSrc, "Params");
 const policyFields = extractNamedTupleFields(cfgSrc, "PolicyIntervention");
 const microFields = extractNamedTupleFields(contSrc, "MicroState");
 
-if (!macroFields || macroFields.length !== 68) fail(`MacroState expected 68 fields, got ${macroFields?.length}`);
+if (!macroFields || macroFields.length !== 69) fail(`MacroState expected 69 fields (v5.4 adds catastrophe_shock), got ${macroFields?.length}`);
 else ok(`[SCHEMA] MacroState fields: ${macroFields.length}`);
 
 if (!paramFields || paramFields.length !== 14) fail(`Params expected 14 fields, got ${paramFields?.length}`);
@@ -166,6 +172,15 @@ else ok("[GUARD]  PRIM normal_tech_plateau uses absolute structural threshold");
 if (!marlSrc.includes("last_values: jnp.ndarray")) fail("marl_selfplay.py missing Q40 last_values GAE bootstrap");
 else ok("[GUARD]  marl_selfplay.py bootstraps V(s_T) at time-limit truncation");
 
+// v5.4 guards (schema-level only; behaviour is tested by pytest in v5/tests/)
+if (!marlSrc.includes("prior_logits: jnp.ndarray")) fail("marl_selfplay.py missing v5.4 behaviour-prior logits in RolloutBatch");
+else ok("[GUARD]  marl_selfplay.py carries QRE behaviour-prior logits (v5.4)");
+if (/actions\[\d\]\s*==/.test(physSrc.split("def compute_agent_rewards")[1]?.split("def qre_heuristic_policy")[0] ?? "")) {
+  fail("compute_agent_rewards still contains action-conditional terms");
+} else ok("[GUARD]  compute_agent_rewards has no action-conditional terms (v5.4)");
+if (!fs.existsSync(path.join(V5_DIR, "tests", "test_v54_invariants.py"))) fail("Missing v5/tests/test_v54_invariants.py");
+else ok("[GUARD]  v5/tests/test_v54_invariants.py present (run with pytest)");
+
 const featBlock = clSrc.match(/EVAL_FEATURE_NAMES:\s*Tuple\[str,\s*\.\.\.\]\s*=\s*\(([\s\S]*?)\)/);
 const featNames = featBlock ? [...featBlock[1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]) : [];
 const extBlock = clSrc.match(/def extract_eval_features[\s\S]*?return jnp\.asarray\(\[([\s\S]*?)\],\s*dtype=jnp\.float32\)/);
@@ -198,5 +213,5 @@ if (errors > 0) {
   console.error(`\nSTATIC VERIFICATION FAILED (${errors} errors)`);
   process.exit(1);
 } else {
-  console.log("\nALL v5.3 STATIC & RED-TEAM REGRESSION CHECKS PASSED (0 errors)");
+  console.log("\nALL v5.4 STATIC & RED-TEAM REGRESSION CHECKS PASSED (0 errors)");
 }

@@ -9,6 +9,7 @@ Red-Team Fixes Applied:
 
 from __future__ import annotations
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,6 +50,14 @@ EXPLORER_PARAMS: Tuple[str, ...] = (
 
 
 def _resolve_git_sha() -> str:
+    """
+    Commit the run was made from. v5.4: honour the GIT_SHA environment variable first, because VM runs
+    from a copied (non-git) directory previously recorded "unknown". Set it before running, e.g.
+    `export GIT_SHA=$(git -C <repo> rev-parse --short HEAD)`.
+    """
+    env_sha = os.environ.get("GIT_SHA", "").strip()
+    if env_sha:
+        return env_sha
     try:
         out = subprocess.check_output(
             ["git", "rev-parse", "--short", "HEAD"],

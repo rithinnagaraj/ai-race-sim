@@ -14,9 +14,45 @@ from pathlib import Path
 from typing import NamedTuple, Dict, Tuple, Any
 import jax.numpy as jnp
 
-ENGINE_VERSION: str = "v5.3"
+ENGINE_VERSION: str = "v5.4"
 DT_YEARS: float = 0.25          # Quarterly resolution
 EVAL_ACTION_TEMP: float = 1.0   # Unified action temperature across MARL, Eval, ForkTree, Tails, Sobol, CF
+
+# -----------------------------------------------------------------------------
+# v5.4 model switches (read at JAX trace time, so set them BEFORE the first jitted call).
+# Used by the ablation study (`run_v5.py --ablate ...`) to show which headline results depend on
+# which built-in mechanisms. All True = the full model.
+# -----------------------------------------------------------------------------
+MODEL_SWITCHES: Dict[str, bool] = {
+    "rsi_boost": True,          # extra capability growth once AI R&D crosses the RSI threshold
+    "paradigm_jumps": True,     # stochastic post-Transformer jumps that lift the capability ceiling
+    "rsi_ceiling_floor": True,  # after RSI, the ceiling brake cannot fall below 0.5
+}
+
+# Per-quarter decay of the transient post-catastrophe economic shock (half-life ~5.4 quarters at 0.88).
+# Judgement value, not fitted. Set to 1.0 to reproduce v5.3's permanent post-catastrophe depression.
+CATASTROPHE_SHOCK_DECAY: float = 0.88
+
+# Scale applied to the calibrated Q4-2026 state dispersion when sampling initial states.
+# v5.3 hard-coded 0.65 with no justification; v5.4 uses the calibrated spread as-is (1.0).
+INIT_STATE_DISPERSION_SCALE: float = 1.0
+
+# Behaviour prior for MARL. Fixes the Stage-1 -> Stage-2 continuity failure: v5.3 agents rolled over
+# 2022-2026 ended at ~92B USD capex instead of ~800B. PPO adds coef * KL(pi || pi_heuristic), where
+# pi_heuristic is the QRE heuristic policy used to calibrate Stage 1. The coefficient anneals linearly
+# from START to END over training: agents begin near historically consistent behaviour and deviate
+# only where their rewards justify it. Set both to 0.0 to disable (reproduces v5.3 training).
+BEHAVIOR_PRIOR_KL_START: float = 0.30
+BEHAVIOR_PRIOR_KL_END: float = 0.05
+
+# Continuity gate for the Stage 2B diagnostic: minimum number of the 7 Q4-2026 targets inside the MARL
+# 90% band, and maximum |log(median / target)| for capex and revenue, for Stage 2 to count as consistent.
+CONTINUITY_MIN_TARGETS_IN_BAND: int = 6
+CONTINUITY_MAX_ABS_LOG_RATIO: float = 0.35
+
+# Every N PPO updates, run one extra PPO update on Q4-2022 -> Q4-2026 episodes (historical_mode=True)
+# so agents are trained in the regime the continuity check evaluates. 0 disables (v5.3 behaviour).
+MARL_HISTORICAL_EPISODE_EVERY: int = 4
 
 # =============================================================================
 # 1. STRUCTURAL PARAMETER PYTREE (14 PARAMS = 6 SMC-IDENTIFIABLE + 8 EXTERNAL)
@@ -478,6 +514,7 @@ class MacroState(NamedTuple):
     rsi_activated: jnp.ndarray
     broad_agi_activated: jnp.ndarray
     catastrophic_failure: jnp.ndarray
+    catastrophe_shock: jnp.ndarray         # v5.4: decaying post-catastrophe disruption (1.0 at trigger)
 
     # Micro-contagion feedback slots
     micro_default_rate: jnp.ndarray
@@ -560,6 +597,7 @@ def initial_state_2026_q4() -> MacroState:
         rsi_activated=f(0.0),
         broad_agi_activated=f(0.0),
         catastrophic_failure=f(0.0),
+        catastrophe_shock=f(0.0),
         micro_default_rate=f(0.01),
         micro_gini_labor_stress=f(0.16),
     )
@@ -635,6 +673,7 @@ def initial_state_2022_q4() -> MacroState:
         rsi_activated=f(0.0),
         broad_agi_activated=f(0.0),
         catastrophic_failure=f(0.0),
+        catastrophe_shock=f(0.0),
         micro_default_rate=f(0.005),
         micro_gini_labor_stress=f(0.05),
     )
@@ -704,6 +743,7 @@ RUN_PRESETS: Dict[str, Dict] = {
         "smc_max_steps": 6,
         "map_steps": 50,
         "marl_seeds": 2,
+        "marl_seeds_per_archetype": 1,
         "marl_num_envs": 128,
         "marl_updates": 20,
         "nashconv_br_updates": 20,
@@ -725,6 +765,7 @@ RUN_PRESETS: Dict[str, Dict] = {
         "smc_max_steps": 10,
         "map_steps": 120,
         "marl_seeds": 3,
+        "marl_seeds_per_archetype": 1,
         "marl_num_envs": 1024,
         "marl_updates": 80,
         "nashconv_br_updates": 45,
@@ -745,7 +786,8 @@ RUN_PRESETS: Dict[str, Dict] = {
         "smc_chains": 4,
         "smc_max_steps": 14,
         "map_steps": 250,
-        "marl_seeds": 5,
+        "marl_seeds": 5,  # number of behaviour archetypes trained (max 5)
+        "marl_seeds_per_archetype": 2,  # v5.4: independent training seeds per archetype (separates training noise from archetype differences)
         "marl_num_envs": 2048,
         "marl_updates": 220,
         "nashconv_br_updates": 80,

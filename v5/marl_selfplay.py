@@ -26,7 +26,11 @@ from config import (
     PolicyIntervention,
     no_intervention,
     initial_state_2026_q4,
+    initial_state_2022_q4,
     params_from_vector,
+    BEHAVIOR_PRIOR_KL_START,
+    BEHAVIOR_PRIOR_KL_END,
+    MARL_HISTORICAL_EPISODE_EVERY,
 )
 from sfc_physics import (
     OBS_DIM,
@@ -34,6 +38,7 @@ from sfc_physics import (
     step_quarter,
     build_agent_observations,
     compute_agent_rewards,
+    qre_heuristic_logits,
 )
 
 
@@ -127,6 +132,7 @@ class RolloutBatch(NamedTuple):
     rewards: jnp.ndarray
     dones: jnp.ndarray
     last_values: jnp.ndarray  # Terminal-step bootstrap V(s_T) for M4 time-limit truncation fix!
+    prior_logits: jnp.ndarray  # v5.4: (T, envs, agents, actions) QRE-heuristic behaviour-prior logits
 
 
 POPULATION_ARCHETYPES: Tuple[Tuple[str, Tuple[float, float, float, float, float]], ...] = (
@@ -353,7 +359,7 @@ def evaluate_nashconv_guard(
 _BASE_PPO_OPT = optax.chain(optax.clip_by_global_norm(0.5), optax.scale_by_adam(eps=1e-5))
 
 
-@functools.partial(jax.jit, static_argnames=("horizon_quarters", "num_envs"))
+@functools.partial(jax.jit, static_argnames=("horizon_quarters", "num_envs", "historical_mode"))
 def _collect_marl_rollouts_jit(
     params_net: ActorCriticParams,
     posterior_particles: jnp.ndarray,
@@ -363,6 +369,7 @@ def _collect_marl_rollouts_jit(
     roll_key: jax.Array,
     horizon_quarters: int,
     num_envs: int,
+    historical_mode: bool = False,
 ):
     """Module-level JIT rollout collector with Stage-1 initial-state sampling (H1) & Q40 V(s_T) bootstrap (M4)!"""
     n_post = posterior_particles.shape[0]
@@ -383,8 +390,13 @@ def _collect_marl_rollouts_jit(
             lambda o, k: sample_marl_actions(params_net, o, k, temperature=EVAL_ACTION_TEMP)
         )(obs, jax.random.split(k_act, num_envs))
 
+        # Behaviour-prior logits of the Stage-1 QRE heuristic at the same states (v5.4)
+        prior = jax.vmap(qre_heuristic_logits)(states, env_params)
+
         next_states = jax.vmap(
-            lambda st, ac, pr, k: step_quarter(st, ac, pr, k, soft_jumps=False, intervention=intervention)
+            lambda st, ac, pr, k: step_quarter(
+                st, ac, pr, k, soft_jumps=False, intervention=intervention, historical_mode=historical_mode
+            )
         )(states, actions, env_params, jax.random.split(k_env, num_envs))
 
         rewards = 0.25 * jax.vmap(lambda s1, s2, a, pr: compute_agent_rewards(s1, s2, a, pr, archetype_w))(
@@ -392,9 +404,9 @@ def _collect_marl_rollouts_jit(
         )
         # Time-limit truncation (NOT universe-ending terminal state): dones stay 0.0 and GAE bootstraps V(s_T)!
         dones = jnp.zeros((num_envs,), dtype=jnp.float32)
-        return next_states, (obs, actions, log_probs, values, rewards, dones)
+        return next_states, (obs, actions, log_probs, values, rewards, dones, prior)
 
-    final_states, (obs_t, act_t, lp_t, val_t, rew_t, done_t) = jax.lax.scan(
+    final_states, (obs_t, act_t, lp_t, val_t, rew_t, done_t, prior_t) = jax.lax.scan(
         scan_step, init_states, step_keys
     )
     final_obs = jax.vmap(lambda st, pr, k: build_agent_observations(st, pr, k, intervention))(
@@ -410,6 +422,7 @@ def _collect_marl_rollouts_jit(
             rewards=rew_t,
             dones=done_t,
             last_values=last_values,
+            prior_logits=prior_t,
         ),
         final_states,
     )
@@ -429,6 +442,7 @@ def _ppo_update_jit(
     clip_eps: float,
     ppo_epochs: int,
     num_minibatches: int,
+    prior_kl_coef: jnp.ndarray = 0.0,
 ):
     """Module-level JIT PPO update with proper time-limit bootstrap `V(s_T) = batch.last_values` (M4)!"""
     T = batch.rewards.shape[0]
@@ -455,6 +469,7 @@ def _ppo_update_jit(
     flat_lp = batch.log_probs.reshape((N, NUM_AGENTS))
     flat_adv = advantages.reshape((N, NUM_AGENTS))
     flat_ret = returns.reshape((N, NUM_AGENTS))
+    flat_prior_lp = jax.nn.log_softmax(batch.prior_logits.reshape((N, NUM_AGENTS, NUM_ACTIONS)), axis=-1)
 
     flat_adv = (flat_adv - jnp.mean(flat_adv, axis=0, keepdims=True)) / (jnp.std(flat_adv, axis=0, keepdims=True) + 1e-6)
     mb_size = N // num_minibatches
@@ -466,8 +481,8 @@ def _ppo_update_jit(
 
         def mb_body(c_inner, idx):
             pn, os_ = c_inner
-            b_obs, b_act, b_old_lp, b_adv, b_ret = (
-                flat_obs[idx], flat_act[idx], flat_lp[idx], flat_adv[idx], flat_ret[idx]
+            b_obs, b_act, b_old_lp, b_adv, b_ret, b_prior_lp = (
+                flat_obs[idx], flat_act[idx], flat_lp[idx], flat_adv[idx], flat_ret[idx], flat_prior_lp[idx]
             )
 
             def loss_fn(net):
@@ -482,7 +497,10 @@ def _ppo_update_jit(
                 v_loss = jnp.mean(optax.huber_loss(vals, b_ret, delta=2.0))
                 entropy = -jnp.mean(jnp.sum(probs_all * log_probs_all, axis=-1))
                 approx_kl = jnp.mean((ratio - 1.0) - log_ratio)
-                return pg_loss + 0.5 * v_loss - ent_coef * entropy, (pg_loss, v_loss, entropy, approx_kl)
+                # v5.4 behaviour prior: KL(pi || pi_heuristic), averaged over agents and samples
+                prior_kl = jnp.mean(jnp.sum(probs_all * (log_probs_all - b_prior_lp), axis=-1))
+                total = pg_loss + 0.5 * v_loss - ent_coef * entropy + prior_kl_coef * prior_kl
+                return total, (pg_loss, v_loss, entropy, approx_kl, prior_kl)
 
             (_, aux), grads = jax.value_and_grad(loss_fn, has_aux=True)(pn)
             grads = jax.tree.map(lambda g: jnp.nan_to_num(g, nan=0.0, posinf=0.0, neginf=0.0), grads)
@@ -495,9 +513,9 @@ def _ppo_update_jit(
         return (p_net, o_st), jax.tree.map(jnp.mean, aux_mbs)
 
     (params_net, opt_st), aux_eps = jax.lax.scan(epoch_body, (params_net, opt_st), jax.random.split(upd_key, ppo_epochs))
-    pg_l, v_l, ent_l, kl_l = jax.tree.map(lambda x: jnp.mean(x), aux_eps)
+    pg_l, v_l, ent_l, kl_l, prior_kl_l = jax.tree.map(lambda x: jnp.mean(x), aux_eps)
     mean_ep_ret = jnp.mean(jnp.sum(batch.rewards, axis=0), axis=0)
-    return params_net, opt_st, (pg_l, v_l, ent_l, kl_l, mean_ep_ret)
+    return params_net, opt_st, (pg_l, v_l, ent_l, kl_l, mean_ep_ret, prior_kl_l)
 
 
 def train_single_population_seed(
@@ -522,11 +540,25 @@ def train_single_population_seed(
     nashconv_br_updates: int = 45,
     nashconv_num_envs: int = 512,
     init_state_pool: MacroState | None = None,
+    prior_kl_start: float = BEHAVIOR_PRIOR_KL_START,
+    prior_kl_end: float = BEHAVIOR_PRIOR_KL_END,
+    historical_every: int = MARL_HISTORICAL_EPISODE_EVERY,
 ) -> Tuple[ActorCriticParams, Dict]:
+    """
+    Train one 7-agent IPPO team for one behaviour archetype.
+
+    v5.4 additions:
+    - Behaviour prior: PPO loss adds coef * KL(pi || pi_QRE_heuristic), annealed prior_kl_start -> prior_kl_end.
+    - Historical episodes: every `historical_every` updates (0 = off), an extra PPO update is run on
+      Q4-2022 -> Q4-2026 episodes (historical_mode=True) so the agents are trained in the regime they are
+      later checked against by the Stage 2B continuity diagnostic.
+    """
     if intervention is None:
         intervention = no_intervention()
     if init_state_pool is None:
         init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
+    hist_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2022_q4())
+    hist_envs = max(num_minibatches, (num_envs // 4) // num_minibatches * num_minibatches)
 
     key = jax.random.PRNGKey(seed)
     k_net, k_train = jax.random.split(key, 2)
@@ -543,15 +575,27 @@ def train_single_population_seed(
         frac = u / max(1, num_updates - 1)
         ent_c = jnp.asarray(ent_coef_start + frac * (ent_coef_end - ent_coef_start), dtype=jnp.float32)
         lr_now = jnp.asarray(lr * (1.0 - 0.75 * frac), dtype=jnp.float32)
+        kl_c = jnp.asarray(prior_kl_start + frac * (prior_kl_end - prior_kl_start), dtype=jnp.float32)
         batch, _ = _collect_marl_rollouts_jit(
             team_params, posterior_particles, archetype_w, intervention, init_state_pool, k_roll,
             horizon_quarters=horizon_quarters, num_envs=num_envs,
         )
-        team_params, opt_state, (pg_l, v_l, ent_l, kl_l, mean_ret) = _ppo_update_jit(
+        team_params, opt_state, (pg_l, v_l, ent_l, kl_l, mean_ret, prior_kl_l) = _ppo_update_jit(
             team_params, opt_state, batch, ent_c, lr_now, k_upd,
             num_envs=num_envs, gamma=gamma, gae_lambda=gae_lambda, clip_eps=clip_eps,
-            ppo_epochs=ppo_epochs, num_minibatches=num_minibatches,
+            ppo_epochs=ppo_epochs, num_minibatches=num_minibatches, prior_kl_coef=kl_c,
         )
+        if historical_every > 0 and u % historical_every == 0:
+            k_hr, k_hu = jax.random.split(jax.random.fold_in(k_upd, 17))
+            h_batch, _ = _collect_marl_rollouts_jit(
+                team_params, posterior_particles, archetype_w, intervention, hist_pool, k_hr,
+                horizon_quarters=16, num_envs=hist_envs, historical_mode=True,
+            )
+            team_params, opt_state, _ = _ppo_update_jit(
+                team_params, opt_state, h_batch, ent_c, lr_now, k_hu,
+                num_envs=hist_envs, gamma=gamma, gae_lambda=gae_lambda, clip_eps=clip_eps,
+                ppo_epochs=ppo_epochs, num_minibatches=num_minibatches, prior_kl_coef=kl_c,
+            )
         if u == 0 or (u + 1) % max(1, num_updates // 5) == 0 or u == num_updates - 1:
             metrics_history.append({
                 "update": u + 1,
@@ -559,6 +603,8 @@ def train_single_population_seed(
                 "v_loss": round(float(v_l), 4),
                 "entropy": round(float(ent_l), 4),
                 "approx_kl": round(float(kl_l), 5),
+                "behavior_prior_kl": round(float(prior_kl_l), 5),
+                "behavior_prior_coef": round(float(kl_c), 4),
                 "mean_agent_returns": [round(float(x), 3) for x in jax.device_get(mean_ret)],
             })
 
@@ -593,6 +639,7 @@ def train_single_population_seed(
         "archetype_weights": list(arch_tuple),
         "final_entropy": metrics_history[-1]["entropy"],
         "final_approx_kl": metrics_history[-1]["approx_kl"],
+        "final_behavior_prior_kl": metrics_history[-1]["behavior_prior_kl"],
         "nashconv_guard": nashconv_report,
         "action_mix": action_mix,
         "training_curve": metrics_history,
@@ -609,14 +656,21 @@ def train_marl_population(
     nashconv_num_envs: int = 1024,
     base_seed: int = 1000,
     init_state_pool: MacroState | None = None,
+    seeds_per_archetype: int = 1,
 ) -> Tuple[ActorCriticParams, List[Dict]]:
+    """
+    Train `num_seeds` behaviour archetypes x `seeds_per_archetype` independent training seeds.
+    Population member i has archetype `i % num_seeds` and replicate `i // num_seeds`
+    (see `population_archetype_index`). v5.4: >1 seed per archetype lets counterfactual CIs separate
+    training noise from archetype differences.
+    """
     pop_list = []
     logs = []
-    for s_idx in range(num_seeds):
+    for s_idx in range(num_seeds * max(1, seeds_per_archetype)):
         tp, log = train_single_population_seed(
             posterior_particles=posterior_particles,
             seed=base_seed + s_idx * 101,
-            archetype_idx=s_idx,
+            archetype_idx=s_idx % num_seeds,
             horizon_quarters=horizon_quarters,
             num_envs=num_envs,
             num_updates=num_updates,
@@ -625,6 +679,9 @@ def train_marl_population(
             nashconv_num_envs=nashconv_num_envs,
             init_state_pool=init_state_pool,
         )
+        log["population_index"] = s_idx
+        log["archetype_idx"] = s_idx % num_seeds
+        log["replicate"] = s_idx // num_seeds
         pop_list.append(tp)
         logs.append(log)
 
@@ -641,15 +698,17 @@ def finetune_population_under_intervention(
     finetune_updates: int = 30,
     base_seed: int = 7000,
     init_state_pool: MacroState | None = None,
+    n_archetypes: int | None = None,
 ) -> ActorCriticParams:
     n_pop = jax.tree.leaves(base_population)[0].shape[0]
+    n_arch = n_pop if n_archetypes is None else int(n_archetypes)
     adapted_list = []
     for s_idx in range(n_pop):
         init_tp = jax.tree.map(lambda arr: arr[s_idx], base_population)
         tp_adapted, _ = train_single_population_seed(
             posterior_particles=posterior_particles,
             seed=base_seed + s_idx * 73,
-            archetype_idx=s_idx,
+            archetype_idx=s_idx % n_arch,
             horizon_quarters=horizon_quarters,
             num_envs=num_envs,
             num_updates=finetune_updates,
@@ -659,7 +718,18 @@ def finetune_population_under_intervention(
             init_team=init_tp,
             intervention=intervention,
             run_nashconv=False,
+            # Fine-tuning starts from trained policies: hold the prior at its end value (no re-anchoring)
+            # and skip extra historical episodes, so the matched control and treated arms differ only by
+            # the intervention.
+            prior_kl_start=BEHAVIOR_PRIOR_KL_END,
+            prior_kl_end=BEHAVIOR_PRIOR_KL_END,
+            historical_every=0,
             init_state_pool=init_state_pool,
         )
         adapted_list.append(tp_adapted)
     return jax.tree.map(lambda *xs: jnp.stack(xs, axis=0), *adapted_list)
+
+
+def population_archetype_index(n_pop: int, n_archetypes: int) -> List[int]:
+    """Archetype index of each population member (layout: member i -> archetype i % n_archetypes)."""
+    return [i % max(1, n_archetypes) for i in range(n_pop)]

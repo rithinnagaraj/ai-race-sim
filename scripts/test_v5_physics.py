@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Behavioral & Stock-Flow Invariant Test Suite for AI Race v5.3 (Addresses M7).
+Behavioral & Stock-Flow Invariant Test Suite for AI Race v5.3+ (single-step behavioural checks; see v5/tests for the v5.4 pytest suite).
 
 Tests actual numerical dynamics (not string matching):
   1. Historical CSV provenance loading (C3)
@@ -129,13 +129,17 @@ def test_5_taiwan_no_double_count() -> None:
 def test_6_catastrophe_has_real_consequences() -> None:
     p = baseline_params()
     s_ok = initial_state_2026_q4()
-    s_cat = s_ok._replace(catastrophic_failure=jnp.asarray(1.0, dtype=jnp.float32))
+    # v5.4: economic disruption runs through the decaying `catastrophe_shock` (1.0 at the trigger quarter)
+    s_cat = s_ok._replace(
+        catastrophic_failure=jnp.asarray(1.0, dtype=jnp.float32),
+        catastrophe_shock=jnp.asarray(1.0, dtype=jnp.float32),
+    )
     acts = jnp.asarray([0, 1, 1, 0, 1, 0, 1], dtype=jnp.int32)
     n_ok = step_quarter(s_ok, acts, p, jax.random.PRNGKey(6), soft_jumps=False, historical_mode=True)
     n_cat = step_quarter(s_cat, acts, p, jax.random.PRNGKey(6), soft_jumps=False, historical_mode=True)
     assert float(n_cat.gdp_ai_lift_pct) < float(n_ok.gdp_ai_lift_pct) - 0.5
     assert float(n_cat.ai_revenue_annual) < float(n_ok.ai_revenue_annual) - 20.0
-    assert float(n_cat.capex_annual) < float(n_ok.capex_annual) - 100.0
+    assert float(n_cat.capex_annual) < float(n_ok.capex_annual) - 50.0  # v5.4: transient capex pullback is -10%/qtr at peak shock (was -28%)
     assert float(n_cat.credit_spread_bps) > float(n_ok.credit_spread_bps) + 100.0
     assert float(jnp.mean(n_cat.cap_us_closed)) < float(jnp.mean(n_ok.cap_us_closed))
     print("[PASS] 6. catastrophic_failure causes real GDP, revenue, capex, spread & training moratorium shocks")

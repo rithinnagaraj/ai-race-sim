@@ -109,12 +109,36 @@ def _seed_clustered_bootstrap_ci90(
     n_pop: int,
     rng: np.random.Generator,
     n_boot: int = 500,
+    n_archetypes: int | None = None,
 ) -> Tuple[float, float, float]:
     """
-    Two-level cluster bootstrap across MARL seeds (H3): resamples both the `n_pop` MARL training seeds
-    and rollouts within each seed so 90% CIs capture policy-training variance, not just rollout noise!
+    Cluster bootstrap over MARL population members plus within-member rollout SE.
+
+    v5.4: when the population holds >1 independent training seed per archetype
+    (member i -> archetype i % n_archetypes), seeds are resampled WITHIN each archetype and archetype
+    means are averaged with fixed equal weights. The CI then reflects training-seed noise and rollout
+    noise, not differences between behaviour archetypes (which are a modelling choice, reported
+    separately). With one seed per archetype this falls back to resampling members, as in v5.3, and
+    the CI mixes archetype differences with training noise.
     """
     ate = float(np.mean(diffs))
+    n_arch = n_pop if n_archetypes is None else int(n_archetypes)
+    if n_pop > n_arch >= 1:
+        groups = [diffs[pop_idx_np == m] for m in range(n_pop)]
+        means = np.asarray([float(np.mean(g)) if g.size > 0 else ate for g in groups], dtype=np.float64)
+        ses = np.asarray(
+            [float(np.std(g, ddof=1) / np.sqrt(max(1, g.size))) if g.size > 1 else 0.0 for g in groups],
+            dtype=np.float64,
+        )
+        members_by_arch = [np.arange(a, n_pop, n_arch) for a in range(n_arch)]
+        boot_means = np.empty(n_boot, dtype=np.float64)
+        for b in range(n_boot):
+            arch_vals = []
+            for mem in members_by_arch:
+                draw = rng.choice(mem, size=mem.size, replace=True)
+                arch_vals.append(float(np.mean(means[draw] + rng.normal(0.0, 1.0, size=mem.size) * ses[draw])))
+            boot_means[b] = float(np.mean(arch_vals))
+        return ate, float(np.percentile(boot_means, 5)), float(np.percentile(boot_means, 95))
     if n_pop <= 1:
         n = diffs.shape[0]
         idx = rng.integers(0, n, size=(n_boot, n))
@@ -144,6 +168,7 @@ def run_equilibrium_do_counterfactuals(
     eval_rollouts: int = 2048,
     seed: int = 8800,
     init_state_pool: MacroState | None = None,
+    n_archetypes: int | None = None,
 ) -> Dict:
     """
     Evaluate all 4 structural `do()` policy interventions against a matched fine-tuned control
@@ -181,6 +206,7 @@ def run_equilibrium_do_counterfactuals(
         finetune_updates=finetune_updates,
         base_seed=seed + 500,
         init_state_pool=init_state_pool,
+        n_archetypes=n_archetypes,
     )
     ctrl_mat = np.asarray(jax.device_get(eval_jit(control_adapted_pop, no_iv, no_iv)), dtype=np.float64)
 
@@ -210,6 +236,7 @@ def run_equilibrium_do_counterfactuals(
             finetune_updates=finetune_updates,
             base_seed=seed + 1000 + i_idx * 311,
             init_state_pool=init_state_pool,
+            n_archetypes=n_archetypes,
         )
         eq_mat = np.asarray(jax.device_get(eval_jit(adapted_pop, interv, interv)), dtype=np.float64)
 
@@ -217,7 +244,9 @@ def run_equilibrium_do_counterfactuals(
         for j, mname in enumerate(CF_METRIC_NAMES):
             eq_diff = eq_mat[:, j] - ctrl_mat[:, j]
             naive_diff = naive_mat[:, j] - ctrl_mat[:, j]
-            ate, lo90, hi90 = _seed_clustered_bootstrap_ci90(eq_diff, pop_idx_np, n_pop, rng, n_boot=500)
+            ate, lo90, hi90 = _seed_clustered_bootstrap_ci90(
+                eq_diff, pop_idx_np, n_pop, rng, n_boot=500, n_archetypes=n_archetypes
+            )
             naive_ate = float(np.mean(naive_diff))
             p_drift = abs(float(placebo_drift[mname]))
             ci_sig = bool((lo90 > 0.0) or (hi90 < 0.0))

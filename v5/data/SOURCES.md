@@ -2,6 +2,9 @@
 
 `v5/data/historical_2022_2026.csv` contains 16 quarterly anchor observations (`2023-Q1` through `2026-Q4`) used in Stage 1A SMC calibration and Stage 1B in-model parameter-sensitivity checks.
 
+> [!WARNING]
+> **Citation status (v5.4):** The values in `historical_2022_2026.csv` are the author's quarterly estimates. They are identical to the series previously hard-coded in `config.py` and **do not yet carry per-value citations**. The table below describes the intended measurement basis for each column, not the provenance of each number. Before publication, every quarter should be replaced or confirmed from a cited filing or report (e.g. 10-Q capex lines, Epoch AI data-centre power data, IEA / LBNL data-centre electricity), with the source URL recorded per row.
+
 > [!IMPORTANT]
 > **Epistemic Disclosure:** Several 2025–2026 quarterly values are quarterly interpolations from semi-annual / annual public disclosures, and three columns (`us_code_math`, `hbm_adequacy`, `us_open_gap`) are **model-scale proxy indices** rather than raw market filings. In addition, structural equations in `sfc_physics.py` were developed with knowledge of 2022–2026 empirical trends; therefore Stage 1B is framed strictly as an **in-model parameter-only temporal holdout**, not an untouched out-of-sample forecast backtest.
 

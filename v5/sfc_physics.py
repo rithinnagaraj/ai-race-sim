@@ -32,6 +32,8 @@ from config import (
     Params,
     PolicyIntervention,
     no_intervention,
+    MODEL_SWITCHES,
+    CATASTROPHE_SHOCK_DECAY,
 )
 
 CAP_WEIGHTS = jnp.asarray([0.22, 0.24, 0.24, 0.12, 0.18], dtype=jnp.float32)
@@ -154,7 +156,7 @@ def step_quarter(
         + 0.0022 * (s.gdp_ai_lift_pct - 0.45)
         - 0.009 * micro_def_in
         - 0.012 * s.taiwan_trade_shock
-        - 0.022 * s.catastrophic_failure,
+        - 0.022 * s.catastrophe_shock,
         -0.075,
         0.045,
     )
@@ -236,7 +238,7 @@ def step_quarter(
         + 0.32 * micro_def_in
         + 0.16 * a_fin[3] * lev_gate
         + 0.14 * s.taiwan_trade_shock * lev_gate
-        + 0.22 * s.catastrophic_failure
+        + 0.22 * s.catastrophe_shock
         - 0.10 * a_mid[1]
     )
     # Smooth logistic sigmoid centered at 0.19 (width 0.032)
@@ -346,19 +348,19 @@ def step_quarter(
         - 0.25 * refinancing_cliff_stress
         - 0.30 * taiwan_trade_shock
         - 0.18 * a_fin[3]
-        - 0.55 * s.catastrophic_failure,
+        - 0.55 * s.catastrophe_shock,
         0.15,
         1.0,
     )
     gw_completed = jnp.maximum(0.0, s.gw_pipeline[0] * permitting_yield * exec_completion_mult + btm_or_moratorium_gw)
     # Realistic quarterly DC retirement/decommissioning (~1.4%/yr normal + mothballing under busts/catastrophe)
-    gw_retired = (0.0035 + 0.012 * fin_jump + 0.025 * s.catastrophic_failure) * s.gw_energized
+    gw_retired = (0.0035 + 0.012 * fin_jump + 0.025 * s.catastrophe_shock) * s.gw_energized
     gw_energized = jnp.maximum(15.0, s.gw_energized + gw_completed - gw_retired)
 
     # Strictly driven by realized `capex_annual` (no separate `capex_action_mult` distortion & 0.0 GW floor!)
     new_gw_commit = jnp.clip(
         (s.capex_annual / 105.0)
-        * (1.0 - 0.40 * fin_jump - 0.25 * refinancing_cliff_stress - 0.65 * s.catastrophic_failure),
+        * (1.0 - 0.40 * fin_jump - 0.25 * refinancing_cliff_stress - 0.65 * s.catastrophe_shock),
         0.0,
         20.0,
     )
@@ -407,7 +409,7 @@ def step_quarter(
         * emergency_fab
         * subsidy_mult
         * (1.0 + 0.25 * a_mid[0])
-        * (1.0 - 0.50 * s.catastrophic_failure),
+        * (1.0 - 0.50 * s.catastrophe_shock),
         0.0,
         0.10,
     )
@@ -430,7 +432,7 @@ def step_quarter(
         + 110.0 * a_fin[3]  # Declaring a credit freeze signals borrower distress to bond markets
         + 240.0 * fin_jump
         + 210.0 * taiwan_jump
-        + 420.0 * s.catastrophic_failure
+        + 420.0 * s.catastrophe_shock
         + 1350.0 * jnp.maximum(0.0, -macro_gap)
         + 210.0 * micro_def_in,
         78.0,
@@ -452,7 +454,8 @@ def step_quarter(
         - 0.13 * fin_jump
         - 0.11 * refinancing_cliff_stress
         - 0.12 * taiwan_jump
-        - 0.28 * s.catastrophic_failure
+        # Transient post-catastrophe pullback (decays with catastrophe_shock; cumulative ~-60% at decay 0.88).
+        - 0.10 * s.catastrophe_shock
         + 0.022 * a_mid[1]
         + 0.022 * jnp.clip(d["roi_coverage"] - 1.0, 0.0, 1.0)
         - 0.22 * jnp.maximum(0.0, nominal_rate_now - 0.060)
@@ -491,7 +494,10 @@ def step_quarter(
         jnp.maximum(0.0, d["hyperscaler_net_fcf"]) * dt * 0.35
         + (0.16 * fin_jump + 0.06 * refinancing_cliff_stress) * s.ai_debt_stock
     )
-    ai_debt = jnp.clip(s.ai_debt_stock + 1.00 * q_fcf_gap - debt_repay, 20.0, 4000.0)
+    # v5.4: lower bound is 0 (debt cannot be negative) instead of a $20B floor that created money.
+    # Repayment is capped at the outstanding stock so the flow identity holds exactly.
+    debt_repay = jnp.minimum(debt_repay, s.ai_debt_stock + q_fcf_gap)
+    ai_debt = jnp.clip(s.ai_debt_stock + q_fcf_gap - debt_repay, 0.0, 4000.0)
 
     # Capex-linked vendor/SPV circular financing (smoothly builds $30B -> ~$260B across 2023-2026!)
     circ_build = (0.08 * (capex_annual / 650.0) * s.circular_financing_stock + 12.0 * (capex_annual / 500.0)) * a_fin[0]
@@ -552,7 +558,9 @@ def step_quarter(
     total_fleet = jnp.sum(gpu_vintages)
     raw_target_rev = (
         (dev_consumer_rev + enterprise_rev) * price_rev_factor * monetization_margin + phys_rev
-    ) * (1.0 + 2.8 * macro_gap) * (1.0 - 0.22 * taiwan_trade_shock) * (1.0 - 0.10 * refinancing_cliff_stress) * (1.0 - 0.10 * a_fin[3]) * (1.0 - 0.45 * s.catastrophic_failure)
+    ) * (1.0 + 2.8 * macro_gap) * (1.0 - 0.22 * taiwan_trade_shock) * (1.0 - 0.10 * refinancing_cliff_stress) * (1.0 - 0.45 * s.catastrophe_shock)
+    # v5.4: removed the v5.3 `(1 - 0.10 * a_fin[3])` revenue hit. A hyperscaler deleveraging does not
+    # directly cut what customers pay; the freeze already acts through lower capex -> fleet -> serving cap.
     # Smooth CES serving-capacity ceiling (~78% utilization at Q4 2026): slashing capex genuinely caps cloud AI revenue!
     serving_cap_rev = (
         3.9
@@ -608,6 +616,8 @@ def step_quarter(
 
     # Discrete algorithmic paradigm-jump hazard (active strictly post-2026!)
     jump_q_haz = p.paradigm_jump_hazard * dt * post_2026_branch * (0.75 + 0.35 * a_us[0] + 0.25 * a_open[0])
+    if not MODEL_SWITCHES["paradigm_jumps"]:  # ablation switch (v5.4)
+        jump_q_haz = jnp.zeros_like(jump_q_haz)
     p_pjump = 1.0 - jnp.exp(-jnp.maximum(0.0, jump_q_haz))
     if soft_jumps:
         pjump_event = p_pjump
@@ -617,7 +627,10 @@ def step_quarter(
 
     effective_ceiling = p.paradigm_ceiling + 1.25 * paradigm_jumps
     ceiling_brake = 0.05 + 0.95 * jax.nn.sigmoid((effective_ceiling - d["us_mean"]) * 2.2)
-    effective_ceiling_brake = jnp.where(s.rsi_activated > 0.5, jnp.maximum(0.50, ceiling_brake), ceiling_brake)
+    if MODEL_SWITCHES["rsi_ceiling_floor"]:
+        effective_ceiling_brake = jnp.where(s.rsi_activated > 0.5, jnp.maximum(0.50, ceiling_brake), ceiling_brake)
+    else:  # ablation switch (v5.4): RSI no longer bypasses the paradigm ceiling
+        effective_ceiling_brake = ceiling_brake
 
     rd_excess = jnp.maximum(0.0, s.cap_us_closed[CAP_AI_RD] - 3.2)
     rd_mult = 1.0 + 0.42 * p.rlvr_to_rd_generalization * rd_excess * effective_ceiling_brake
@@ -642,8 +655,10 @@ def step_quarter(
         * (1.0 - 0.28 * intervention.compute_licensing_cap)
         # Binding pre-deployment safety eval gate imposes BOTH fixed red-teaming/audit lag & conditional alignment hold!
         * (1.0 - 0.14 * intervention.safety_eval_gate_level * (0.45 + 0.55 * (1.0 - s.alignment_assurance)))
-        # Post-catastrophe emergency global frontier training moratorium (-72%)!
-        * (1.0 - 0.72 * s.catastrophic_failure)
+        # Post-catastrophe emergency frontier training moratorium: -72% at the shock peak, decaying,
+        # plus a persistent -15% from lasting oversight once a catastrophe has ever occurred.
+        * (1.0 - 0.72 * s.catastrophe_shock)
+        * (1.0 - 0.15 * s.catastrophic_failure)
     )
     tech_noise = jnp.clip(1.0 + sample_student_t4(keys[5]) * 0.22, 0.12, 1.90)
 
@@ -655,6 +670,8 @@ def step_quarter(
     rsi_boost = 1.0 + rsi_activated * 0.36 * p.rlvr_to_rd_generalization * jnp.clip(
         s.cap_us_closed[CAP_AI_RD] - 4.0, 0.0, 2.5
     )
+    if not MODEL_SWITCHES["rsi_boost"]:  # ablation switch (v5.4)
+        rsi_boost = jnp.ones_like(rsi_boost)
 
     # Zero double-counting: `us_compute_avail` already enters `curr_net_train` above (not multiplied a second time here!)
     base_drive = scale_delta * lab_effort * gov_throttle * tech_noise * rsi_boost * effective_ceiling_brake
@@ -823,7 +840,11 @@ def step_quarter(
         cat_trig = p_cat_total
     else:
         cat_trig = (jax.random.uniform(keys[7], dtype=jnp.float32) < p_cat_total).astype(jnp.float32)
+    # `catastrophic_failure` is an absorbing "has it ever happened" flag (used for counting and a small
+    # permanent governance shift). Economic / training disruption runs through `catastrophe_shock`, which
+    # jumps to 1 on a trigger and decays geometrically (CATASTROPHE_SHOCK_DECAY; set 1.0 for permanent).
     catastrophic_failure = jnp.clip(s.catastrophic_failure + cat_trig, 0.0, 1.0)
+    catastrophe_shock = jnp.clip(CATASTROPHE_SHOCK_DECAY * s.catastrophe_shock + cat_trig, 0.0, 1.0)
 
     # Calibrated Velocity-Coupled Labor Displacement (hits ~3.5% Q16, ~10-18% 10yr baseline, NEVER pins at 45%!)
     adopt_velocity = jnp.maximum(0.0, enterprise_adoption - s.enterprise_adoption)
@@ -878,7 +899,7 @@ def step_quarter(
         - gdp_credit_drag
         - gdp_energy_drag_pct
         - gdp_taiwan_drag_pct
-        - 3.20 * catastrophic_failure
+        - 3.20 * catastrophe_shock
         - 0.55 * jnp.maximum(0.0, s.public_backlash - 0.65)
     )
     gdp_lift = jnp.clip(0.75 * s.gdp_ai_lift_pct + 0.25 * target_gdp_lift, -4.5, 6.2)
@@ -888,7 +909,7 @@ def step_quarter(
         + 2.05 * displacement_rate
         + 0.68 * jnp.maximum(0.0, elec_price - 1.05)
         + 0.14 * jnp.minimum(3.0, major_incidents)
-        + 0.45 * catastrophic_failure
+        + 0.45 * catastrophe_shock
         + 0.45 * jnp.maximum(0.0, next_micro_gini - 0.24)
         - 0.08 * a_mid[2]
         - 0.14 * jnp.maximum(0.0, gdp_lift - 0.8),
@@ -902,7 +923,9 @@ def step_quarter(
         - 0.26 * us_political_stance
         + 0.32 * public_backlash
         + 0.14 * jnp.minimum(3.0, major_incidents)
-        + 0.45 * catastrophic_failure
+        # Acute tightening decays with the shock; a smaller institutional shift persists permanently.
+        + 0.25 * catastrophe_shock
+        + 0.20 * catastrophic_failure
         + 0.18 * a_gov[2]
         + 0.26 * a_gov[3]
         - 0.20 * a_gov[0]
@@ -1031,6 +1054,7 @@ def step_quarter(
         rsi_activated=rsi_activated,
         broad_agi_activated=broad_agi_activated,
         catastrophic_failure=catastrophic_failure,
+        catastrophe_shock=catastrophe_shock,
         micro_default_rate=next_micro_def,
         micro_gini_labor_stress=next_micro_gini,
     )
@@ -1124,8 +1148,8 @@ def compute_agent_rewards(
     archetype_w: jnp.ndarray | None = None,
 ) -> jnp.ndarray:
     """
-    Pure state-transition rewards for all 7 strategic actors (except one explicitly documented
-    domestic political-alignment preference in `r_gov` tied to `us_political_stance`).
+    Rewards for all 7 strategic actors as functions of (prev_state, next_state) only (v5.4: the last
+    action-conditional terms in `r_gov` were replaced by a state-based political-alignment cost).
     """
     if archetype_w is None:
         w_race, w_safe, w_fomo, w_hawk, w_pop = 1.0, 1.0, 1.0, 1.0, 1.0
@@ -1186,13 +1210,16 @@ def compute_agent_rewards(
         - 4.0 * new_cat
     )
 
-    # US regulator reward (includes one explicit institutional political-stance preference term for a_gov[0]/[3])
+    # US regulator reward. v5.4: the v5.3 action-conditional political terms (a_gov[0] / a_gov[3]) are
+    # replaced by a state-based political-alignment cost: the regulator is penalised when realised
+    # governance bindingness drifts from the level its electorate's stance prefers
+    # (pro-acceleration stance > 0 prefers lighter regulation). Rewards are now functions of states only.
     gov_safe_scale = 0.55 + 0.45 * w_safe
+    preferred_bindingness = jnp.clip(0.35 - 0.30 * next_s.us_political_stance, 0.05, 0.95)
     r_gov = (
         0.38 * (2.0 - w_pop) * next_s.gdp_ai_lift_pct * 0.45
         + 0.45 * w_hawk * jnp.clip(d["us_china_gap"], -1.0, 1.5)
-        + 0.12 * next_s.us_political_stance * ((actions[4] == 0).astype(jnp.float32))
-        - 0.16 * jnp.maximum(0.0, next_s.us_political_stance) * ((actions[4] == 3).astype(jnp.float32))
+        - 0.30 * jnp.abs(next_s.governance_bindingness - preferred_bindingness)
         - 0.70 * w_pop * next_s.public_backlash
         - 0.25 * jnp.maximum(0.0, next_s.inflation_rate - 0.032) * 15.0
         - 0.95 * w_safe * new_inc
@@ -1225,8 +1252,18 @@ def compute_agent_rewards(
 
 
 def qre_heuristic_policy(s: MacroState, p: Params, key: jax.Array) -> jnp.ndarray:
-    d = compute_diagnostics(s, p)
+    """Sample actions from the QRE heuristic (the behaviour model Stage 1 is calibrated under)."""
     keys = jax.random.split(key, NUM_AGENTS)
+    logits = qre_heuristic_logits(s, p)
+    return jax.vmap(jax.random.categorical)(keys, logits).astype(jnp.int32)
+
+
+def qre_heuristic_logits(s: MacroState, p: Params) -> jnp.ndarray:
+    """
+    (NUM_AGENTS, NUM_ACTIONS) logits of the QRE heuristic policy. v5.4: exposed separately so MARL
+    training can use it as a KL behaviour prior (see BEHAVIOR_PRIOR_KL_* in config.py).
+    """
+    d = compute_diagnostics(s, p)
 
     u0 = jnp.asarray([
         0.55 + 0.80 * jnp.maximum(0.0, 0.45 - d["us_china_gap"]) - 0.50 * s.governance_bindingness,
@@ -1278,5 +1315,4 @@ def qre_heuristic_policy(s: MacroState, p: Params, key: jax.Array) -> jnp.ndarra
         0.15 + 0.80 * jnp.minimum(2.0, s.major_incidents) + 0.55 * s.rsi_activated,
     ], dtype=jnp.float32) * 2.1
 
-    logits = jnp.stack([u0, u1, u2, u3, u4, u5, u6], axis=0)
-    return jax.vmap(jax.random.categorical)(keys, logits).astype(jnp.int32)
+    return jnp.stack([u0, u1, u2, u3, u4, u5, u6], axis=0)

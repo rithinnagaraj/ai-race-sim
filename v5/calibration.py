@@ -14,6 +14,7 @@ Red-Team Fixes Applied:
 """
 
 from __future__ import annotations
+import math
 from typing import Dict, List, Tuple
 import numpy as np
 import jax
@@ -31,6 +32,9 @@ from config import (
     HISTORICAL_QUARTERLY_SERIES,
     HISTORICAL_PPC_TARGETS,
     EVAL_ACTION_TEMP,
+    INIT_STATE_DISPERSION_SCALE,
+    CONTINUITY_MIN_TARGETS_IN_BAND,
+    CONTINUITY_MAX_ABS_LOG_RATIO,
     MacroState,
     initial_state_2022_q4,
     initial_state_2026_q4,
@@ -201,22 +205,26 @@ def simulate_historical_series(
 def log_likelihood_timeseries(
     traj: Dict[str, jnp.ndarray],
     n_quarters: int = 16,
+    obs_targets: Dict[str, jnp.ndarray] | None = None,
 ) -> jnp.ndarray:
     """
     Quarterly time-series Gaussian log-likelihood over `n_quarters` (8 or 16).
     Uses a CONSTANT AR(1)-adjusted per-quarter weight (0.25) independent of `n_quarters`
     so 8-quarter holdout training gets half the total information of 16-quarter full training!
     """
+    targets = _OBS_TARGETS_16 if obs_targets is None else obs_targets
     ll = jnp.asarray(0.0, dtype=jnp.float32)
     step_weight = 0.25  # Constant effective independent-observation weight per quarter (AR(1) rho ~ 0.75)
     for k in _OBS_SERIES_KEYS:
         pred = traj[k][:n_quarters]
-        targ = _OBS_TARGETS_16[k][:n_quarters]
+        targ = targets[k][:n_quarters]
         sig = _OBS_SIGMAS[k]
         ll = ll - 0.5 * step_weight * jnp.sum(((pred - targ) / sig) ** 2)
 
     if n_quarters >= 16:
         sf_targ, sf_sig = HISTORICAL_PPC_TARGETS["q16_shortfall"]
+        if obs_targets is not None and "q16_shortfall" in obs_targets:
+            sf_targ = obs_targets["q16_shortfall"]
         ll = ll - 0.5 * ((traj["power_shortfall"][15] - sf_targ) / sf_sig) ** 2
     ll = ll - 0.5 * (traj["rsi_activated"][n_quarters - 1] / 0.25) ** 2
     ll = ll - 0.5 * (traj["taiwan_ruptured"][n_quarters - 1] / 0.15) ** 2
@@ -266,6 +274,7 @@ def _run_single_smc_chain(
     max_smc_steps: int,
     ess_target_ratio: float,
     mh_rejuv_steps: int,
+    obs_targets: Dict[str, jnp.ndarray] | None = None,
 ) -> Tuple[jnp.ndarray, Dict]:
     k_init, k_loop = jax.random.split(key, 2)
     lows, highs, means, stds = smc_prior_bounds_arrays()
@@ -282,7 +291,7 @@ def _run_single_smc_chain(
             th14 = _embed_smc_with_fixed_external(th6)
             r_keys = jax.random.split(k, n_replicates)
             trajs = jax.vmap(lambda rk: simulate_historical_series(th14, rk, n_quarters=n_quarters, soft_jumps=False))(r_keys)
-            lls = jax.vmap(lambda tr: log_likelihood_timeseries(tr, n_quarters=n_quarters))(trajs)
+            lls = jax.vmap(lambda tr: log_likelihood_timeseries(tr, n_quarters=n_quarters, obs_targets=obs_targets))(trajs)
             return jax.scipy.special.logsumexp(lls) - jnp.log(float(n_replicates))
 
         return jax.vmap(eval_one)(thetas6, p_keys)
@@ -606,6 +615,8 @@ def run_blind_temporal_backtest(
     total_holdout_pts = 0
     covered_90_pts = 0
     crps_skill_list = []
+    skill_nochange_list = []
+    skill_rwdrift_list = []
 
     t_tr = np.arange(8, dtype=np.float64)
     t_bar = float(np.mean(t_tr))
@@ -623,6 +634,13 @@ def run_blind_temporal_backtest(
         naive_crps = []
         oos_logscores = []
         oos_in90 = 0
+        # v5.4 extra baselines (Gaussian predictive): no-change random walk and random walk with drift,
+        # both with step SD estimated from the 8 training-quarter first differences.
+        diffs = np.diff(obs_all[:8])
+        rw_step_sd = max(float(np.std(diffs, ddof=1)), 0.25 * _OBS_SIGMAS[k])
+        rw_drift = float(np.mean(diffs))
+        nochange_crps = []
+        rwdrift_crps = []
 
         for q in range(8, 16):
             y_true = float(obs_all[q])
@@ -650,10 +668,19 @@ def run_blind_temporal_backtest(
             crps_n = naive_sd * (z * (2.0 * Phi - 1.0) + 2.0 * phi - 1.0 / np.sqrt(np.pi))
             naive_crps.append(max(0.0, float(crps_n)))
 
+            h = q - 7  # quarters ahead of the last training observation
+            rw_sd = rw_step_sd * float(np.sqrt(h))
+            nochange_crps.append(_gaussian_crps(float(obs_all[7]), rw_sd, y_true))
+            rwdrift_crps.append(_gaussian_crps(float(obs_all[7]) + rw_drift * h, rw_sd, y_true))
+
         mean_m = float(np.mean(oos_crps))
         mean_n = float(np.mean(naive_crps))
         skill = 1.0 - mean_m / max(1e-9, mean_n)
         crps_skill_list.append(skill)
+        skill_nochange = 1.0 - mean_m / max(1e-9, float(np.mean(nochange_crps)))
+        skill_rwdrift = 1.0 - mean_m / max(1e-9, float(np.mean(rwdrift_crps)))
+        skill_nochange_list.append(skill_nochange)
+        skill_rwdrift_list.append(skill_rwdrift)
 
         series_scores[k] = {
             "q16_actual": round(float(obs_all[15]), 3),
@@ -666,6 +693,8 @@ def run_blind_temporal_backtest(
             "mean_oos_crps": round(mean_m, 4),
             "naive_drift_crps": round(mean_n, 4),
             "crps_skill_vs_naive": round(skill, 3),
+            "crps_skill_vs_no_change": round(skill_nochange, 3),
+            "crps_skill_vs_random_walk_drift": round(skill_rwdrift, 3),
             "mean_oos_log_score": round(float(np.mean(oos_logscores)), 3),
         }
 
@@ -679,8 +708,20 @@ def run_blind_temporal_backtest(
         "overall_holdout_90pct_coverage": round(overall_cov, 3),
         "mean_crps_skill_vs_naive_drift": round(mean_skill, 3),
         "beats_naive_on_crps_series_count": f"{sum(1 for s in crps_skill_list if s > 0.0)}/{len(crps_skill_list)}",
+        "mean_crps_skill_vs_no_change": round(float(np.mean(skill_nochange_list)), 3),
+        "mean_crps_skill_vs_random_walk_drift": round(float(np.mean(skill_rwdrift_list)), 3),
+        "beats_random_walk_drift_series_count": f"{sum(1 for s in skill_rwdrift_list if s > 0.0)}/{len(skill_rwdrift_list)}",
         "series_backtest_scores": series_scores,
     }
+
+
+def _gaussian_crps(mu: float, sd: float, y: float) -> float:
+    """Closed-form CRPS of a Normal(mu, sd) forecast at observation y."""
+    sd = max(1e-6, float(sd))
+    z = (y - mu) / sd
+    phi = float(np.exp(-0.5 * z * z) / np.sqrt(2.0 * np.pi))
+    Phi = 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+    return max(0.0, sd * (z * (2.0 * Phi - 1.0) + 2.0 * phi - 1.0 / math.sqrt(math.pi)))
 
 
 def sample_q16_initial_states(
@@ -724,7 +765,7 @@ def sample_q16_initial_states(
 
     # Recenter continuous Q16 state distributions around empirical Q4 2026 anchor while keeping Stage-1 spread!
     def anchor_field(raw_arr, anc_val, lo, hi):
-        centered = anc_val + (raw_arr - jnp.mean(raw_arr, axis=0, keepdims=True)) * 0.65
+        centered = anc_val + (raw_arr - jnp.mean(raw_arr, axis=0, keepdims=True)) * INIT_STATE_DISPERSION_SCALE
         return jnp.clip(centered, lo, hi)
 
     base_tiled = jax.tree.map(lambda x: jnp.broadcast_to(x[None, ...], (n_states,) + x.shape), anchor_26)
@@ -741,7 +782,15 @@ def sample_q16_initial_states(
     cap_op_s = anchor_field(q16_raw.cap_open_global, anchor_26.cap_open_global, 0.6, 3.0)
     cap_cn_s = anchor_field(q16_raw.cap_china_sovereign, anchor_26.cap_china_sovereign, 0.6, 3.1)
 
+    # v5.4: keep physical stocks consistent with the sampled capex level. GPU vintages and the GW
+    # construction pipeline were built by past spending, so scale them with capex relative to the anchor.
+    capex_ratio = (capex_s / anchor_26.capex_annual)[:, None]
+    vint_s = base_tiled.gpu_vintages * capex_ratio
+    pipe_s = base_tiled.gw_pipeline * capex_ratio
+
     return base_tiled._replace(
+        gpu_vintages=vint_s,
+        gw_pipeline=pipe_s,
         capex_annual=capex_s,
         peak_capex_annual=capex_s,
         ai_revenue_annual=rev_s,
@@ -830,8 +879,24 @@ def evaluate_marl_historical_continuity(
             "marl_q16_ci90": [round(p05, 3), round(p95, 3)],
             "within_90pct": hit,
         }
+    # v5.4 gate: "inside a wide 90% band" alone hid a 9x capex miss in v5.3, so also require the
+    # capex and revenue medians to be within exp(+/-CONTINUITY_MAX_ABS_LOG_RATIO) of their targets.
+    log_ratios = {}
+    for name in ("q16_capex", "q16_rev", "q16_gw"):
+        med = max(1e-6, out[name]["marl_q16_median"])
+        log_ratios[name] = round(float(np.log(med / out[name]["empirical_target"])), 3)
+        out[name]["log_ratio_median_to_target"] = log_ratios[name]
+    level_ok = all(abs(log_ratios[n]) <= CONTINUITY_MAX_ABS_LOG_RATIO for n in ("q16_capex", "q16_rev"))
+    band_ok = in_90 >= CONTINUITY_MIN_TARGETS_IN_BAND
+    status = "CONSISTENT" if (level_ok and band_ok) else "INCONSISTENT_WITH_HISTORY"
     return {
         "n_rollouts": n_rollouts,
         "targets_within_marl_90pct": f"{in_90}/{len(specs)}",
+        "median_log_ratios": log_ratios,
+        "gate": {
+            "min_targets_in_band": CONTINUITY_MIN_TARGETS_IN_BAND,
+            "max_abs_log_ratio_capex_rev": CONTINUITY_MAX_ABS_LOG_RATIO,
+            "status": status,
+        },
         "series": out,
     }

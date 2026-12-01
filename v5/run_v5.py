@@ -32,6 +32,7 @@ from config import (
     RUN_PRESETS,
     WORLDVIEW_NAMES,
     EVAL_ACTION_TEMP,
+    MODEL_SWITCHES,
     MacroState,
     initial_state_2026_q4,
     params_from_vector,
@@ -40,6 +41,7 @@ from sfc_physics import (
     step_quarter,
     build_agent_observations,
     compute_diagnostics,
+    qre_heuristic_policy,
 )
 from calibration import (
     run_tempered_smc_calibration,
@@ -112,7 +114,12 @@ def run_coupled_micro_eval_sweep(
     record_8q_ledger: bool = False,
     seed: int = 10000,
     init_state_pool: MacroState | None = None,
+    use_heuristic_agents: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray, List[Dict], Dict, np.ndarray | None]:
+    """
+    Main forecast sweep. v5.4: `use_heuristic_agents=True` replaces the trained MARL policies with the
+    Stage-1 QRE heuristic (ablation: does the learned strategic layer change the headline results?).
+    """
     if init_state_pool is None:
         init_state_pool = jax.tree.map(lambda x: x[None, ...], initial_state_2026_q4())
     n_post = posterior_particles.shape[0]
@@ -138,8 +145,11 @@ def run_coupled_micro_eval_sweep(
             def body(carry, k):
                 mac, mic = carry
                 k_obs, k_act, k_mic, k_mac = jax.random.split(k, 4)
-                obs = build_agent_observations(mac, p, k_obs)
-                actions, _, _ = sample_marl_actions(net, obs, k_act, temperature=EVAL_ACTION_TEMP)
+                if use_heuristic_agents:
+                    actions = qre_heuristic_policy(mac, p, k_act)
+                else:
+                    obs = build_agent_observations(mac, p, k_obs)
+                    actions, _, _ = sample_marl_actions(net, obs, k_act, temperature=EVAL_ACTION_TEMP)
                 next_mic, micro_fb = step_micro_contagion(mic, micro_graph, mac, p, k_mic)
                 next_mac = step_quarter(mac, actions, p, k_mac, soft_jumps=False, micro_feedback=micro_fb)
                 d_n = compute_diagnostics(next_mac, p)
@@ -272,6 +282,37 @@ def run_coupled_micro_eval_sweep(
     return all_params, all_features, medoid_meta, summary, ledger_8q
 
 
+def _rare_event_crosscheck(tails_res: Dict, eval_ms: Dict, n_direct: int) -> Dict:
+    """
+    v5.4: compare subset-simulation tail estimates with the direct Monte Carlo rate from the main sweep
+    for events both measure. Caveat: the main sweep couples the 20k micro-contagion network and starts
+    from the sampled Q4-2026 state pool, while subset simulation uses the fixed anchor state without
+    micro coupling, so small systematic gaps are expected; large ones point to estimator problems.
+    """
+    pairs = {
+        "catastrophic_alignment_or_bio": "catastrophic_direct_pct",
+        "taiwan_kinetic_rupture": "taiwan_ruptured_pct",
+    }
+    out = {}
+    for tail_name, ms_key in pairs.items():
+        if tail_name not in tails_res or ms_key not in eval_ms:
+            continue
+        p_dir = float(eval_ms[ms_key]) / 100.0
+        se_dir = float(np.sqrt(max(p_dir * (1.0 - p_dir), 1.0 / n_direct) / n_direct))
+        p_sus = float(tails_res[tail_name]["probability"])
+        lo, hi = (x / 100.0 for x in tails_res[tail_name]["ci95_pct"])
+        se_sus = max(1e-12, (hi - lo) / (2.0 * 1.96))
+        z = (p_sus - p_dir) / float(np.sqrt(se_dir ** 2 + se_sus ** 2))
+        out[tail_name] = {
+            "subset_sim_pct": round(p_sus * 100.0, 4),
+            "direct_mc_pct": round(p_dir * 100.0, 4),
+            "direct_ci95_pct": [round(max(0.0, p_dir - 1.96 * se_dir) * 100.0, 4), round(min(1.0, p_dir + 1.96 * se_dir) * 100.0, 4)],
+            "z": round(z, 2),
+            "status": "AGREE" if abs(z) <= 2.0 else "DISAGREE",
+        }
+    return out
+
+
 def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
     md = [
         f"# AI Race `{report['model_version']}` GPU Sweep — Prior-Conditioned Scenario & Policy Report\n",
@@ -285,6 +326,13 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
         "(not untouched out-of-sample), Stage 2 checks **approximate IPPO best-response stability** (not guaranteed Nash equilibrium), "
         "and Stage 3B is a **2-Stage Paired-CRN Strategic Fork Tree** (not Monte Carlo Tree Search).\n",
     ]
+    abl = report.get("ablation") or {}
+    if abl.get("disabled_switches") or abl.get("heuristic_agents"):
+        md.append(
+            f"\n> **Ablation run:** disabled switches = `{abl.get('disabled_switches') or []}`, "
+            f"heuristic agents = `{abl.get('heuristic_agents', False)}`, policies = `{abl.get('policy_source', 'n/a')}`. "
+            "Compare against the full-model run with `scripts/compare_ablations.py`.\n"
+        )
 
     cal = report["stage1_calibration"]
     md.append("\n---\n\n## Stage 1A: Quarterly Time-Series Bayesian Calibration (Multi-Chain SMC)\n")
@@ -332,6 +380,14 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
             f"(capex P50=`${hc['series']['q16_capex']['marl_q16_median']}B`, rev P50=`${hc['series']['q16_rev']['marl_q16_median']}B`, "
             f"GW P50=`{hc['series']['q16_gw']['marl_q16_median']}`)\n"
         )
+        gate = hc.get("gate")
+        if gate:
+            md.append(
+                f"- **Continuity gate:** `{gate['status']}` (needs >= {gate['min_targets_in_band']}/7 targets in band and "
+                f"|log(median/target)| <= {gate['max_abs_log_ratio_capex_rev']} for capex & revenue; "
+                f"observed log-ratios: `{hc.get('median_log_ratios')}`). "
+                "If INCONSISTENT, forecasts reflect agent behaviour that does not reproduce 2023-2026.\n"
+            )
 
     for hkey in ("3yr", "5yr", "10yr"):
         h = report["horizons"].get(hkey)
@@ -400,10 +456,19 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
             md.append(f"- **Worldview-Invariant (rel spread <= 0.25):** {', '.join(f'`{m}`' for m in inv_metrics) or 'None'}\n")
             md.append(f"- **Prior-Sensitive (rel spread > 0.25):** {', '.join(f'`{m}`' for m in sens_metrics) or 'None'}\n")
 
-        md.append("\n### Au & Beck Rare-Event Tails (Exact Log-Normal 95% CIs)\n")
+        md.append("\n### Au & Beck Rare-Event Tails (Log-Normal 95% CIs)\n")
         md.append("| Tail Event | Prob (%) | 95% CI (%) | Levels |\n|---|---:|---:|---:|\n")
         for tname, tres in h["rare_event_tails"].items():
             md.append(f"| `{tname}` | **{tres['probability_pct']:.3f}%** | [{tres['ci95_pct'][0]:.3f}, {tres['ci95_pct'][1]:.3f}] | {tres['levels_used']} |\n")
+        xc = h.get("rare_event_crosscheck")
+        if xc:
+            md.append("\n**Subset simulation vs direct Monte Carlo cross-check** (direct = main sweep, which includes micro-contagion coupling; subset simulation does not):\n\n")
+            md.append("| Event | Subset sim (%) | Direct MC (%) [95% CI] | z | Status |\n|---|---:|---:|---:|---|\n")
+            for ename, e in xc.items():
+                md.append(
+                    f"| `{ename}` | {e['subset_sim_pct']:.3f} | {e['direct_mc_pct']:.3f} [{e['direct_ci95_pct'][0]:.3f}, {e['direct_ci95_pct'][1]:.3f}] | "
+                    f"{e['z']} | {e['status']} |\n"
+                )
 
         md.append("\n### Sobol Global Sensitivity (Total Effect S_T with Bootstrap 95% CIs & Parameter Variance Share)\n")
         for oname, sdata in h["sobol_sensitivity"]["sensitivity_by_output"].items():
@@ -421,18 +486,40 @@ def write_v5_markdown_report(report: Dict, out_path: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="AI Race v5.1 GPU-Accelerated Decision-Grade Simulation Engine")
+    parser = argparse.ArgumentParser(description=f"AI Race {ENGINE_VERSION} GPU scenario simulation engine")
     parser.add_argument("--preset", choices=("smoke", "fast", "full"), default="full")
     parser.add_argument("--worldview", choices=WORLDVIEW_NAMES, default="empirical_baseline")
     parser.add_argument("--stage", choices=("all", "calibrate", "backtest", "marl", "eval"), default="all")
     parser.add_argument("--skip-backtest", action="store_true")
     parser.add_argument("--skip-counterfactuals", action="store_true")
     parser.add_argument("--seed", type=int, default=202611)
+    parser.add_argument(
+        "--ablate", default="",
+        help=f"Comma-separated MODEL_SWITCHES to disable for an ablation run: {sorted(MODEL_SWITCHES)}",
+    )
+    parser.add_argument(
+        "--heuristic-agents", action="store_true",
+        help="Ablation: replace trained MARL policies with the Stage-1 QRE heuristic in the main forecast sweep.",
+    )
     args = parser.parse_args()
 
+    # v5.4 ablation switches must be applied BEFORE any jitted function is traced.
+    disabled = [x.strip() for x in args.ablate.split(",") if x.strip()]
+    for name in disabled:
+        if name not in MODEL_SWITCHES:
+            raise SystemExit(f"Unknown --ablate switch '{name}'. Valid: {sorted(MODEL_SWITCHES)}")
+        MODEL_SWITCHES[name] = False
+    is_ablation = bool(disabled) or args.heuristic_agents
+
     cfg = RUN_PRESETS[args.preset]
-    # Per-worldview namespaced results directory prevents runs from overwriting each other!
-    results_dir = BASE_RESULTS_DIR / args.worldview
+    # Per-worldview namespaced results directory prevents runs from overwriting each other.
+    # Ablation runs get their own directory and reuse the base run's cached Stage 1/2 outputs.
+    base_results_dir = BASE_RESULTS_DIR / args.worldview
+    suffix = ""
+    if is_ablation:
+        tags = [f"no-{d}" for d in sorted(disabled)] + (["heuristic-agents"] if args.heuristic_agents else [])
+        suffix = "__ablate_" + "_".join(tags)
+    results_dir = BASE_RESULTS_DIR / f"{args.worldview}{suffix}"
     results_dir.mkdir(parents=True, exist_ok=True)
     BASE_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     t_start = time.time()
@@ -500,6 +587,12 @@ def main() -> None:
         if args.stage == "calibrate":
             return
     else:
+        if is_ablation:
+            # Reuse the base (full-model) run's Stage 1 outputs; the ablation switches only act post-2026.
+            for fname in ("posterior_particles_14d.npy", "calibration_diagnostics.json"):
+                src = base_results_dir / fname
+                if not (results_dir / fname).exists() and src.exists():
+                    (results_dir / fname).write_bytes(src.read_bytes())
         smc_particles_6d = jnp.asarray(np.load(smc6_path), dtype=jnp.float32)
         if post14_path.exists():
             posterior_particles = jnp.asarray(np.load(post14_path), dtype=jnp.float32)
@@ -540,6 +633,7 @@ def main() -> None:
             nashconv_num_envs=cfg["nashconv_num_envs"],
             base_seed=args.seed + 1000,
             init_state_pool=q16_init_states,
+            seeds_per_archetype=cfg.get("marl_seeds_per_archetype", 1),
         )
         _save_marl_population(marl_pop, marl_path)
         marl_logs_path.write_text(json.dumps(marl_logs, indent=2), encoding="utf-8")
@@ -547,16 +641,22 @@ def main() -> None:
         if args.stage == "marl":
             return
     else:
-        marl_pop = _load_marl_population(marl_path)
+        policy_src = marl_path
+        if not marl_path.exists() and is_ablation:
+            # Fixed-policy ablation: reuse policies trained on the full model (documented in the report).
+            policy_src = base_results_dir / "marl_population.npz"
+            marl_logs_path = base_results_dir / "marl_logs.json"
+        marl_pop = _load_marl_population(policy_src)
         marl_logs = json.loads(marl_logs_path.read_text(encoding="utf-8"))
-        print(f"[Stage 2] Loaded cached MARL population from {marl_path}")
+        print(f"[Stage 2] Loaded cached MARL population from {policy_src}")
 
     # H1 Diagnostic: Check MARL policy continuity on 2022–2026 historical window
     marl_hist_cont = evaluate_marl_historical_continuity(
         marl_pop, posterior_particles, key=jax.random.PRNGKey(args.seed + 414), n_rollouts=512
     )
     print(
-        f"[Stage 2B] MARL 2022–2026 policy continuity: {marl_hist_cont['targets_within_marl_90pct']} Q4 2026 targets in 90% band"
+        f"[Stage 2B] MARL 2022–2026 policy continuity: {marl_hist_cont['targets_within_marl_90pct']} Q4 2026 targets in 90% band | "
+        f"gate={marl_hist_cont['gate']['status']} | log-ratios={marl_hist_cont['median_log_ratios']}"
     )
 
     print(f"\n[Stage 3] Building {cfg['contagion_nodes']:,}-node heterogeneous micro-contagion graph on GPU...")
@@ -578,6 +678,15 @@ def main() -> None:
         "stage1_blind_backtest": backtest_diag,
         "stage2_marl_logs": marl_logs,
         "stage2_marl_historical_continuity": marl_hist_cont,
+        "ablation": {
+            "disabled_switches": disabled,
+            "heuristic_agents": bool(args.heuristic_agents),
+            "model_switches": dict(MODEL_SWITCHES),
+            "policy_source": (
+                "trained in this run" if args.stage in ("all", "marl")
+                else ("full-model policies (fixed-policy ablation)" if is_ablation and not marl_path.exists() else "cached")
+            ),
+        },
         "horizons": {},
     }
 
@@ -601,6 +710,7 @@ def main() -> None:
             record_8q_ledger=(h_key == "3yr"),
             seed=args.seed + 20000 + h_idx * 1000,
             init_state_pool=q16_init_states,
+            use_heuristic_agents=args.heuristic_agents,
         )
         if led_8q is not None:
             ledger_8q_data = led_8q
@@ -654,6 +764,7 @@ def main() -> None:
             n_per_level=cfg["subset_n_per_level"],
             base_key=jax.random.PRNGKey(args.seed + 50000 + h_idx * 100),
         )
+        rare_xcheck = _rare_event_crosscheck(tails_res, eval_ms, cfg["eval_rollouts"])
 
         sobol_res = run_gpu_sobol_sensitivity(
             horizon_quarters=h_cfg["quarters"],
@@ -676,6 +787,7 @@ def main() -> None:
                 eval_rollouts=cfg["cf_eval_rollouts"],
                 seed=args.seed + 70000 + h_idx * 100,
                 init_state_pool=q16_init_states,
+                n_archetypes=cfg["marl_seeds"],
             )
 
         full_report["horizons"][h_key] = {
@@ -686,6 +798,7 @@ def main() -> None:
             "worldview_invariance": wv_inv,
             "strategic_fork_tree": fork_tree_res,
             "rare_event_tails": tails_res,
+            "rare_event_crosscheck": rare_xcheck,
             "sobol_sensitivity": sobol_res,
             "do_counterfactuals": cf_res,
         }
