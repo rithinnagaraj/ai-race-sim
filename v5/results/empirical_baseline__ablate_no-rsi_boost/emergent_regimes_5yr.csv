@@ -1,9 +1,10 @@
 rank,cluster_id,manifold_type,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured,broad_agi_activated
-1,G_5,continuous_bulk,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",19.74,12940,3.527,1143.633,263.753,0.188,0.024,0.205,0.629,0.0,0.0
-2,G_7,continuous_bulk,"Continuous Baseline Manifold (Grinding Oligopoly)",19.09,12508,3.252,1048.224,261.766,0.205,0.024,0.202,0.575,0.0,0.0
-3,G_8,continuous_bulk,"Continuous Baseline Manifold (Grinding Oligopoly)",16.67,10926,3.058,973.529,259.065,0.239,0.028,0.198,0.531,0.0,0.0
-4,G_6,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization",16.32,10696,2.823,879.201,252.769,0.267,0.06,0.196,0.445,0.0,0.0
-5,G_3,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Populist Backlash & Regulatory Drag + Multilateral Compute Governance",14.04,9203,3.235,1011.18,250.422,0.307,0.15,0.203,0.52,0.0,0.0
-6,G_4,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Unregulated Racing Regime",5.88,3853,3.232,843.562,237.837,0.491,0.302,0.198,0.558,1.0,0.0
-7,G_1,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck",4.37,2865,3.105,588.738,207.537,0.845,0.621,0.182,0.541,1.0,0.0
-8,G_2,discrete_attractor,"Accelerated Frontier Scaling + US Frontier Lead + Closed-Weight Oligopoly Moat",3.88,2545,4.189,1257.541,265.323,0.201,0.061,0.209,0.723,0.0,0.006
+1,G_5,continuous_bulk,"Unregulated Racing Regime",18.82,12333,3.234,2242.711,255.011,0.203,0.111,0.207,0.562,0.0,0.0
+2,G_1,continuous_bulk,"Continuous Baseline Manifold (Grinding Oligopoly)",18.79,12317,3.396,2348.691,255.726,0.2,0.111,0.209,0.585,0.0,0.0
+3,G_8,continuous_bulk,"Low-Friction Enterprise Diffusion + Unregulated Racing Regime",16.51,10819,3.047,2120.338,252.747,0.211,0.11,0.205,0.514,0.0,0.0
+4,G_4,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization",11.96,7837,2.82,1911.162,245.94,0.229,0.108,0.203,0.426,0.0,0.0
+5,G_6,continuous_bulk,"Accelerated Frontier Scaling + US Frontier Lead + Closed-Weight Oligopoly Moat",11.83,7756,3.657,2567.417,263.348,0.192,0.106,0.21,0.644,0.0,0.0
+6,G_9,discrete_attractor,"Multilateral Compute Governance + Populist Backlash & Regulatory Drag + Bipolar US–China Parity",10.59,6938,3.106,2106.79,242.706,0.206,0.118,0.205,0.463,0.0,0.0
+7,G_3,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Closed-Weight Oligopoly Moat",5.55,3636,3.382,2009.391,239.76,0.346,0.199,0.201,0.626,1.0,0.0
+8,G_2,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech)",4.57,2997,2.973,1737.817,231.377,0.37,0.221,0.197,0.511,1.0,0.0
+9,G_7,discrete_attractor,"AL5 RSI / Frontier Breakout + Eroded Alignment Margin + US Frontier Lead",1.38,903,4.729,2727.144,260.104,0.197,0.104,0.212,0.729,0.084,0.0

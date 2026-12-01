@@ -1,5 +1,5 @@
 {
-  "engine_version": "v5.6",
+  "engine_version": "v5.7",
   "preset": "full",
   "rows": [
     {
@@ -7,42 +7,21 @@
       "kl_end": 0.3,
       "historical_every": 2,
       "gate": "CONSISTENT",
-      "targets_in_band": "6/7",
-      "log_ratios": {
-        "q16_capex": -0.306,
-        "q16_rev": -0.137,
-        "q16_gw": -0.015
-      },
-      "capex_median": 698.509,
-      "revenue_median": 213.567,
-      "finance_action_mix": [
-        0.591,
-        0.208,
-        0.116,
-        0.085
-      ],
-      "seconds": 169.4
-    },
-    {
-      "kl_start": 0.4,
-      "kl_end": 0.4,
-      "historical_every": 1,
-      "gate": "CONSISTENT",
       "targets_in_band": "7/7",
       "log_ratios": {
-        "q16_capex": -0.204,
-        "q16_rev": -0.134,
-        "q16_gw": -0.01
+        "q16_capex": -0.137,
+        "q16_rev": 0.172,
+        "q16_gw": -0.02
       },
-      "capex_median": 774.107,
-      "revenue_median": 214.354,
+      "capex_median": 827.822,
+      "revenue_median": 154.474,
       "finance_action_mix": [
-        0.592,
-        0.226,
-        0.111,
-        0.071
+        0.883,
+        0.065,
+        0.037,
+        0.015
       ],
-      "seconds": 147.2
+      "seconds": 169.2
     },
     {
       "kl_start": 0.5,
@@ -51,19 +30,19 @@
       "gate": "CONSISTENT",
       "targets_in_band": "7/7",
       "log_ratios": {
-        "q16_capex": -0.153,
-        "q16_rev": -0.127,
-        "q16_gw": -0.008
+        "q16_capex": -0.094,
+        "q16_rev": 0.067,
+        "q16_gw": -0.017
       },
-      "capex_median": 814.005,
-      "revenue_median": 215.807,
+      "capex_median": 863.858,
+      "revenue_median": 139.025,
       "finance_action_mix": [
-        0.594,
-        0.237,
-        0.107,
-        0.062
+        0.89,
+        0.068,
+        0.031,
+        0.011
       ],
-      "seconds": 147.9
+      "seconds": 147.1
     }
   ]
 }

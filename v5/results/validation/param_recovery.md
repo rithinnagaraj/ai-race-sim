@@ -1,4 +1,4 @@
-# Parameter Recovery (v5.6)
+# Parameter Recovery (v5.7)
 
 20 synthetic ground truths, 1024 particles, 10 max SMC steps, observation noise = 0.25 x sigma.
 
@@ -6,10 +6,12 @@ Criteria: IDENTIFIED if 90% coverage >= 0.70 and mean posterior/prior SD ratio <
 
 | Parameter | 90% coverage | Mean bias (prior SD) | RMSE (prior SD) | Posterior/prior SD | Status |
 |---|---:|---:|---:|---:|---|
-| `algo_efficiency_rate` | 1.0 | -0.049 | 0.447 | 0.66 | IDENTIFIED |
-| `enterprise_overhead_mult` | 0.9 | -0.161 | 0.84 | 0.871 | IDENTIFIED |
-| `grid_fab_lead_friction` | 0.95 | +0.005 | 0.218 | 0.436 | IDENTIFIED |
-| `price_erosion_elasticity` | 1.0 | -0.068 | 0.652 | 0.876 | IDENTIFIED |
-| `china_indigenization_rate` | 1.0 | -0.019 | 0.704 | 0.923 | NOT_IDENTIFIED |
-| `labor_displacement_elasticity` | 0.95 | -0.233 | 0.588 | 0.759 | IDENTIFIED |
-| `capex_saturation_level` | 0.8 | +0.189 | 1.109 | 0.822 | IDENTIFIED |
+| `algo_efficiency_rate` | 1.0 | -0.048 | 0.404 | 0.631 | IDENTIFIED |
+| `enterprise_overhead_mult` | 0.9 | -0.213 | 0.913 | 0.908 | NOT_IDENTIFIED |
+| `grid_fab_lead_friction` | 0.95 | +0.004 | 0.208 | 0.436 | IDENTIFIED |
+| `price_erosion_elasticity` | 1.0 | -0.076 | 0.651 | 0.856 | IDENTIFIED |
+| `china_indigenization_rate` | 1.0 | -0.055 | 0.701 | 0.904 | NOT_IDENTIFIED |
+| `labor_displacement_elasticity` | 0.95 | -0.258 | 0.625 | 0.765 | IDENTIFIED |
+| `capex_saturation_level` | 0.9 | +0.243 | 1.094 | 0.818 | IDENTIFIED |
+| `ai_rev_level` | 0.9 | -0.12 | 0.679 | 0.794 | IDENTIFIED |
+| `ai_rev_cap_elasticity` | 0.95 | -0.051 | 0.297 | 0.441 | IDENTIFIED |

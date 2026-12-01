@@ -1,10 +1,10 @@
 rank,cluster_id,manifold_type,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured,broad_agi_activated
-1,G_5,continuous_bulk,"Continuous Baseline Manifold (Grinding Oligopoly)",18.65,12223,2.768,660.155,196.583,0.132,0.041,0.176,0.673,0.0,0.0
-2,G_3,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + Broadly Absorbed Labor Transition + Low-Friction Enterprise Diffusion",17.4,11401,2.47,545.641,189.792,0.25,0.106,0.172,0.61,0.0,0.0
-3,G_1,continuous_bulk,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",16.11,10558,2.95,733.478,199.99,0.081,0.011,0.177,0.733,0.0,0.0
-4,G_7,continuous_bulk,"Continuous Baseline Manifold (Grinding Oligopoly)",14.55,9533,2.637,654.964,196.72,0.096,0.022,0.176,0.622,0.0,0.0
-5,G_9,continuous_bulk,"Accelerated Frontier Scaling + US Frontier Lead + Populist Backlash & Regulatory Drag",12.16,7970,2.958,693.595,196.261,0.181,0.067,0.176,0.738,0.0,0.0
-6,G_8,continuous_bulk,"Multilateral Compute Governance + Bipolar US–China Parity + Populist Backlash & Regulatory Drag",12.08,7915,2.52,589.16,189.325,0.184,0.08,0.174,0.577,0.0,0.0
-7,G_2,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck",3.46,2268,2.735,543.068,179.887,0.362,0.325,0.174,0.645,1.0,0.0
-8,G_4,discrete_attractor,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",2.94,1925,3.282,813.35,201.652,0.081,0.011,0.179,0.888,0.0,0.0
-9,G_6,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck",2.66,1743,2.619,411.874,157.138,0.787,0.803,0.168,0.668,1.0,0.0
+1,G_5,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion",15.99,10478,2.719,979.838,189.87,0.166,0.086,0.178,0.713,0.0,0.0
+2,G_4,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + US Frontier Lead + Closed-Weight Oligopoly Moat",15.66,10265,2.911,1037.333,193.137,0.17,0.092,0.179,0.79,0.0,0.0
+3,G_3,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Bipolar US–China Parity + Low-Friction Enterprise Diffusion",13.47,8826,2.576,952.821,189.495,0.144,0.067,0.177,0.613,0.0,0.0
+4,G_9,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Populist Backlash & Regulatory Drag",12.71,8329,2.893,1041.641,192.495,0.188,0.115,0.178,0.656,0.0,0.0
+5,G_1,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Accelerated Frontier Scaling + US Frontier Lead",9.93,6510,3.173,1100.988,198.529,0.169,0.09,0.18,0.821,0.0,0.0
+6,G_8,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Populist Backlash & Regulatory Drag",8.93,5854,2.571,930.095,184.944,0.166,0.08,0.177,0.581,0.0,0.0
+7,G_7,continuous_bulk,"Unregulated Racing Regime + Low-Friction Enterprise Diffusion",8.76,5738,2.779,1032.524,193.704,0.101,0.011,0.178,0.646,0.0,0.0
+8,G_2,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Low-Friction Enterprise Diffusion",8.42,5521,2.408,878.998,185.278,0.183,0.068,0.174,0.567,0.0,0.0
+9,G_6,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck",6.13,4015,2.721,849.156,173.652,0.417,0.268,0.175,0.675,1.0,0.0

@@ -3,132 +3,132 @@
   "train_window": "Q1 2023 -> Q4 2024 (8 quarters, constant step_weight=0.25)",
   "holdout_window": "Q1 2025 -> Q4 2026 (8 quarters)",
   "train_smc_final_beta": 1.0,
-  "overall_holdout_90pct_coverage": 0.828,
-  "mean_crps_skill_vs_naive_drift": -0.068,
-  "beats_naive_on_crps_series_count": "5/8",
-  "mean_crps_skill_vs_no_change": 0.639,
-  "mean_crps_skill_vs_random_walk_drift": -0.037,
-  "beats_random_walk_drift_series_count": "4/8",
+  "overall_holdout_90pct_coverage": 0.875,
+  "mean_crps_skill_vs_naive_drift": -0.106,
+  "beats_naive_on_crps_series_count": "4/8",
+  "mean_crps_skill_vs_no_change": 0.654,
+  "mean_crps_skill_vs_random_walk_drift": -0.074,
+  "beats_random_walk_drift_series_count": "3/8",
   "series_backtest_scores": {
     "capex_annual": {
       "q16_actual": 948.9,
-      "q16_blind_median": 932.709,
+      "q16_blind_median": 915.849,
       "q16_blind_ci90": [
-        781.473,
-        1093.459
+        732.754,
+        1116.356
       ],
       "holdout_90pct_coverage": 0.375,
-      "mean_oos_crps": 93.9317,
+      "mean_oos_crps": 92.1959,
       "naive_drift_crps": 196.4553,
-      "crps_skill_vs_naive": 0.522,
-      "crps_skill_vs_no_change": 0.655,
-      "crps_skill_vs_random_walk_drift": 0.414,
-      "mean_oos_log_score": -7.645
+      "crps_skill_vs_naive": 0.531,
+      "crps_skill_vs_no_change": 0.661,
+      "crps_skill_vs_random_walk_drift": 0.425,
+      "mean_oos_log_score": -7.637
     },
     "gw_energized": {
       "q16_actual": 105.0,
-      "q16_blind_median": 106.59,
+      "q16_blind_median": 106.979,
       "q16_blind_ci90": [
-        90.615,
-        130.415
+        90.606,
+        130.357
       ],
       "holdout_90pct_coverage": 1.0,
-      "mean_oos_crps": 2.281,
+      "mean_oos_crps": 2.2118,
       "naive_drift_crps": 1.2018,
-      "crps_skill_vs_naive": -0.898,
-      "crps_skill_vs_no_change": 0.852,
-      "crps_skill_vs_random_walk_drift": -0.756,
-      "mean_oos_log_score": -3.08
+      "crps_skill_vs_naive": -0.84,
+      "crps_skill_vs_no_change": 0.857,
+      "crps_skill_vs_random_walk_drift": -0.703,
+      "mean_oos_log_score": -3.077
     },
     "ai_revenue_annual": {
-      "q16_actual": 245.0,
-      "q16_blind_median": 215.358,
+      "q16_actual": 130.0,
+      "q16_blind_median": 103.584,
       "q16_blind_ci90": [
-        157.981,
-        285.897
+        33.001,
+        276.054
       ],
-      "holdout_90pct_coverage": 0.5,
-      "mean_oos_crps": 23.7364,
-      "naive_drift_crps": 30.5089,
-      "crps_skill_vs_naive": 0.222,
-      "crps_skill_vs_no_change": 0.668,
-      "crps_skill_vs_random_walk_drift": 0.112,
-      "mean_oos_log_score": -5.753
+      "holdout_90pct_coverage": 1.0,
+      "mean_oos_crps": 0.1891,
+      "naive_drift_crps": 0.1195,
+      "crps_skill_vs_naive": -0.582,
+      "crps_skill_vs_no_change": 0.884,
+      "crps_skill_vs_random_walk_drift": -0.579,
+      "mean_oos_log_score": -0.469
     },
     "log_token_price": {
       "q16_actual": 0.0,
-      "q16_blind_median": 0.008,
+      "q16_blind_median": 0.01,
       "q16_blind_ci90": [
         -0.199,
-        0.221
+        0.224
       ],
       "holdout_90pct_coverage": 1.0,
-      "mean_oos_crps": 0.0615,
+      "mean_oos_crps": 0.0629,
       "naive_drift_crps": 0.0659,
-      "crps_skill_vs_naive": 0.066,
-      "crps_skill_vs_no_change": 0.893,
-      "crps_skill_vs_random_walk_drift": -0.092,
-      "mean_oos_log_score": 0.804
+      "crps_skill_vs_naive": 0.045,
+      "crps_skill_vs_no_change": 0.891,
+      "crps_skill_vs_random_walk_drift": -0.117,
+      "mean_oos_log_score": 0.784
     },
     "us_code_math": {
       "q16_actual": 2.35,
-      "q16_blind_median": 2.483,
+      "q16_blind_median": 2.431,
       "q16_blind_ci90": [
-        1.954,
-        3.039
+        1.904,
+        2.989
       ],
       "holdout_90pct_coverage": 1.0,
-      "mean_oos_crps": 0.0948,
+      "mean_oos_crps": 0.0746,
       "naive_drift_crps": 0.0452,
-      "crps_skill_vs_naive": -1.095,
-      "crps_skill_vs_no_change": 0.828,
-      "crps_skill_vs_random_walk_drift": -0.765,
-      "mean_oos_log_score": 0.236
+      "crps_skill_vs_naive": -0.648,
+      "crps_skill_vs_no_change": 0.865,
+      "crps_skill_vs_random_walk_drift": -0.388,
+      "mean_oos_log_score": 0.341
     },
     "hbm_adequacy": {
       "q16_actual": 0.76,
-      "q16_blind_median": 0.745,
+      "q16_blind_median": 0.748,
       "q16_blind_ci90": [
-        0.699,
-        0.793
+        0.698,
+        0.795
       ],
       "holdout_90pct_coverage": 1.0,
-      "mean_oos_crps": 0.0147,
+      "mean_oos_crps": 0.014,
       "naive_drift_crps": 0.0089,
-      "crps_skill_vs_naive": -0.66,
-      "crps_skill_vs_no_change": 0.548,
-      "crps_skill_vs_random_walk_drift": -0.38,
-      "mean_oos_log_score": 2.258
+      "crps_skill_vs_naive": -0.578,
+      "crps_skill_vs_no_change": 0.571,
+      "crps_skill_vs_random_walk_drift": -0.312,
+      "mean_oos_log_score": 2.285
     },
     "us_open_gap": {
       "q16_actual": 0.4,
-      "q16_blind_median": 0.349,
+      "q16_blind_median": 0.346,
       "q16_blind_ci90": [
-        0.239,
+        0.235,
         0.491
       ],
-      "holdout_90pct_coverage": 0.75,
-      "mean_oos_crps": 0.0729,
+      "holdout_90pct_coverage": 0.625,
+      "mean_oos_crps": 0.0825,
       "naive_drift_crps": 0.3469,
-      "crps_skill_vs_naive": 0.79,
-      "crps_skill_vs_no_change": -0.085,
-      "crps_skill_vs_random_walk_drift": 0.687,
-      "mean_oos_log_score": 0.493
+      "crps_skill_vs_naive": 0.762,
+      "crps_skill_vs_no_change": -0.228,
+      "crps_skill_vs_random_walk_drift": 0.646,
+      "mean_oos_log_score": 0.148
     },
     "displacement_rate": {
       "q16_actual": 0.035,
-      "q16_blind_median": 0.037,
+      "q16_blind_median": 0.035,
       "q16_blind_ci90": [
-        0.02,
-        0.062
+        0.019,
+        0.06
       ],
       "holdout_90pct_coverage": 1.0,
-      "mean_oos_crps": 0.0025,
+      "mean_oos_crps": 0.0027,
       "naive_drift_crps": 0.005,
-      "crps_skill_vs_naive": 0.51,
-      "crps_skill_vs_no_change": 0.752,
-      "crps_skill_vs_random_walk_drift": 0.481,
-      "mean_oos_log_score": 3.834
+      "crps_skill_vs_naive": 0.467,
+      "crps_skill_vs_no_change": 0.73,
+      "crps_skill_vs_random_walk_drift": 0.436,
+      "mean_oos_log_score": 3.829
     }
   }
 }

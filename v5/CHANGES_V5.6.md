@@ -1,4 +1,4 @@
-# v5.5 / v5.6 Change Log
+# v5.5 – v5.7 Change Log
 
 Branch `v5.4-hardening`, building on v5.4 ([CHANGES_V5.4.md](CHANGES_V5.4.md)). Unlike v5.4, every change here was **run on the GPU VM** (NVIDIA L4): pytest (14 tests) and `scripts/test_v5_physics.py` (11 tests) pass, and the full preset was re-run.
 
@@ -80,3 +80,35 @@ How to read this:
 - The **near-term capex ledger now matches external expectations** (IMF/LSEG about $1T for 2027) instead of forecasting a decline. That decline was an artefact of the agents' capex cuts and the hard-coded S-curve.
 - **10-year AGI and RSI fell sharply** because the agents now behave close to the calibrated heuristic. The ablations show the learned strategic layer adds about 6–8 points on top of heuristic behaviour (heuristic agents: AGI 11.9%, RSI 15.0%).
 - **Credit-stress outcomes rose sharply** because sourced capex is far above the model's revenue. This is a conditional result; see [LIMITATIONS.md](LIMITATIONS.md) §13.
+
+---
+
+## v5.7: disclosed AI revenue, exponential revenue equation, forward-looking ROI
+
+| Change | Why | Where |
+|---|---|---|
+| `ai_revenue_annual` redefined as the **disclosed OpenAI + Anthropic revenue run-rate** ($1.7B in 2023-Q4 to ~$130B in 2026-Q3). It is log-interpolated between disclosures, unobserved quarters (2023-Q1–Q3) are masked, and it is fitted in log space (log SD 0.35). | The v5.6 series ($50B in 2023-Q4, $225B in 2026-Q3) was 2–30× above anything companies disclose. | `data/historical_2022_2026.csv` (`revenue_status`), `data/ai_revenue_disclosures_sourced.csv`, `config.py` (`LOG_SCALE_SERIES`), `calibration.py` likelihood |
+| Revenue target = `ai_rev_level × exp(ai_rev_cap_elasticity × (capability − 2.15)) × adoption factor`, capped by GPU serving capacity. **Two new fitted parameters** (9 fitted in total). | Disclosed revenue grew about 75× while capability rose about 1.6 index points. The old polynomial form could not grow that fast. | `sfc_physics.py` revenue block, `config.py` |
+| **Forward-looking ROI:** `roi_coverage` = revenue × exp(clip(4 × smoothed quarterly growth, −1, 1.5)) / required revenue, with new state `ai_revenue_growth`. | Current revenue covers only ~0.33 of the capex burden while credit is calm: markets price expected growth. Stress now arises from a growth slowdown instead of fixed current-revenue thresholds. | `sfc_physics.py` `compute_diagnostics`, `config.py` (`FORWARD_ROI_*`) |
+| The backtest handles masked quarters and scores log-scale series in log space for the model **and** the baselines. The recovery harness mirrors the mask and uses multiplicative noise. | Fair comparison with exponential trends | `calibration.py`, `validation/param_recovery.py` |
+| Fix: ablation runs always copy the current base run's calibration and policies. | Copying "only if missing" reused committed v5.6 files (15 parameters) in v5.7 ablations (17 parameters). | `run_v5.py` |
+
+### v5.7 full-run results vs v5.6
+
+| Item | v5.6 | **v5.7** |
+|---|---:|---:|
+| Continuity gate (capex / revenue log-ratio) | CONSISTENT (−0.15 / −0.13 vs a 2–30× inflated revenue target) | **CONSISTENT (−0.09 / +0.07 vs disclosed revenue)** |
+| Parameters identified (recovery) | 6/7 | 7/9 (`enterprise_overhead_mult` and `china_indigenization_rate` not) |
+| 12m capex P50 | $1,015B | $1,190B |
+| 12m AI revenue P50 | $305B (old concept) | $323B (disclosed concept, from ~$130B today) |
+| 10y systemic credit collapse | 35.7% | **~5%** |
+| 10y Broad AGI / RSI | 20.4% / 20.7% | 16.2% / 21.7% |
+| Agents' contribution to 10y AGI (full vs heuristic) | +8.5 pp | +3.5 pp |
+| Exploitability (best-response gain) | 0.87–1.16 SD | 0.60–0.87 SD |
+| Backtest vs random walk with drift (mean, all series) | −0.04 | −0.07 (log-linear trend beats the model on revenue) |
+| Catastrophe cross-check | agree 3y & 10y | agree 10y; disagree 3y/5y (both < 0.03%) |
+
+How to read this:
+- Tying revenue to disclosures **removed the inflated revenue assumption** and, through forward-looking ROI, **cut systemic credit collapse from ~36% to ~5%**. That figure is now governed by the judgement constants of the forward-ROI block (LIMITATIONS §13).
+- The learned agents now change the long-run outcomes only modestly relative to heuristic behaviour.
+- The backtest did not improve: a log-linear trend still forecasts revenue better.

@@ -1,37 +1,37 @@
 # Ablation table: `empirical_baseline`
 
-- **full model**: version `v5.6`, preset `full`, policies: trained in this run
-- **heuristic-agents**: version `v5.6`, preset `full`, policies: full-model policies (fixed-policy ablation)
-- **no-paradigm_jumps**: version `v5.6`, preset `full`, policies: full-model policies (fixed-policy ablation)
-- **no-rsi_boost**: version `v5.6`, preset `full`, policies: full-model policies (fixed-policy ablation)
-- **no-rsi_ceiling_floor**: version `v5.6`, preset `full`, policies: full-model policies (fixed-policy ablation)
+- **full model**: version `v5.7`, preset `full`, policies: cached
+- **heuristic-agents**: version `v5.7`, preset `full`, policies: full-model policies (fixed-policy ablation)
+- **no-paradigm_jumps**: version `v5.7`, preset `full`, policies: full-model policies (fixed-policy ablation)
+- **no-rsi_boost**: version `v5.7`, preset `full`, policies: full-model policies (fixed-policy ablation)
+- **no-rsi_ceiling_floor**: version `v5.7`, preset `full`, policies: full-model policies (fixed-policy ablation)
 
 ## 3yr
 
 | Run | RSI % | Broad AGI % | Catastrophe % | Taiwan % | Capex bust % | Treaty % | GW P50 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| full model | 0.02 | 0.0 | 0.002 | 6.13 | 27.71 | 0.64 | 193.8 |
-| heuristic-agents | 0.02 | 0.0 | 0.003 | 6.12 | 31.08 | 0.99 | 193.4 |
-| no-paradigm_jumps | 0.02 | 0.0 | 0.002 | 6.13 | 27.85 | 0.64 | 193.7 |
-| no-rsi_boost | 0.02 | 0.0 | 0.002 | 6.13 | 27.71 | 0.64 | 193.8 |
-| no-rsi_ceiling_floor | 0.02 | 0.0 | 0.002 | 6.13 | 27.71 | 0.64 | 193.8 |
+| full model | 0.02 | 0.0 | 0.003 | 6.13 | 30.42 | 0.6 | 191.3 |
+| heuristic-agents | 0.01 | 0.0 | 0.003 | 6.13 | 35.81 | 0.98 | 189.7 |
+| no-paradigm_jumps | 0.02 | 0.0 | 0.003 | 6.13 | 30.45 | 0.59 | 191.3 |
+| no-rsi_boost | 0.02 | 0.0 | 0.003 | 6.13 | 30.42 | 0.6 | 191.3 |
+| no-rsi_ceiling_floor | 0.02 | 0.0 | 0.003 | 6.13 | 30.42 | 0.6 | 191.3 |
 
 ## 5yr
 
 | Run | RSI % | Broad AGI % | Catastrophe % | Taiwan % | Capex bust % | Treaty % | GW P50 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| full model | 1.55 | 0.02 | 0.017 | 10.25 | 45.54 | 5.89 | 254.9 |
-| heuristic-agents | 0.81 | 0.01 | 0.014 | 10.23 | 54.27 | 6.79 | 253.4 |
-| no-paradigm_jumps | 1.22 | 0.01 | 0.011 | 10.25 | 45.72 | 5.87 | 254.8 |
-| no-rsi_boost | 1.55 | 0.02 | 0.017 | 10.25 | 45.54 | 5.89 | 254.9 |
-| no-rsi_ceiling_floor | 1.55 | 0.02 | 0.017 | 10.25 | 45.54 | 5.89 | 254.9 |
+| full model | 1.38 | 0.0 | 0.014 | 10.24 | 61.24 | 6.05 | 250.4 |
+| heuristic-agents | 1.09 | 0.0 | 0.012 | 10.24 | 68.8 | 7.01 | 248.5 |
+| no-paradigm_jumps | 1.07 | 0.0 | 0.011 | 10.23 | 61.3 | 6.03 | 250.4 |
+| no-rsi_boost | 1.38 | 0.0 | 0.014 | 10.24 | 61.24 | 6.05 | 250.4 |
+| no-rsi_ceiling_floor | 1.38 | 0.0 | 0.014 | 10.24 | 61.24 | 6.05 | 250.4 |
 
 ## 10yr
 
 | Run | RSI % | Broad AGI % | Catastrophe % | Taiwan % | Capex bust % | Treaty % | GW P50 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| full model | 20.69 | 20.38 | 0.327 | 19.23 | 87.81 | 42.09 | 406.1 |
-| heuristic-agents | 14.96 | 11.86 | 0.186 | 19.11 | 92.23 | 43.81 | 402.3 |
-| no-paradigm_jumps | 17.49 | 16.17 | 0.218 | 19.22 | 87.81 | 42.01 | 405.7 |
-| no-rsi_boost | 20.69 | 19.81 | 0.226 | 19.23 | 87.81 | 42.23 | 406.1 |
-| no-rsi_ceiling_floor | 20.69 | 20.37 | 0.327 | 19.23 | 87.81 | 42.09 | 406.1 |
+| full model | 21.71 | 16.19 | 0.272 | 19.17 | 79.41 | 45.67 | 446.0 |
+| heuristic-agents | 18.73 | 12.73 | 0.256 | 19.0 | 83.93 | 47.09 | 440.1 |
+| no-paradigm_jumps | 18.28 | 12.76 | 0.198 | 19.16 | 79.95 | 45.49 | 444.6 |
+| no-rsi_boost | 21.71 | 15.46 | 0.206 | 19.17 | 79.41 | 45.79 | 446.0 |
+| no-rsi_ceiling_floor | 21.71 | 16.18 | 0.272 | 19.17 | 79.41 | 45.67 | 446.0 |
