@@ -42,11 +42,14 @@ INIT_STATE_DISPERSION_SCALE: float = 1.0
 # pi_heuristic is the QRE heuristic policy used to calibrate Stage 1. The coefficient anneals linearly
 # from START to END over training: agents begin near historically consistent behaviour and deviate
 # only where their rewards justify it. Set both to 0.0 to disable (reproduces v5.3 training).
-# v5.6: chosen by validation/tune_behavior_prior.py (results/validation/behavior_prior_sweep.md):
-# 0.30 -> 0.05 failed the continuity gate (capex log-ratio -0.70), 0.30 -> 0.15 failed (-0.43),
-# a constant 0.30 with historical episodes every 2 updates passed (-0.16, 7/7 targets in band).
-BEHAVIOR_PRIOR_KL_START: float = 0.30
-BEHAVIOR_PRIOR_KL_END: float = 0.30
+# Chosen by validation/tune_behavior_prior.py (results/validation/behavior_prior_sweep.md).
+# v5.4 data: 0.30->0.05 failed the continuity gate (capex log-ratio -0.70), 0.30->0.15 failed (-0.43).
+# v5.6 sourced-capex data: 0.30/every-2 passed (-0.31, 6/7), 0.40/every-1 passed (-0.20, 7/7),
+# 0.50/every-1 passed closest to history (-0.15, 7/7) and is the default. Stronger priors keep agents
+# closer to observed behaviour at the cost of higher measured exploitability (agents are further from
+# best responses to their modelled rewards).
+BEHAVIOR_PRIOR_KL_START: float = 0.50
+BEHAVIOR_PRIOR_KL_END: float = 0.50
 
 # Continuity gate for the Stage 2B diagnostic: minimum number of the 7 Q4-2026 targets inside the MARL
 # 90% band, and maximum |log(median / target)| for capex and revenue, for Stage 2 to count as consistent.
@@ -55,7 +58,7 @@ CONTINUITY_MAX_ABS_LOG_RATIO: float = 0.35
 
 # Every N PPO updates, run one extra PPO update on Q4-2022 -> Q4-2026 episodes (historical_mode=True)
 # so agents are trained in the regime the continuity check evaluates. 0 disables (v5.3 behaviour).
-MARL_HISTORICAL_EPISODE_EVERY: int = 2
+MARL_HISTORICAL_EPISODE_EVERY: int = 1
 
 # =============================================================================
 # 1. STRUCTURAL PARAMETER PYTREE (15 PARAMS = 7 SMC-FITTED + 8 EXTERNAL)
