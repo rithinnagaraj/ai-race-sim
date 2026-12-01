@@ -9,196 +9,212 @@
       1.0,
       1.0
     ],
-    "final_entropy": 0.866,
-    "final_approx_kl": 0.00076,
+    "final_entropy": 1.0441,
+    "final_approx_kl": 0.00077,
+    "final_behavior_prior_kl": 0.03408,
     "nashconv_guard": {
       "method": "approximate_ippo_best_response_stability",
       "discount_gamma": 0.96,
-      "nashconv_total": 0.1893,
-      "mean_exploitability": 0.027,
-      "mean_std_normalized_exploitability": 0.051,
-      "normalized_exploitability_pct": 0.9,
-      "gate_status": "PASS",
+      "nashconv_total": 5.0702,
+      "mean_exploitability": 0.7243,
+      "mean_std_normalized_exploitability": 1.004,
+      "normalized_exploitability_pct": 30.27,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
       "br_updates_per_agent": 80,
       "exploitability_by_agent": {
-        "us_closed_labs": 0.0293,
-        "hyperscaler_finance": 0.0524,
-        "open_disruptors": 0.0155,
-        "china_state_stack": 0.0277,
-        "us_regulators": 0.0496,
-        "middle_powers": 0.0,
-        "safety_defenders": 0.0148
+        "us_closed_labs": 0.5234,
+        "hyperscaler_finance": 3.6944,
+        "open_disruptors": 0.2626,
+        "china_state_stack": 0.2768,
+        "us_regulators": 0.0723,
+        "middle_powers": 0.0483,
+        "safety_defenders": 0.1925
       },
       "std_normalized_exploitability_by_agent": {
-        "us_closed_labs": 0.065,
-        "hyperscaler_finance": 0.075,
-        "open_disruptors": 0.056,
-        "china_state_stack": 0.06,
-        "us_regulators": 0.082,
-        "middle_powers": 0.0,
-        "safety_defenders": 0.016
+        "us_closed_labs": 1.061,
+        "hyperscaler_finance": 4.106,
+        "open_disruptors": 0.93,
+        "china_state_stack": 0.521,
+        "us_regulators": 0.104,
+        "middle_powers": 0.096,
+        "safety_defenders": 0.213
       },
       "baseline_returns": {
-        "us_closed_labs": 3.96,
-        "hyperscaler_finance": 8.779,
-        "open_disruptors": 1.2,
-        "china_state_stack": -2.14,
-        "us_regulators": 0.81,
-        "middle_powers": 1.437,
-        "safety_defenders": 2.818
+        "us_closed_labs": 3.509,
+        "hyperscaler_finance": 5.113,
+        "open_disruptors": 1.147,
+        "china_state_stack": -2.295,
+        "us_regulators": 0.131,
+        "middle_powers": 1.188,
+        "safety_defenders": 2.998
       },
       "best_response_returns": {
-        "us_closed_labs": 3.99,
-        "hyperscaler_finance": 8.831,
-        "open_disruptors": 1.215,
-        "china_state_stack": -2.112,
-        "us_regulators": 0.859,
-        "middle_powers": 1.429,
-        "safety_defenders": 2.833
+        "us_closed_labs": 4.033,
+        "hyperscaler_finance": 8.808,
+        "open_disruptors": 1.409,
+        "china_state_stack": -2.019,
+        "us_regulators": 0.203,
+        "middle_powers": 1.236,
+        "safety_defenders": 3.19
       }
     },
     "action_mix": {
       "us_closed_labs": [
-        0.368,
-        0.113,
-        0.003,
-        0.516
+        0.276,
+        0.38,
+        0.24,
+        0.104
       ],
       "hyperscaler_finance": [
-        0.178,
-        0.184,
-        0.507,
-        0.13
+        0.588,
+        0.247,
+        0.105,
+        0.059
       ],
       "open_disruptors": [
-        0.907,
-        0.027,
-        0.016,
-        0.049
+        0.447,
+        0.302,
+        0.09,
+        0.162
       ],
       "china_state_stack": [
-        0.034,
-        0.821,
-        0.145,
-        0.001
+        0.754,
+        0.184,
+        0.058,
+        0.004
       ],
       "us_regulators": [
-        0.235,
-        0.326,
-        0.281,
-        0.158
+        0.146,
+        0.439,
+        0.103,
+        0.312
       ],
       "middle_powers": [
-        0.282,
-        0.06,
-        0.405,
-        0.253
+        0.429,
+        0.225,
+        0.14,
+        0.206
       ],
       "safety_defenders": [
-        0.228,
-        0.678,
-        0.043,
-        0.051
+        0.344,
+        0.137,
+        0.174,
+        0.344
       ]
     },
     "training_curve": [
       {
         "update": 1,
-        "pg_loss": -0.0022,
-        "v_loss": 0.8034,
-        "entropy": 1.3812,
-        "approx_kl": 0.00517,
+        "pg_loss": 0.0049,
+        "v_loss": 0.7737,
+        "entropy": 1.3747,
+        "approx_kl": 0.01172,
+        "behavior_prior_kl": 0.72979,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.357,
-          18.61,
-          2.608,
-          -4.884,
-          1.577,
-          3.013,
-          6.033
+          8.313,
+          17.755,
+          2.613,
+          -4.886,
+          0.912,
+          2.938,
+          6.006
         ]
       },
       {
         "update": 44,
-        "pg_loss": -0.0003,
-        "v_loss": 0.0978,
-        "entropy": 1.1421,
-        "approx_kl": 0.00068,
+        "pg_loss": 0.002,
+        "v_loss": 0.0854,
+        "entropy": 1.0768,
+        "approx_kl": 0.00314,
+        "behavior_prior_kl": 0.04931,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.899,
-          19.657,
-          2.948,
-          -4.422,
-          1.677,
-          3.618,
-          5.464
+          6.783,
+          12.202,
+          2.875,
+          -4.459,
+          -0.038,
+          3.233,
+          6.352
         ]
       },
       {
         "update": 88,
-        "pg_loss": -0.0003,
-        "v_loss": 0.1032,
-        "entropy": 1.0899,
-        "approx_kl": 0.00053,
+        "pg_loss": 0.0022,
+        "v_loss": 0.0854,
+        "entropy": 1.0606,
+        "approx_kl": 0.00232,
+        "behavior_prior_kl": 0.04306,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.021,
-          19.984,
-          2.998,
-          -4.482,
-          1.821,
-          3.63,
-          5.361
+          6.69,
+          12.18,
+          2.902,
+          -4.384,
+          -0.152,
+          3.241,
+          6.375
         ]
       },
       {
         "update": 132,
-        "pg_loss": -0.0002,
-        "v_loss": 0.0854,
-        "entropy": 1.0346,
-        "approx_kl": 0.00088,
+        "pg_loss": 0.0018,
+        "v_loss": 0.0811,
+        "entropy": 1.0573,
+        "approx_kl": 0.00147,
+        "behavior_prior_kl": 0.03796,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.0,
-          19.937,
-          2.982,
-          -4.313,
-          1.686,
-          3.647,
-          5.564
+          6.628,
+          12.07,
+          2.923,
+          -4.383,
+          -0.138,
+          3.212,
+          6.303
         ]
       },
       {
         "update": 176,
-        "pg_loss": -0.0001,
-        "v_loss": 0.0866,
-        "entropy": 0.9679,
-        "approx_kl": 0.00098,
+        "pg_loss": 0.0001,
+        "v_loss": 0.0836,
+        "entropy": 1.0496,
+        "approx_kl": 0.00117,
+        "behavior_prior_kl": 0.03525,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.92,
-          19.848,
-          3.002,
-          -4.248,
-          1.721,
-          3.576,
-          5.648
+          6.597,
+          11.876,
+          2.852,
+          -4.421,
+          -0.24,
+          3.161,
+          6.384
         ]
       },
       {
         "update": 220,
-        "pg_loss": -0.0002,
-        "v_loss": 0.0937,
-        "entropy": 0.866,
-        "approx_kl": 0.00076,
+        "pg_loss": -0.0001,
+        "v_loss": 0.0818,
+        "entropy": 1.0441,
+        "approx_kl": 0.00077,
+        "behavior_prior_kl": 0.03408,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.941,
-          19.912,
-          2.976,
-          -4.242,
-          1.663,
-          3.534,
-          5.496
+          6.531,
+          11.645,
+          2.882,
+          -4.387,
+          -0.234,
+          3.141,
+          6.346
         ]
       }
-    ]
+    ],
+    "population_index": 0,
+    "archetype_idx": 0,
+    "replicate": 0
   },
   {
     "seed": 203712,
@@ -210,196 +226,212 @@
       1.15,
       0.65
     ],
-    "final_entropy": 0.8353,
-    "final_approx_kl": 0.00058,
+    "final_entropy": 1.0402,
+    "final_approx_kl": 0.0009,
+    "final_behavior_prior_kl": 0.03926,
     "nashconv_guard": {
       "method": "approximate_ippo_best_response_stability",
       "discount_gamma": 0.96,
-      "nashconv_total": 0.1652,
-      "mean_exploitability": 0.0236,
-      "mean_std_normalized_exploitability": 0.047,
-      "normalized_exploitability_pct": 0.73,
-      "gate_status": "PASS",
+      "nashconv_total": 4.115,
+      "mean_exploitability": 0.5879,
+      "mean_std_normalized_exploitability": 0.868,
+      "normalized_exploitability_pct": 21.44,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
       "br_updates_per_agent": 80,
       "exploitability_by_agent": {
-        "us_closed_labs": 0.046,
-        "hyperscaler_finance": 0.0,
-        "open_disruptors": 0.0055,
-        "china_state_stack": 0.0345,
-        "us_regulators": 0.0469,
-        "middle_powers": 0.0222,
-        "safety_defenders": 0.0101
+        "us_closed_labs": 0.8107,
+        "hyperscaler_finance": 2.2928,
+        "open_disruptors": 0.3678,
+        "china_state_stack": 0.2983,
+        "us_regulators": 0.1486,
+        "middle_powers": 0.0429,
+        "safety_defenders": 0.154
       },
       "std_normalized_exploitability_by_agent": {
-        "us_closed_labs": 0.081,
-        "hyperscaler_finance": 0.0,
-        "open_disruptors": 0.024,
-        "china_state_stack": 0.072,
-        "us_regulators": 0.091,
-        "middle_powers": 0.049,
-        "safety_defenders": 0.012
+        "us_closed_labs": 1.376,
+        "hyperscaler_finance": 2.14,
+        "open_disruptors": 1.499,
+        "china_state_stack": 0.541,
+        "us_regulators": 0.248,
+        "middle_powers": 0.093,
+        "safety_defenders": 0.18
       },
       "baseline_returns": {
-        "us_closed_labs": 4.653,
-        "hyperscaler_finance": 10.964,
-        "open_disruptors": 0.6,
-        "china_state_stack": -2.465,
-        "us_regulators": 2.013,
-        "middle_powers": 1.151,
-        "safety_defenders": 0.846
+        "us_closed_labs": 4.06,
+        "hyperscaler_finance": 8.677,
+        "open_disruptors": 0.527,
+        "china_state_stack": -2.549,
+        "us_regulators": 1.231,
+        "middle_powers": 0.919,
+        "safety_defenders": 1.233
       },
       "best_response_returns": {
-        "us_closed_labs": 4.699,
-        "hyperscaler_finance": 10.912,
-        "open_disruptors": 0.605,
-        "china_state_stack": -2.43,
-        "us_regulators": 2.06,
-        "middle_powers": 1.173,
-        "safety_defenders": 0.856
+        "us_closed_labs": 4.87,
+        "hyperscaler_finance": 10.969,
+        "open_disruptors": 0.895,
+        "china_state_stack": -2.251,
+        "us_regulators": 1.38,
+        "middle_powers": 0.962,
+        "safety_defenders": 1.387
       }
     },
     "action_mix": {
       "us_closed_labs": [
-        0.544,
-        0.039,
-        0.002,
-        0.415
+        0.282,
+        0.393,
+        0.212,
+        0.113
       ],
       "hyperscaler_finance": [
-        0.171,
-        0.218,
-        0.546,
-        0.066
+        0.573,
+        0.287,
+        0.101,
+        0.04
       ],
       "open_disruptors": [
-        0.967,
-        0.009,
-        0.007,
-        0.017
+        0.496,
+        0.271,
+        0.078,
+        0.155
       ],
       "china_state_stack": [
-        0.041,
-        0.82,
-        0.139,
-        0.001
+        0.743,
+        0.18,
+        0.072,
+        0.005
       ],
       "us_regulators": [
-        0.275,
-        0.224,
-        0.287,
-        0.214
+        0.136,
+        0.431,
+        0.097,
+        0.335
       ],
       "middle_powers": [
-        0.271,
-        0.066,
-        0.254,
-        0.41
+        0.424,
+        0.222,
+        0.147,
+        0.207
       ],
       "safety_defenders": [
-        0.241,
-        0.664,
-        0.048,
-        0.046
+        0.361,
+        0.126,
+        0.161,
+        0.352
       ]
     },
     "training_curve": [
       {
         "update": 1,
-        "pg_loss": -0.0023,
-        "v_loss": 1.1904,
-        "entropy": 1.3824,
-        "approx_kl": 0.00387,
+        "pg_loss": 0.0042,
+        "v_loss": 1.187,
+        "entropy": 1.3745,
+        "approx_kl": 0.01167,
+        "behavior_prior_kl": 0.72788,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          9.679,
-          24.199,
-          1.032,
-          -5.44,
-          4.17,
-          2.324,
-          2.413
+          9.645,
+          23.855,
+          1.025,
+          -5.443,
+          3.479,
+          2.246,
+          2.387
         ]
       },
       {
         "update": 44,
-        "pg_loss": -0.0003,
-        "v_loss": 0.1309,
-        "entropy": 1.0578,
-        "approx_kl": 0.0014,
+        "pg_loss": 0.0014,
+        "v_loss": 0.0904,
+        "entropy": 1.0717,
+        "approx_kl": 0.00324,
+        "behavior_prior_kl": 0.05495,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          9.086,
-          24.277,
-          1.742,
-          -4.96,
-          4.387,
-          3.038,
-          1.226
+          7.683,
+          19.379,
+          1.614,
+          -4.873,
+          2.467,
+          2.705,
+          2.611
         ]
       },
       {
         "update": 88,
-        "pg_loss": -0.0002,
-        "v_loss": 0.1379,
-        "entropy": 1.0185,
-        "approx_kl": 0.00095,
+        "pg_loss": 0.0001,
+        "v_loss": 0.0895,
+        "entropy": 1.0577,
+        "approx_kl": 0.00163,
+        "behavior_prior_kl": 0.04718,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          9.074,
-          24.262,
-          1.714,
-          -4.862,
-          4.348,
-          3.046,
-          1.446
+          7.445,
+          19.045,
+          1.677,
+          -4.776,
+          2.322,
+          2.633,
+          2.55
         ]
       },
       {
         "update": 132,
-        "pg_loss": -0.0003,
-        "v_loss": 0.1186,
-        "entropy": 0.9544,
-        "approx_kl": 0.00086,
+        "pg_loss": 0.0004,
+        "v_loss": 0.0896,
+        "entropy": 1.0486,
+        "approx_kl": 0.00164,
+        "behavior_prior_kl": 0.0419,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          9.205,
-          24.465,
-          1.672,
-          -4.893,
-          4.41,
-          3.008,
-          1.491
+          7.538,
+          18.971,
+          1.618,
+          -4.865,
+          2.352,
+          2.539,
+          2.532
         ]
       },
       {
         "update": 176,
-        "pg_loss": -0.0001,
-        "v_loss": 0.1114,
-        "entropy": 0.9074,
-        "approx_kl": 0.00079,
+        "pg_loss": -0.0005,
+        "v_loss": 0.0891,
+        "entropy": 1.0418,
+        "approx_kl": 0.00114,
+        "behavior_prior_kl": 0.03929,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          9.184,
-          24.517,
-          1.676,
+          7.504,
+          18.908,
+          1.622,
           -4.856,
-          4.392,
-          2.999,
-          1.447
+          2.294,
+          2.563,
+          2.441
         ]
       },
       {
         "update": 220,
-        "pg_loss": -0.0002,
-        "v_loss": 0.1033,
-        "entropy": 0.8353,
-        "approx_kl": 0.00058,
+        "pg_loss": -0.0004,
+        "v_loss": 0.0859,
+        "entropy": 1.0402,
+        "approx_kl": 0.0009,
+        "behavior_prior_kl": 0.03926,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          9.173,
-          24.548,
-          1.682,
-          -4.838,
-          4.392,
-          2.962,
-          1.508
+          7.419,
+          18.839,
+          1.664,
+          -4.785,
+          2.231,
+          2.584,
+          2.504
         ]
       }
-    ]
+    ],
+    "population_index": 1,
+    "archetype_idx": 1,
+    "replicate": 0
   },
   {
     "seed": 203813,
@@ -411,196 +443,212 @@
       0.8,
       1.45
     ],
-    "final_entropy": 0.9439,
-    "final_approx_kl": 0.00083,
+    "final_entropy": 1.0494,
+    "final_approx_kl": 0.00053,
+    "final_behavior_prior_kl": 0.03363,
     "nashconv_guard": {
       "method": "approximate_ippo_best_response_stability",
       "discount_gamma": 0.96,
-      "nashconv_total": 0.2342,
-      "mean_exploitability": 0.0335,
-      "mean_std_normalized_exploitability": 0.058,
-      "normalized_exploitability_pct": 0.97,
-      "gate_status": "PASS",
+      "nashconv_total": 5.4332,
+      "mean_exploitability": 0.7762,
+      "mean_std_normalized_exploitability": 1.004,
+      "normalized_exploitability_pct": 27.89,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
       "br_updates_per_agent": 80,
       "exploitability_by_agent": {
-        "us_closed_labs": 0.0096,
-        "hyperscaler_finance": 0.0305,
-        "open_disruptors": 0.0323,
-        "china_state_stack": 0.0327,
-        "us_regulators": 0.0714,
-        "middle_powers": 0.0233,
-        "safety_defenders": 0.0344
+        "us_closed_labs": 0.3117,
+        "hyperscaler_finance": 4.3259,
+        "open_disruptors": 0.1779,
+        "china_state_stack": 0.2572,
+        "us_regulators": 0.0904,
+        "middle_powers": 0.0255,
+        "safety_defenders": 0.2447
       },
       "std_normalized_exploitability_by_agent": {
-        "us_closed_labs": 0.021,
-        "hyperscaler_finance": 0.054,
-        "open_disruptors": 0.09,
-        "china_state_stack": 0.071,
-        "us_regulators": 0.093,
-        "middle_powers": 0.044,
-        "safety_defenders": 0.034
+        "us_closed_labs": 0.628,
+        "hyperscaler_finance": 5.011,
+        "open_disruptors": 0.485,
+        "china_state_stack": 0.509,
+        "us_regulators": 0.104,
+        "middle_powers": 0.048,
+        "safety_defenders": 0.243
       },
       "baseline_returns": {
-        "us_closed_labs": 4.057,
-        "hyperscaler_finance": 7.647,
-        "open_disruptors": 1.568,
-        "china_state_stack": -1.752,
-        "us_regulators": -0.577,
-        "middle_powers": 2.216,
-        "safety_defenders": 6.444
+        "us_closed_labs": 3.567,
+        "hyperscaler_finance": 3.262,
+        "open_disruptors": 1.517,
+        "china_state_stack": -1.951,
+        "us_regulators": -1.294,
+        "middle_powers": 1.822,
+        "safety_defenders": 6.068
       },
       "best_response_returns": {
-        "us_closed_labs": 4.066,
-        "hyperscaler_finance": 7.678,
-        "open_disruptors": 1.6,
-        "china_state_stack": -1.719,
-        "us_regulators": -0.505,
-        "middle_powers": 2.239,
-        "safety_defenders": 6.478
+        "us_closed_labs": 3.879,
+        "hyperscaler_finance": 7.588,
+        "open_disruptors": 1.695,
+        "china_state_stack": -1.694,
+        "us_regulators": -1.204,
+        "middle_powers": 1.848,
+        "safety_defenders": 6.313
       }
     },
     "action_mix": {
       "us_closed_labs": [
-        0.308,
-        0.202,
-        0.013,
-        0.477
+        0.237,
+        0.388,
+        0.274,
+        0.101
       ],
       "hyperscaler_finance": [
-        0.164,
-        0.177,
-        0.502,
-        0.157
+        0.606,
+        0.21,
+        0.106,
+        0.077
       ],
       "open_disruptors": [
-        0.76,
-        0.044,
-        0.036,
-        0.16
+        0.395,
+        0.324,
+        0.097,
+        0.183
       ],
       "china_state_stack": [
-        0.038,
-        0.739,
-        0.222,
-        0.001
+        0.756,
+        0.171,
+        0.069,
+        0.003
       ],
       "us_regulators": [
-        0.217,
-        0.338,
-        0.26,
-        0.186
+        0.139,
+        0.441,
+        0.096,
+        0.324
       ],
       "middle_powers": [
-        0.223,
-        0.061,
-        0.57,
-        0.147
+        0.429,
+        0.231,
+        0.156,
+        0.184
       ],
       "safety_defenders": [
-        0.23,
-        0.62,
-        0.062,
-        0.089
+        0.36,
+        0.142,
+        0.16,
+        0.338
       ]
     },
     "training_curve": [
       {
         "update": 1,
-        "pg_loss": -0.0017,
-        "v_loss": 0.7892,
-        "entropy": 1.3824,
-        "approx_kl": 0.00397,
+        "pg_loss": 0.0054,
+        "v_loss": 0.7661,
+        "entropy": 1.3744,
+        "approx_kl": 0.01173,
+        "behavior_prior_kl": 0.72561,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.327,
-          15.657,
-          3.553,
-          -4.181,
-          -1.814,
-          4.384,
-          12.0
+          8.259,
+          14.46,
+          3.575,
+          -4.169,
+          -2.485,
+          4.283,
+          12.02
         ]
       },
       {
         "update": 44,
-        "pg_loss": -0.0003,
-        "v_loss": 0.1051,
-        "entropy": 1.1993,
-        "approx_kl": 0.00115,
+        "pg_loss": 0.0024,
+        "v_loss": 0.1086,
+        "entropy": 1.0765,
+        "approx_kl": 0.00239,
+        "behavior_prior_kl": 0.04724,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.065,
-          17.364,
-          3.81,
-          -3.709,
-          -1.622,
-          5.065,
-          12.501
+          6.893,
+          8.076,
+          3.581,
+          -3.765,
+          -3.451,
+          4.521,
+          13.161
         ]
       },
       {
         "update": 88,
-        "pg_loss": -0.0004,
-        "v_loss": 0.1089,
-        "entropy": 1.1526,
-        "approx_kl": 0.00126,
+        "pg_loss": 0.0004,
+        "v_loss": 0.106,
+        "entropy": 1.0664,
+        "approx_kl": 0.00145,
+        "behavior_prior_kl": 0.03962,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.109,
-          17.396,
-          3.75,
-          -3.748,
-          -1.665,
-          5.05,
-          12.732
+          6.79,
+          8.037,
+          3.561,
+          -3.819,
+          -3.491,
+          4.371,
+          12.84
         ]
       },
       {
         "update": 132,
-        "pg_loss": -0.0003,
-        "v_loss": 0.0977,
-        "entropy": 1.1047,
-        "approx_kl": 0.00065,
+        "pg_loss": 0.0009,
+        "v_loss": 0.1074,
+        "entropy": 1.0581,
+        "approx_kl": 0.00167,
+        "behavior_prior_kl": 0.03728,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.162,
-          17.496,
-          3.787,
-          -3.649,
-          -1.61,
-          5.123,
-          12.882
+          6.809,
+          8.108,
+          3.592,
+          -3.776,
+          -3.486,
+          4.419,
+          12.782
         ]
       },
       {
         "update": 176,
-        "pg_loss": -0.0001,
-        "v_loss": 0.094,
-        "entropy": 1.0486,
-        "approx_kl": 0.00099,
+        "pg_loss": 0.0001,
+        "v_loss": 0.1063,
+        "entropy": 1.0518,
+        "approx_kl": 0.00066,
+        "behavior_prior_kl": 0.03502,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.248,
-          17.533,
-          3.732,
-          -3.605,
-          -1.593,
-          5.188,
-          13.034
+          6.745,
+          7.989,
+          3.575,
+          -3.772,
+          -3.531,
+          4.405,
+          12.761
         ]
       },
       {
         "update": 220,
-        "pg_loss": -0.0004,
-        "v_loss": 0.0955,
-        "entropy": 0.9439,
-        "approx_kl": 0.00083,
+        "pg_loss": 0.0002,
+        "v_loss": 0.1071,
+        "entropy": 1.0494,
+        "approx_kl": 0.00053,
+        "behavior_prior_kl": 0.03363,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.24,
-          17.522,
-          3.733,
-          -3.576,
-          -1.545,
-          5.128,
-          13.038
+          6.773,
+          7.995,
+          3.617,
+          -3.799,
+          -3.48,
+          4.388,
+          12.778
         ]
       }
-    ]
+    ],
+    "population_index": 2,
+    "archetype_idx": 2,
+    "replicate": 0
   },
   {
     "seed": 203914,
@@ -612,196 +660,212 @@
       1.7,
       1.1
     ],
-    "final_entropy": 0.8288,
-    "final_approx_kl": 0.00058,
+    "final_entropy": 1.0418,
+    "final_approx_kl": 0.00051,
+    "final_behavior_prior_kl": 0.03737,
     "nashconv_guard": {
       "method": "approximate_ippo_best_response_stability",
       "discount_gamma": 0.96,
-      "nashconv_total": 0.1488,
-      "mean_exploitability": 0.0213,
-      "mean_std_normalized_exploitability": 0.039,
-      "normalized_exploitability_pct": 0.65,
-      "gate_status": "PASS",
+      "nashconv_total": 4.9759,
+      "mean_exploitability": 0.7108,
+      "mean_std_normalized_exploitability": 0.984,
+      "normalized_exploitability_pct": 27.25,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
       "br_updates_per_agent": 80,
       "exploitability_by_agent": {
-        "us_closed_labs": 0.0189,
-        "hyperscaler_finance": 0.0214,
-        "open_disruptors": 0.0125,
-        "china_state_stack": 0.0307,
-        "us_regulators": 0.0357,
-        "middle_powers": 0.0107,
-        "safety_defenders": 0.0188
+        "us_closed_labs": 0.6618,
+        "hyperscaler_finance": 3.3201,
+        "open_disruptors": 0.3349,
+        "china_state_stack": 0.3326,
+        "us_regulators": 0.105,
+        "middle_powers": 0.0258,
+        "safety_defenders": 0.1955
       },
       "std_normalized_exploitability_by_agent": {
-        "us_closed_labs": 0.036,
-        "hyperscaler_finance": 0.026,
-        "open_disruptors": 0.051,
-        "china_state_stack": 0.056,
-        "us_regulators": 0.058,
-        "middle_powers": 0.023,
-        "safety_defenders": 0.021
+        "us_closed_labs": 1.139,
+        "hyperscaler_finance": 3.618,
+        "open_disruptors": 1.219,
+        "china_state_stack": 0.499,
+        "us_regulators": 0.139,
+        "middle_powers": 0.054,
+        "safety_defenders": 0.222
       },
       "baseline_returns": {
-        "us_closed_labs": 4.48,
-        "hyperscaler_finance": 9.175,
-        "open_disruptors": 0.806,
-        "china_state_stack": -3.438,
-        "us_regulators": 1.662,
-        "middle_powers": 1.151,
-        "safety_defenders": 2.069
+        "us_closed_labs": 3.981,
+        "hyperscaler_finance": 5.839,
+        "open_disruptors": 0.761,
+        "china_state_stack": -3.467,
+        "us_regulators": 0.886,
+        "middle_powers": 0.995,
+        "safety_defenders": 2.331
       },
       "best_response_returns": {
-        "us_closed_labs": 4.499,
-        "hyperscaler_finance": 9.196,
-        "open_disruptors": 0.819,
-        "china_state_stack": -3.407,
-        "us_regulators": 1.697,
-        "middle_powers": 1.162,
-        "safety_defenders": 2.088
+        "us_closed_labs": 4.643,
+        "hyperscaler_finance": 9.159,
+        "open_disruptors": 1.096,
+        "china_state_stack": -3.135,
+        "us_regulators": 0.991,
+        "middle_powers": 1.021,
+        "safety_defenders": 2.526
       }
     },
     "action_mix": {
       "us_closed_labs": [
-        0.387,
-        0.074,
-        0.001,
-        0.538
+        0.282,
+        0.364,
+        0.239,
+        0.115
       ],
       "hyperscaler_finance": [
-        0.137,
-        0.209,
-        0.505,
-        0.148
+        0.598,
+        0.232,
+        0.116,
+        0.054
       ],
       "open_disruptors": [
-        0.933,
-        0.02,
-        0.016,
-        0.032
+        0.468,
+        0.283,
+        0.084,
+        0.165
       ],
       "china_state_stack": [
-        0.035,
-        0.837,
-        0.127,
-        0.001
+        0.748,
+        0.182,
+        0.066,
+        0.004
       ],
       "us_regulators": [
-        0.292,
-        0.271,
-        0.322,
-        0.116
+        0.149,
+        0.431,
+        0.1,
+        0.319
       ],
       "middle_powers": [
-        0.177,
-        0.059,
-        0.512,
-        0.252
+        0.434,
+        0.21,
+        0.159,
+        0.197
       ],
       "safety_defenders": [
-        0.227,
-        0.695,
-        0.041,
-        0.038
+        0.334,
+        0.144,
+        0.181,
+        0.341
       ]
     },
     "training_curve": [
       {
         "update": 1,
-        "pg_loss": -0.0023,
-        "v_loss": 0.9875,
-        "entropy": 1.381,
-        "approx_kl": 0.00514,
+        "pg_loss": 0.0041,
+        "v_loss": 0.949,
+        "entropy": 1.3748,
+        "approx_kl": 0.01132,
+        "behavior_prior_kl": 0.73026,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          9.354,
-          19.62,
-          1.634,
-          -7.383,
-          3.093,
-          2.485,
-          4.835
+          9.279,
+          18.826,
+          1.662,
+          -7.344,
+          2.414,
+          2.421,
+          4.794
         ]
       },
       {
         "update": 44,
-        "pg_loss": -0.0005,
-        "v_loss": 0.107,
-        "entropy": 1.1006,
-        "approx_kl": 0.00088,
+        "pg_loss": 0.0008,
+        "v_loss": 0.0894,
+        "entropy": 1.0692,
+        "approx_kl": 0.00285,
+        "behavior_prior_kl": 0.05287,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.752,
-          20.436,
-          2.156,
-          -6.821,
-          3.165,
-          3.165,
-          3.922
+          7.506,
+          13.27,
+          2.063,
+          -6.586,
+          1.157,
+          2.746,
+          5.309
         ]
       },
       {
         "update": 88,
-        "pg_loss": -0.0002,
-        "v_loss": 0.1005,
-        "entropy": 1.0407,
-        "approx_kl": 0.00095,
+        "pg_loss": -0.0003,
+        "v_loss": 0.0862,
+        "entropy": 1.06,
+        "approx_kl": 0.0018,
+        "behavior_prior_kl": 0.04445,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.737,
-          20.577,
-          2.17,
-          -6.689,
-          3.134,
-          3.058,
-          3.918
+          7.428,
+          13.228,
+          2.041,
+          -6.529,
+          1.122,
+          2.754,
+          5.087
         ]
       },
       {
         "update": 132,
-        "pg_loss": -0.0006,
-        "v_loss": 0.0956,
-        "entropy": 0.9594,
-        "approx_kl": 0.00134,
+        "pg_loss": -0.0005,
+        "v_loss": 0.0866,
+        "entropy": 1.0514,
+        "approx_kl": 0.00132,
+        "behavior_prior_kl": 0.04022,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.871,
-          20.693,
-          2.157,
-          -6.701,
-          3.208,
-          3.062,
-          4.06
+          7.411,
+          13.201,
+          2.078,
+          -6.508,
+          1.064,
+          2.698,
+          5.264
         ]
       },
       {
         "update": 176,
-        "pg_loss": -0.0004,
-        "v_loss": 0.0994,
-        "entropy": 0.9108,
-        "approx_kl": 0.00088,
+        "pg_loss": 0.0004,
+        "v_loss": 0.0907,
+        "entropy": 1.0469,
+        "approx_kl": 0.00124,
+        "behavior_prior_kl": 0.03807,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.935,
-          20.719,
-          2.105,
-          -6.81,
-          3.268,
-          2.897,
-          4.025
+          7.468,
+          13.236,
+          2.04,
+          -6.683,
+          1.141,
+          2.604,
+          4.975
         ]
       },
       {
         "update": 220,
-        "pg_loss": -0.0001,
-        "v_loss": 0.098,
-        "entropy": 0.8288,
-        "approx_kl": 0.00058,
+        "pg_loss": 0.001,
+        "v_loss": 0.0891,
+        "entropy": 1.0418,
+        "approx_kl": 0.00051,
+        "behavior_prior_kl": 0.03737,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          8.942,
-          20.807,
-          2.103,
-          -6.722,
-          3.271,
-          2.942,
-          4.109
+          7.365,
+          13.147,
+          2.079,
+          -6.575,
+          1.067,
+          2.647,
+          4.921
         ]
       }
-    ]
+    ],
+    "population_index": 3,
+    "archetype_idx": 3,
+    "replicate": 0
   },
   {
     "seed": 204015,
@@ -813,195 +877,1296 @@
       0.85,
       1.25
     ],
-    "final_entropy": 0.875,
-    "final_approx_kl": 0.00068,
+    "final_entropy": 1.0442,
+    "final_approx_kl": 0.00076,
+    "final_behavior_prior_kl": 0.03664,
     "nashconv_guard": {
       "method": "approximate_ippo_best_response_stability",
       "discount_gamma": 0.96,
-      "nashconv_total": 0.1734,
-      "mean_exploitability": 0.0248,
-      "mean_std_normalized_exploitability": 0.05,
-      "normalized_exploitability_pct": 0.91,
-      "gate_status": "PASS",
+      "nashconv_total": 6.1564,
+      "mean_exploitability": 0.8795,
+      "mean_std_normalized_exploitability": 1.136,
+      "normalized_exploitability_pct": 45.4,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
       "br_updates_per_agent": 80,
       "exploitability_by_agent": {
-        "us_closed_labs": 0.0,
-        "hyperscaler_finance": 0.0383,
-        "open_disruptors": 0.0225,
-        "china_state_stack": 0.033,
-        "us_regulators": 0.0408,
-        "middle_powers": 0.0181,
-        "safety_defenders": 0.0207
+        "us_closed_labs": 0.3811,
+        "hyperscaler_finance": 4.9966,
+        "open_disruptors": 0.2225,
+        "china_state_stack": 0.2654,
+        "us_regulators": 0.0579,
+        "middle_powers": 0.0301,
+        "safety_defenders": 0.2027
       },
       "std_normalized_exploitability_by_agent": {
-        "us_closed_labs": 0.0,
-        "hyperscaler_finance": 0.082,
-        "open_disruptors": 0.076,
-        "china_state_stack": 0.07,
-        "us_regulators": 0.065,
-        "middle_powers": 0.035,
-        "safety_defenders": 0.021
+        "us_closed_labs": 0.823,
+        "hyperscaler_finance": 5.559,
+        "open_disruptors": 0.704,
+        "china_state_stack": 0.512,
+        "us_regulators": 0.078,
+        "middle_powers": 0.059,
+        "safety_defenders": 0.218
       },
       "baseline_returns": {
-        "us_closed_labs": 3.632,
-        "hyperscaler_finance": 6.849,
-        "open_disruptors": 1.435,
-        "china_state_stack": -1.898,
-        "us_regulators": 0.082,
-        "middle_powers": 1.428,
-        "safety_defenders": 3.228
+        "us_closed_labs": 3.234,
+        "hyperscaler_finance": 1.694,
+        "open_disruptors": 1.386,
+        "china_state_stack": -2.058,
+        "us_regulators": -0.64,
+        "middle_powers": 1.161,
+        "safety_defenders": 3.388
       },
       "best_response_returns": {
-        "us_closed_labs": 3.63,
-        "hyperscaler_finance": 6.887,
-        "open_disruptors": 1.458,
-        "china_state_stack": -1.865,
-        "us_regulators": 0.123,
-        "middle_powers": 1.446,
-        "safety_defenders": 3.249
+        "us_closed_labs": 3.615,
+        "hyperscaler_finance": 6.691,
+        "open_disruptors": 1.609,
+        "china_state_stack": -1.792,
+        "us_regulators": -0.582,
+        "middle_powers": 1.191,
+        "safety_defenders": 3.59
       }
     },
     "action_mix": {
       "us_closed_labs": [
-        0.353,
-        0.08,
-        0.002,
-        0.565
+        0.265,
+        0.379,
+        0.244,
+        0.112
       ],
       "hyperscaler_finance": [
-        0.183,
-        0.179,
-        0.434,
-        0.205
+        0.618,
+        0.205,
+        0.099,
+        0.078
       ],
       "open_disruptors": [
-        0.871,
-        0.018,
-        0.02,
-        0.092
+        0.424,
+        0.318,
+        0.088,
+        0.171
       ],
       "china_state_stack": [
-        0.036,
-        0.771,
-        0.192,
-        0.001
+        0.758,
+        0.179,
+        0.06,
+        0.003
       ],
       "us_regulators": [
-        0.286,
-        0.32,
-        0.233,
-        0.161
+        0.159,
+        0.427,
+        0.097,
+        0.316
       ],
       "middle_powers": [
-        0.209,
-        0.062,
-        0.539,
-        0.189
+        0.449,
+        0.208,
+        0.146,
+        0.196
       ],
       "safety_defenders": [
-        0.271,
-        0.612,
-        0.055,
-        0.061
+        0.334,
+        0.149,
+        0.165,
+        0.353
       ]
     },
     "training_curve": [
       {
         "update": 1,
-        "pg_loss": -0.0025,
-        "v_loss": 0.4724,
-        "entropy": 1.3816,
-        "approx_kl": 0.00495,
+        "pg_loss": 0.0056,
+        "v_loss": 0.436,
+        "entropy": 1.3747,
+        "approx_kl": 0.01173,
+        "behavior_prior_kl": 0.72729,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.7,
-          13.202,
-          3.269,
-          -4.33,
-          -0.176,
-          2.968,
-          6.812
+          7.65,
+          11.759,
+          3.285,
+          -4.318,
+          -0.839,
+          2.89,
+          6.818
         ]
       },
       {
         "update": 44,
-        "pg_loss": -0.0004,
-        "v_loss": 0.089,
-        "entropy": 1.1619,
-        "approx_kl": 0.00145,
+        "pg_loss": 0.002,
+        "v_loss": 0.092,
+        "entropy": 1.0709,
+        "approx_kl": 0.0023,
+        "behavior_prior_kl": 0.04827,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.375,
-          15.399,
-          3.489,
-          -4.03,
-          -0.035,
-          3.512,
-          6.397
+          6.204,
+          4.914,
+          3.4,
+          -4.059,
+          -1.81,
+          3.059,
+          7.345
         ]
       },
       {
         "update": 88,
-        "pg_loss": -0.0003,
-        "v_loss": 0.0824,
-        "entropy": 1.0867,
-        "approx_kl": 0.00121,
+        "pg_loss": 0.0026,
+        "v_loss": 0.0864,
+        "entropy": 1.0662,
+        "approx_kl": 0.00222,
+        "behavior_prior_kl": 0.04406,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.378,
-          15.485,
-          3.522,
-          -3.984,
-          0.005,
-          3.482,
-          6.486
+          6.228,
+          5.244,
+          3.499,
+          -4.016,
+          -1.683,
+          3.106,
+          7.063
         ]
       },
       {
         "update": 132,
-        "pg_loss": -0.0002,
-        "v_loss": 0.0857,
-        "entropy": 1.0384,
-        "approx_kl": 0.00073,
+        "pg_loss": -0.0001,
+        "v_loss": 0.0856,
+        "entropy": 1.0533,
+        "approx_kl": 0.0013,
+        "behavior_prior_kl": 0.03916,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.387,
-          15.538,
-          3.537,
-          -3.948,
-          0.055,
-          3.47,
-          6.274
+          6.062,
+          4.839,
+          3.439,
+          -3.918,
+          -1.847,
+          3.091,
+          7.401
         ]
       },
       {
         "update": 176,
-        "pg_loss": -0.0003,
-        "v_loss": 0.0777,
-        "entropy": 0.9884,
-        "approx_kl": 0.0009,
+        "pg_loss": -0.0013,
+        "v_loss": 0.082,
+        "entropy": 1.0489,
+        "approx_kl": 0.0018,
+        "behavior_prior_kl": 0.03761,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.403,
-          15.55,
-          3.552,
-          -3.82,
-          0.064,
-          3.492,
-          6.484
+          6.074,
+          4.745,
+          3.417,
+          -3.92,
+          -1.904,
+          3.114,
+          7.487
+        ]
+      },
+      {
+        "update": 220,
+        "pg_loss": -0.0003,
+        "v_loss": 0.0826,
+        "entropy": 1.0442,
+        "approx_kl": 0.00076,
+        "behavior_prior_kl": 0.03664,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.093,
+          4.874,
+          3.455,
+          -3.965,
+          -1.804,
+          3.051,
+          7.204
+        ]
+      }
+    ],
+    "population_index": 4,
+    "archetype_idx": 4,
+    "replicate": 0
+  },
+  {
+    "seed": 204116,
+    "archetype": "empirical_balanced",
+    "archetype_weights": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "final_entropy": 1.0464,
+    "final_approx_kl": 0.00051,
+    "final_behavior_prior_kl": 0.03526,
+    "nashconv_guard": {
+      "method": "approximate_ippo_best_response_stability",
+      "discount_gamma": 0.96,
+      "nashconv_total": 4.9702,
+      "mean_exploitability": 0.71,
+      "mean_std_normalized_exploitability": 0.992,
+      "normalized_exploitability_pct": 29.51,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
+      "br_updates_per_agent": 80,
+      "exploitability_by_agent": {
+        "us_closed_labs": 0.512,
+        "hyperscaler_finance": 3.571,
+        "open_disruptors": 0.2551,
+        "china_state_stack": 0.277,
+        "us_regulators": 0.1136,
+        "middle_powers": 0.0349,
+        "safety_defenders": 0.2065
+      },
+      "std_normalized_exploitability_by_agent": {
+        "us_closed_labs": 1.034,
+        "hyperscaler_finance": 4.013,
+        "open_disruptors": 0.87,
+        "china_state_stack": 0.56,
+        "us_regulators": 0.165,
+        "middle_powers": 0.073,
+        "safety_defenders": 0.228
+      },
+      "baseline_returns": {
+        "us_closed_labs": 3.516,
+        "hyperscaler_finance": 5.184,
+        "open_disruptors": 1.152,
+        "china_state_stack": -2.255,
+        "us_regulators": 0.115,
+        "middle_powers": 1.228,
+        "safety_defenders": 3.006
+      },
+      "best_response_returns": {
+        "us_closed_labs": 4.028,
+        "hyperscaler_finance": 8.755,
+        "open_disruptors": 1.407,
+        "china_state_stack": -1.978,
+        "us_regulators": 0.228,
+        "middle_powers": 1.263,
+        "safety_defenders": 3.212
+      }
+    },
+    "action_mix": {
+      "us_closed_labs": [
+        0.266,
+        0.391,
+        0.236,
+        0.107
+      ],
+      "hyperscaler_finance": [
+        0.584,
+        0.247,
+        0.113,
+        0.056
+      ],
+      "open_disruptors": [
+        0.458,
+        0.29,
+        0.087,
+        0.165
+      ],
+      "china_state_stack": [
+        0.737,
+        0.193,
+        0.066,
+        0.004
+      ],
+      "us_regulators": [
+        0.146,
+        0.439,
+        0.1,
+        0.316
+      ],
+      "middle_powers": [
+        0.443,
+        0.213,
+        0.148,
+        0.196
+      ],
+      "safety_defenders": [
+        0.335,
+        0.136,
+        0.183,
+        0.347
+      ]
+    },
+    "training_curve": [
+      {
+        "update": 1,
+        "pg_loss": 0.0045,
+        "v_loss": 0.6859,
+        "entropy": 1.3749,
+        "approx_kl": 0.01157,
+        "behavior_prior_kl": 0.73754,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          8.333,
+          17.819,
+          2.622,
+          -4.862,
+          0.921,
+          2.957,
+          6.06
+        ]
+      },
+      {
+        "update": 44,
+        "pg_loss": 0.0021,
+        "v_loss": 0.087,
+        "entropy": 1.0782,
+        "approx_kl": 0.00311,
+        "behavior_prior_kl": 0.05156,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.727,
+          12.095,
+          2.912,
+          -4.415,
+          -0.103,
+          3.27,
+          6.51
+        ]
+      },
+      {
+        "update": 88,
+        "pg_loss": 0.0009,
+        "v_loss": 0.0844,
+        "entropy": 1.0626,
+        "approx_kl": 0.00182,
+        "behavior_prior_kl": 0.03995,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.565,
+          11.743,
+          2.889,
+          -4.34,
+          -0.208,
+          3.233,
+          6.513
+        ]
+      },
+      {
+        "update": 132,
+        "pg_loss": 0.0012,
+        "v_loss": 0.0825,
+        "entropy": 1.0568,
+        "approx_kl": 0.00136,
+        "behavior_prior_kl": 0.03774,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.652,
+          12.014,
+          2.895,
+          -4.414,
+          -0.136,
+          3.226,
+          6.302
+        ]
+      },
+      {
+        "update": 176,
+        "pg_loss": 0.0007,
+        "v_loss": 0.0864,
+        "entropy": 1.049,
+        "approx_kl": 0.00104,
+        "behavior_prior_kl": 0.03542,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.647,
+          11.965,
+          2.86,
+          -4.491,
+          -0.155,
+          3.163,
+          6.202
+        ]
+      },
+      {
+        "update": 220,
+        "pg_loss": 0.0009,
+        "v_loss": 0.0803,
+        "entropy": 1.0464,
+        "approx_kl": 0.00051,
+        "behavior_prior_kl": 0.03526,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.534,
+          11.773,
+          2.886,
+          -4.35,
+          -0.226,
+          3.23,
+          6.391
+        ]
+      }
+    ],
+    "population_index": 5,
+    "archetype_idx": 0,
+    "replicate": 1
+  },
+  {
+    "seed": 204217,
+    "archetype": "hubristic_fomo_race",
+    "archetype_weights": [
+      1.5,
+      0.55,
+      1.55,
+      1.15,
+      0.65
+    ],
+    "final_entropy": 1.0362,
+    "final_approx_kl": 0.00089,
+    "final_behavior_prior_kl": 0.03845,
+    "nashconv_guard": {
+      "method": "approximate_ippo_best_response_stability",
+      "discount_gamma": 0.96,
+      "nashconv_total": 4.1253,
+      "mean_exploitability": 0.5893,
+      "mean_std_normalized_exploitability": 0.867,
+      "normalized_exploitability_pct": 21.45,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
+      "br_updates_per_agent": 80,
+      "exploitability_by_agent": {
+        "us_closed_labs": 0.7966,
+        "hyperscaler_finance": 2.3295,
+        "open_disruptors": 0.3775,
+        "china_state_stack": 0.2926,
+        "us_regulators": 0.137,
+        "middle_powers": 0.0351,
+        "safety_defenders": 0.1571
+      },
+      "std_normalized_exploitability_by_agent": {
+        "us_closed_labs": 1.368,
+        "hyperscaler_finance": 2.227,
+        "open_disruptors": 1.479,
+        "china_state_stack": 0.513,
+        "us_regulators": 0.226,
+        "middle_powers": 0.074,
+        "safety_defenders": 0.181
+      },
+      "baseline_returns": {
+        "us_closed_labs": 4.066,
+        "hyperscaler_finance": 8.647,
+        "open_disruptors": 0.522,
+        "china_state_stack": -2.591,
+        "us_regulators": 1.293,
+        "middle_powers": 0.901,
+        "safety_defenders": 1.212
+      },
+      "best_response_returns": {
+        "us_closed_labs": 4.863,
+        "hyperscaler_finance": 10.976,
+        "open_disruptors": 0.899,
+        "china_state_stack": -2.299,
+        "us_regulators": 1.43,
+        "middle_powers": 0.936,
+        "safety_defenders": 1.369
+      }
+    },
+    "action_mix": {
+      "us_closed_labs": [
+        0.284,
+        0.39,
+        0.216,
+        0.11
+      ],
+      "hyperscaler_finance": [
+        0.577,
+        0.281,
+        0.099,
+        0.043
+      ],
+      "open_disruptors": [
+        0.484,
+        0.276,
+        0.081,
+        0.158
+      ],
+      "china_state_stack": [
+        0.734,
+        0.182,
+        0.079,
+        0.005
+      ],
+      "us_regulators": [
+        0.153,
+        0.43,
+        0.105,
+        0.311
+      ],
+      "middle_powers": [
+        0.438,
+        0.203,
+        0.151,
+        0.208
+      ],
+      "safety_defenders": [
+        0.347,
+        0.136,
+        0.168,
+        0.349
+      ]
+    },
+    "training_curve": [
+      {
+        "update": 1,
+        "pg_loss": 0.0033,
+        "v_loss": 1.2662,
+        "entropy": 1.3755,
+        "approx_kl": 0.01096,
+        "behavior_prior_kl": 0.7372,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          9.64,
+          23.812,
+          1.036,
+          -5.424,
+          3.496,
+          2.269,
+          2.475
+        ]
+      },
+      {
+        "update": 44,
+        "pg_loss": 0.0018,
+        "v_loss": 0.0864,
+        "entropy": 1.0708,
+        "approx_kl": 0.00248,
+        "behavior_prior_kl": 0.05307,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.536,
+          19.226,
+          1.673,
+          -4.772,
+          2.374,
+          2.696,
+          2.705
+        ]
+      },
+      {
+        "update": 88,
+        "pg_loss": 0.0013,
+        "v_loss": 0.0902,
+        "entropy": 1.0558,
+        "approx_kl": 0.00164,
+        "behavior_prior_kl": 0.0462,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.586,
+          19.204,
+          1.639,
+          -4.877,
+          2.393,
+          2.62,
+          2.384
+        ]
+      },
+      {
+        "update": 132,
+        "pg_loss": 0.002,
+        "v_loss": 0.0869,
+        "entropy": 1.0469,
+        "approx_kl": 0.00198,
+        "behavior_prior_kl": 0.04077,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.351,
+          18.848,
+          1.729,
+          -4.749,
+          2.297,
+          2.545,
+          2.464
+        ]
+      },
+      {
+        "update": 176,
+        "pg_loss": 0.0005,
+        "v_loss": 0.0844,
+        "entropy": 1.0448,
+        "approx_kl": 0.00034,
+        "behavior_prior_kl": 0.03797,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.442,
+          18.796,
+          1.651,
+          -4.866,
+          2.235,
+          2.557,
+          2.478
         ]
       },
       {
         "update": 220,
         "pg_loss": -0.0001,
-        "v_loss": 0.0755,
-        "entropy": 0.875,
-        "approx_kl": 0.00068,
+        "v_loss": 0.0891,
+        "entropy": 1.0362,
+        "approx_kl": 0.00089,
+        "behavior_prior_kl": 0.03845,
+        "behavior_prior_coef": 0.5,
         "mean_agent_returns": [
-          7.393,
-          15.552,
-          3.529,
-          -3.789,
-          0.133,
-          3.523,
-          6.355
+          7.576,
+          19.059,
+          1.618,
+          -4.904,
+          2.377,
+          2.591,
+          2.466
         ]
       }
-    ]
+    ],
+    "population_index": 6,
+    "archetype_idx": 1,
+    "replicate": 1
+  },
+  {
+    "seed": 204318,
+    "archetype": "precautionary_safety",
+    "archetype_weights": [
+      0.65,
+      1.75,
+      0.7,
+      0.8,
+      1.45
+    ],
+    "final_entropy": 1.0513,
+    "final_approx_kl": 0.00068,
+    "final_behavior_prior_kl": 0.03366,
+    "nashconv_guard": {
+      "method": "approximate_ippo_best_response_stability",
+      "discount_gamma": 0.96,
+      "nashconv_total": 5.424,
+      "mean_exploitability": 0.7749,
+      "mean_std_normalized_exploitability": 1.007,
+      "normalized_exploitability_pct": 27.8,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
+      "br_updates_per_agent": 80,
+      "exploitability_by_agent": {
+        "us_closed_labs": 0.3124,
+        "hyperscaler_finance": 4.3885,
+        "open_disruptors": 0.1714,
+        "china_state_stack": 0.2519,
+        "us_regulators": 0.0227,
+        "middle_powers": 0.0235,
+        "safety_defenders": 0.2536
+      },
+      "std_normalized_exploitability_by_agent": {
+        "us_closed_labs": 0.618,
+        "hyperscaler_finance": 5.142,
+        "open_disruptors": 0.459,
+        "china_state_stack": 0.505,
+        "us_regulators": 0.026,
+        "middle_powers": 0.046,
+        "safety_defenders": 0.252
+      },
+      "baseline_returns": {
+        "us_closed_labs": 3.561,
+        "hyperscaler_finance": 3.231,
+        "open_disruptors": 1.516,
+        "china_state_stack": -1.927,
+        "us_regulators": -1.358,
+        "middle_powers": 1.849,
+        "safety_defenders": 6.073
+      },
+      "best_response_returns": {
+        "us_closed_labs": 3.873,
+        "hyperscaler_finance": 7.62,
+        "open_disruptors": 1.687,
+        "china_state_stack": -1.675,
+        "us_regulators": -1.335,
+        "middle_powers": 1.872,
+        "safety_defenders": 6.326
+      }
+    },
+    "action_mix": {
+      "us_closed_labs": [
+        0.237,
+        0.382,
+        0.272,
+        0.108
+      ],
+      "hyperscaler_finance": [
+        0.603,
+        0.212,
+        0.108,
+        0.077
+      ],
+      "open_disruptors": [
+        0.415,
+        0.315,
+        0.092,
+        0.179
+      ],
+      "china_state_stack": [
+        0.741,
+        0.194,
+        0.062,
+        0.004
+      ],
+      "us_regulators": [
+        0.129,
+        0.432,
+        0.1,
+        0.339
+      ],
+      "middle_powers": [
+        0.424,
+        0.222,
+        0.157,
+        0.197
+      ],
+      "safety_defenders": [
+        0.346,
+        0.147,
+        0.175,
+        0.332
+      ]
+    },
+    "training_curve": [
+      {
+        "update": 1,
+        "pg_loss": 0.0054,
+        "v_loss": 0.8749,
+        "entropy": 1.3743,
+        "approx_kl": 0.01179,
+        "behavior_prior_kl": 0.71706,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          8.291,
+          14.484,
+          3.6,
+          -4.19,
+          -2.438,
+          4.288,
+          11.93
+        ]
+      },
+      {
+        "update": 44,
+        "pg_loss": 0.0029,
+        "v_loss": 0.1096,
+        "entropy": 1.084,
+        "approx_kl": 0.00258,
+        "behavior_prior_kl": 0.04991,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.895,
+          8.315,
+          3.654,
+          -3.735,
+          -3.378,
+          4.565,
+          12.954
+        ]
+      },
+      {
+        "update": 88,
+        "pg_loss": 0.0016,
+        "v_loss": 0.1086,
+        "entropy": 1.0658,
+        "approx_kl": 0.0021,
+        "behavior_prior_kl": 0.04025,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.821,
+          8.051,
+          3.564,
+          -3.754,
+          -3.486,
+          4.529,
+          13.018
+        ]
+      },
+      {
+        "update": 132,
+        "pg_loss": 0.0011,
+        "v_loss": 0.106,
+        "entropy": 1.0607,
+        "approx_kl": 0.00151,
+        "behavior_prior_kl": 0.03708,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.796,
+          8.087,
+          3.599,
+          -3.722,
+          -3.488,
+          4.46,
+          12.826
+        ]
+      },
+      {
+        "update": 176,
+        "pg_loss": 0.0008,
+        "v_loss": 0.1064,
+        "entropy": 1.0558,
+        "approx_kl": 0.00078,
+        "behavior_prior_kl": 0.03461,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.719,
+          7.912,
+          3.591,
+          -3.74,
+          -3.536,
+          4.447,
+          12.916
+        ]
+      },
+      {
+        "update": 220,
+        "pg_loss": -0.0004,
+        "v_loss": 0.1075,
+        "entropy": 1.0513,
+        "approx_kl": 0.00068,
+        "behavior_prior_kl": 0.03366,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.722,
+          7.921,
+          3.61,
+          -3.774,
+          -3.525,
+          4.413,
+          12.703
+        ]
+      }
+    ],
+    "population_index": 7,
+    "archetype_idx": 2,
+    "replicate": 1
+  },
+  {
+    "seed": 204419,
+    "archetype": "geopolitical_hardline",
+    "archetype_weights": [
+      1.3,
+      0.85,
+      1.1,
+      1.7,
+      1.1
+    ],
+    "final_entropy": 1.0429,
+    "final_approx_kl": 0.00079,
+    "final_behavior_prior_kl": 0.03789,
+    "nashconv_guard": {
+      "method": "approximate_ippo_best_response_stability",
+      "discount_gamma": 0.96,
+      "nashconv_total": 5.0233,
+      "mean_exploitability": 0.7176,
+      "mean_std_normalized_exploitability": 0.998,
+      "normalized_exploitability_pct": 27.38,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
+      "br_updates_per_agent": 80,
+      "exploitability_by_agent": {
+        "us_closed_labs": 0.7098,
+        "hyperscaler_finance": 3.3819,
+        "open_disruptors": 0.3441,
+        "china_state_stack": 0.33,
+        "us_regulators": 0.0418,
+        "middle_powers": 0.0295,
+        "safety_defenders": 0.1863
+      },
+      "std_normalized_exploitability_by_agent": {
+        "us_closed_labs": 1.265,
+        "hyperscaler_finance": 3.7,
+        "open_disruptors": 1.224,
+        "china_state_stack": 0.476,
+        "us_regulators": 0.054,
+        "middle_powers": 0.062,
+        "safety_defenders": 0.204
+      },
+      "baseline_returns": {
+        "us_closed_labs": 3.965,
+        "hyperscaler_finance": 5.773,
+        "open_disruptors": 0.74,
+        "china_state_stack": -3.51,
+        "us_regulators": 0.89,
+        "middle_powers": 1.015,
+        "safety_defenders": 2.455
+      },
+      "best_response_returns": {
+        "us_closed_labs": 4.675,
+        "hyperscaler_finance": 9.155,
+        "open_disruptors": 1.084,
+        "china_state_stack": -3.18,
+        "us_regulators": 0.931,
+        "middle_powers": 1.044,
+        "safety_defenders": 2.641
+      }
+    },
+    "action_mix": {
+      "us_closed_labs": [
+        0.279,
+        0.379,
+        0.237,
+        0.105
+      ],
+      "hyperscaler_finance": [
+        0.578,
+        0.253,
+        0.114,
+        0.054
+      ],
+      "open_disruptors": [
+        0.462,
+        0.289,
+        0.084,
+        0.164
+      ],
+      "china_state_stack": [
+        0.75,
+        0.184,
+        0.062,
+        0.004
+      ],
+      "us_regulators": [
+        0.126,
+        0.428,
+        0.106,
+        0.341
+      ],
+      "middle_powers": [
+        0.427,
+        0.217,
+        0.156,
+        0.199
+      ],
+      "safety_defenders": [
+        0.339,
+        0.133,
+        0.184,
+        0.344
+      ]
+    },
+    "training_curve": [
+      {
+        "update": 1,
+        "pg_loss": 0.0041,
+        "v_loss": 0.9576,
+        "entropy": 1.3754,
+        "approx_kl": 0.01107,
+        "behavior_prior_kl": 0.73775,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          9.324,
+          18.909,
+          1.616,
+          -7.372,
+          2.394,
+          2.396,
+          4.805
+        ]
+      },
+      {
+        "update": 44,
+        "pg_loss": 0.0013,
+        "v_loss": 0.098,
+        "entropy": 1.0708,
+        "approx_kl": 0.00164,
+        "behavior_prior_kl": 0.04964,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.37,
+          13.079,
+          2.045,
+          -6.557,
+          1.051,
+          2.701,
+          5.187
+        ]
+      },
+      {
+        "update": 88,
+        "pg_loss": 0.0019,
+        "v_loss": 0.0903,
+        "entropy": 1.0579,
+        "approx_kl": 0.00236,
+        "behavior_prior_kl": 0.04775,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.522,
+          13.586,
+          2.087,
+          -6.578,
+          1.204,
+          2.788,
+          5.093
+        ]
+      },
+      {
+        "update": 132,
+        "pg_loss": 0.001,
+        "v_loss": 0.0905,
+        "entropy": 1.0528,
+        "approx_kl": 0.00134,
+        "behavior_prior_kl": 0.04029,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.446,
+          13.211,
+          2.047,
+          -6.615,
+          1.135,
+          2.645,
+          5.027
+        ]
+      },
+      {
+        "update": 176,
+        "pg_loss": 0.0001,
+        "v_loss": 0.0852,
+        "entropy": 1.0442,
+        "approx_kl": 0.00185,
+        "behavior_prior_kl": 0.03755,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.288,
+          12.993,
+          2.091,
+          -6.415,
+          0.943,
+          2.715,
+          5.218
+        ]
+      },
+      {
+        "update": 220,
+        "pg_loss": 0.0015,
+        "v_loss": 0.0929,
+        "entropy": 1.0429,
+        "approx_kl": 0.00079,
+        "behavior_prior_kl": 0.03789,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.324,
+          13.052,
+          2.102,
+          -6.522,
+          1.063,
+          2.648,
+          4.922
+        ]
+      }
+    ],
+    "population_index": 8,
+    "archetype_idx": 3,
+    "replicate": 1
+  },
+  {
+    "seed": 204520,
+    "archetype": "frugal_roi_disciplined",
+    "archetype_weights": [
+      0.8,
+      1.1,
+      0.45,
+      0.85,
+      1.25
+    ],
+    "final_entropy": 1.0432,
+    "final_approx_kl": 0.00037,
+    "final_behavior_prior_kl": 0.03692,
+    "nashconv_guard": {
+      "method": "approximate_ippo_best_response_stability",
+      "discount_gamma": 0.96,
+      "nashconv_total": 6.222,
+      "mean_exploitability": 0.8889,
+      "mean_std_normalized_exploitability": 1.157,
+      "normalized_exploitability_pct": 46.17,
+      "gate_status": "WARN_HIGH_EXPLOITABILITY",
+      "br_updates_per_agent": 80,
+      "exploitability_by_agent": {
+        "us_closed_labs": 0.4078,
+        "hyperscaler_finance": 5.0479,
+        "open_disruptors": 0.2125,
+        "china_state_stack": 0.2607,
+        "us_regulators": 0.059,
+        "middle_powers": 0.0297,
+        "safety_defenders": 0.2043
+      },
+      "std_normalized_exploitability_by_agent": {
+        "us_closed_labs": 0.863,
+        "hyperscaler_finance": 5.667,
+        "open_disruptors": 0.699,
+        "china_state_stack": 0.512,
+        "us_regulators": 0.081,
+        "middle_powers": 0.059,
+        "safety_defenders": 0.221
+      },
+      "baseline_returns": {
+        "us_closed_labs": 3.224,
+        "hyperscaler_finance": 1.638,
+        "open_disruptors": 1.407,
+        "china_state_stack": -2.045,
+        "us_regulators": -0.627,
+        "middle_powers": 1.169,
+        "safety_defenders": 3.365
+      },
+      "best_response_returns": {
+        "us_closed_labs": 3.632,
+        "hyperscaler_finance": 6.686,
+        "open_disruptors": 1.619,
+        "china_state_stack": -1.784,
+        "us_regulators": -0.568,
+        "middle_powers": 1.199,
+        "safety_defenders": 3.569
+      }
+    },
+    "action_mix": {
+      "us_closed_labs": [
+        0.263,
+        0.378,
+        0.246,
+        0.113
+      ],
+      "hyperscaler_finance": [
+        0.617,
+        0.196,
+        0.105,
+        0.081
+      ],
+      "open_disruptors": [
+        0.435,
+        0.299,
+        0.094,
+        0.172
+      ],
+      "china_state_stack": [
+        0.743,
+        0.188,
+        0.065,
+        0.004
+      ],
+      "us_regulators": [
+        0.146,
+        0.445,
+        0.105,
+        0.304
+      ],
+      "middle_powers": [
+        0.42,
+        0.217,
+        0.158,
+        0.205
+      ],
+      "safety_defenders": [
+        0.341,
+        0.137,
+        0.18,
+        0.342
+      ]
+    },
+    "training_curve": [
+      {
+        "update": 1,
+        "pg_loss": 0.006,
+        "v_loss": 0.4339,
+        "entropy": 1.3744,
+        "approx_kl": 0.01189,
+        "behavior_prior_kl": 0.727,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          7.661,
+          11.789,
+          3.29,
+          -4.359,
+          -0.825,
+          2.86,
+          6.784
+        ]
+      },
+      {
+        "update": 44,
+        "pg_loss": 0.0019,
+        "v_loss": 0.088,
+        "entropy": 1.0763,
+        "approx_kl": 0.00257,
+        "behavior_prior_kl": 0.05175,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.35,
+          5.361,
+          3.413,
+          -4.032,
+          -1.676,
+          3.186,
+          7.269
+        ]
+      },
+      {
+        "update": 88,
+        "pg_loss": 0.0013,
+        "v_loss": 0.084,
+        "entropy": 1.0637,
+        "approx_kl": 0.00188,
+        "behavior_prior_kl": 0.04451,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.22,
+          5.268,
+          3.439,
+          -3.946,
+          -1.724,
+          3.164,
+          7.302
+        ]
+      },
+      {
+        "update": 132,
+        "pg_loss": 0.0002,
+        "v_loss": 0.0846,
+        "entropy": 1.0534,
+        "approx_kl": 0.0013,
+        "behavior_prior_kl": 0.03897,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.056,
+          4.892,
+          3.422,
+          -3.979,
+          -1.934,
+          2.999,
+          7.249
+        ]
+      },
+      {
+        "update": 176,
+        "pg_loss": 0.0011,
+        "v_loss": 0.0831,
+        "entropy": 1.0477,
+        "approx_kl": 0.00067,
+        "behavior_prior_kl": 0.03776,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          6.091,
+          5.009,
+          3.472,
+          -3.897,
+          -1.785,
+          3.118,
+          7.227
+        ]
+      },
+      {
+        "update": 220,
+        "pg_loss": 0.0004,
+        "v_loss": 0.0828,
+        "entropy": 1.0432,
+        "approx_kl": 0.00037,
+        "behavior_prior_kl": 0.03692,
+        "behavior_prior_coef": 0.5,
+        "mean_agent_returns": [
+          5.968,
+          4.913,
+          3.476,
+          -3.889,
+          -1.911,
+          3.024,
+          7.206
+        ]
+      }
+    ],
+    "population_index": 9,
+    "archetype_idx": 4,
+    "replicate": 1
   }
 ]

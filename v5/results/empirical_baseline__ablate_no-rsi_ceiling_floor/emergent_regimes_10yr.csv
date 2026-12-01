@@ -1,0 +1,10 @@
+rank,cluster_id,manifold_type,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured,broad_agi_activated
+1,G_5,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Bipolar US–China Parity",15.25,9996,3.529,1473.185,402.799,0.402,0.146,0.244,0.226,0.0,0.0
+2,G_3,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Broad Deployed AGI Transition + K-Shaped Labor Polarization",13.41,8789,4.427,1825.97,428.52,0.365,0.131,0.258,0.354,0.0,0.742
+3,G_6,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Unregulated Racing Regime",13.06,8558,3.598,1302.629,346.548,0.689,0.178,0.229,0.324,1.0,0.0
+4,G_1,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Populist Backlash & Regulatory Drag",12.39,8121,4.001,1554.671,396.17,0.397,0.161,0.252,0.284,0.0,0.0
+5,G_2,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Low-Friction Enterprise Diffusion + Unregulated Racing Regime",11.61,7610,3.597,1604.984,427.987,0.393,0.152,0.25,0.302,0.0,0.0
+6,G_9,continuous_bulk,"BTM Gas/SMR Grid Unlock + Low-Friction Enterprise Diffusion",10.91,7153,3.774,1758.125,432.988,0.372,0.106,0.251,0.279,0.0,0.0
+7,G_4,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech) + Open-Weight Commoditization",10.59,6937,3.202,1348.401,406.177,0.416,0.139,0.238,0.206,0.0,0.0
+8,G_7,discrete_attractor,"Broad Deployed AGI Transition + Eroded Alignment Margin + Closed-Weight Oligopoly Moat",6.52,4274,5.533,2121.218,432.587,0.345,0.114,0.272,0.533,0.0,1.0
+9,G_8,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Broad Deployed AGI Transition",6.25,4098,4.842,1640.432,346.45,0.662,0.159,0.241,0.501,0.988,0.622

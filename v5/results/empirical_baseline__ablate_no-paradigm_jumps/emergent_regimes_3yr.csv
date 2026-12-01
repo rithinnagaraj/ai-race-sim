@@ -1,0 +1,10 @@
+rank,cluster_id,manifold_type,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured,broad_agi_activated
+1,G_9,continuous_bulk,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + K-Shaped Labor Polarization",17.3,11337,2.996,714.204,199.437,0.11,0.012,0.177,0.727,0.0,0.0
+2,G_5,continuous_bulk,"Unregulated Racing Regime",15.68,10279,2.721,644.66,196.62,0.126,0.021,0.176,0.646,0.0,0.0
+3,G_3,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech) + Broadly Absorbed Labor Transition",14.52,9518,2.52,522.282,188.343,0.348,0.12,0.171,0.643,0.0,0.0
+4,G_7,continuous_bulk,"US Frontier Lead",14.48,9488,2.872,664.968,198.062,0.155,0.033,0.176,0.77,0.0,0.0
+5,G_4,continuous_bulk,"Multilateral Compute Governance + Populist Backlash & Regulatory Drag",14.02,9191,2.791,633.472,192.789,0.233,0.071,0.175,0.659,0.0,0.0
+6,G_8,continuous_bulk,"Bipolar US–China Parity + Open-Weight Commoditization",13.45,8815,2.547,608.33,194.187,0.122,0.022,0.175,0.59,0.0,0.0
+7,G_1,continuous_bulk,"High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead",4.41,2892,3.311,783.747,201.876,0.107,0.01,0.179,0.854,0.0,0.0
+8,G_2,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck",3.68,2409,2.772,536.077,179.696,0.39,0.312,0.174,0.664,1.0,0.0
+9,G_6,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck",2.45,1607,2.646,402.58,157.544,0.793,0.781,0.168,0.679,1.0,0.0

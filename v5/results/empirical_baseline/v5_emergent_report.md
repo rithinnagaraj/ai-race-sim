@@ -1,20 +1,21 @@
-# AI Race `v5.3` GPU Sweep — Prior-Conditioned Scenario & Policy Report
-**Preset:** `full` | **Worldview:** `empirical_baseline` | **Backend:** `gpu` | **Wall Time:** `665.39s`
+# AI Race `v5.6` GPU Sweep — Prior-Conditioned Scenario & Policy Report
+**Preset:** `full` | **Worldview:** `empirical_baseline` | **Backend:** `gpu` | **Wall Time:** `919.93s`
 
 > **Epistemic Scope Disclosure:** Six historical parameters are fitted via quarterly SMC against `v5/data/historical_2022_2026.csv`; the remaining eight long-horizon parameters (`paradigm_ceiling`, `rlvr_to_rd_generalization`, `taiwan_base_hazard`, etc.) are **unfitted external priors**. Accordingly, 10-year RSI, Broad AGI, and Catastrophe rates are **prior-conditioned scenario projections** (with `+/-15%` cutoff sensitivity bands reported below), Stage 1B is an **in-model parameter sensitivity check** (not untouched out-of-sample), Stage 2 checks **approximate IPPO best-response stability** (not guaranteed Nash equilibrium), and Stage 3B is a **2-Stage Paired-CRN Strategic Fork Tree** (not Monte Carlo Tree Search).
 
 ---
 
 ## Stage 1A: Quarterly Time-Series Bayesian Calibration (Multi-Chain SMC)
-- **Particles:** 4096 (4 chains) | **Max Split-R_hat:** `1.0012` | **PPC 90% CI:** `9/10` | **Shrunk Historical Params (<0.85):** `3/6`
+- **Particles:** 4096 (4 chains) | **Max Split-R_hat:** `1.005` | **PPC 90% CI:** `9/10` | **Shrunk Historical Params (<0.85):** `3/7`
 | Parameter | Group | Prior Mean | Post Mean | Eff WV Mean | Std Shrink | KL (nats) | Split-Rhat | 90% CI |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `algo_efficiency_rate` | smc_calibrated | 2.15 | **2.1755** | 2.1755 | 0.663 | 0.1331 | 1.001 | [1.7553, 2.6274] |
-| `enterprise_overhead_mult` | smc_calibrated | 2.75 | **2.5564** | 2.5564 | 0.891 | 0.0743 | 1.0002 | [1.7753, 3.392] |
-| `grid_fab_lead_friction` | smc_calibrated | 1.05 | **1.0657** | 1.0657 | 0.449 | 0.404 | 1.0 | [0.9139, 1.2304] |
-| `price_erosion_elasticity` | smc_calibrated | 0.38 | **0.3948** | 0.3948 | 0.875 | 0.0213 | 1.0 | [0.181, 0.6207] |
-| `china_indigenization_rate` | smc_calibrated | 1.02 | **1.0284** | 1.0284 | 0.925 | 0.0064 | 1.0012 | [0.6398, 1.4136] |
-| `labor_displacement_elasticity` | smc_calibrated | 1.05 | **1.0527** | 1.0527 | 0.75 | 0.0691 | 1.0011 | [0.6714, 1.4608] |
+| `algo_efficiency_rate` | smc_calibrated | 2.15 | **2.1803** | 2.1803 | 0.684 | 0.1163 | 1.0004 | [1.7474, 2.6466] |
+| `enterprise_overhead_mult` | smc_calibrated | 2.75 | **2.5108** | 2.5108 | 0.865 | 0.1138 | 1.005 | [1.7763, 3.3381] |
+| `grid_fab_lead_friction` | smc_calibrated | 1.05 | **1.0672** | 1.0672 | 0.448 | 0.4066 | 1.0019 | [0.9108, 1.2303] |
+| `price_erosion_elasticity` | smc_calibrated | 0.38 | **0.3934** | 0.3934 | 0.868 | 0.0222 | 1.0018 | [0.1778, 0.614] |
+| `china_indigenization_rate` | smc_calibrated | 1.02 | **1.0215** | 1.0215 | 0.939 | 0.0038 | 1.0 | [0.6375, 1.4206] |
+| `labor_displacement_elasticity` | smc_calibrated | 1.05 | **1.0382** | 1.0382 | 0.762 | 0.0626 | 1.0032 | [0.6557, 1.4591] |
+| `capex_saturation_level` | smc_calibrated | 1400.0 | **1364.4437** | 1364.4437 | 0.855 | 0.0254 | 1.0038 | [805.7354, 2047.2169] |
 | `rlvr_to_rd_generalization` | external_worldview:empirical_baseline | 0.48 | **0.4935** | 0.4935 | 1.0 | 0.0 | — | [0.2165, 0.7872] |
 | `paradigm_ceiling` | external_worldview:empirical_baseline | 5.4 | **5.6622** | 5.6622 | 1.0 | 0.0 | — | [3.3301, 8.3259] |
 | `paradigm_jump_hazard` | external_worldview:empirical_baseline | 0.045 | **0.0536** | 0.0536 | 1.0 | 0.0 | — | [0.0116, 0.1062] |
@@ -25,195 +26,221 @@
 | `safety_defense_scaling` | external_worldview:empirical_baseline | 0.96 | **0.9695** | 0.9695 | 1.0 | 0.0 | — | [0.5985, 1.349] |
 
 ## Stage 1B: In-Model Parameter Sensitivity Check (Train 2022–2024 → Score 2025–2026)
-- **90% Coverage:** `89.1%` | **Mean CRPS Skill vs OLS Drift:** `+0.005` | **Series Beating OLS:** `5/8`
+- **90% Coverage:** `82.8%` | **Mean CRPS Skill vs OLS Drift:** `-0.068` | **Series Beating OLS:** `5/8`
 | Series | Q4 2026 Actual | Holdout Median | Holdout 90% CI | Cov | CRPS Skill |
 |---|---:|---:|---:|---:|---:|
-| `capex_annual` | 800.0 | 876.316 | [753.184, 966.612] | 88% | +0.635 |
-| `gw_energized` | 105.0 | 106.677 | [89.913, 131.165] | 100% | -0.946 |
-| `ai_revenue_annual` | 245.0 | 214.76 | [158.108, 286.588] | 50% | +0.204 |
-| `log_token_price` | 0.0 | 0.01 | [-0.199, 0.222] | 100% | +0.065 |
-| `us_code_math` | 2.35 | 2.496 | [1.964, 3.056] | 100% | -1.087 |
-| `hbm_adequacy` | 0.76 | 0.757 | [0.715, 0.801] | 100% | -0.139 |
-| `us_open_gap` | 0.4 | 0.353 | [0.243, 0.493] | 75% | +0.793 |
-| `displacement_rate` | 0.035 | 0.037 | [0.02, 0.062] | 100% | +0.514 |
+| `capex_annual` | 948.9 | 932.709 | [781.473, 1093.459] | 38% | +0.522 |
+| `gw_energized` | 105.0 | 106.59 | [90.615, 130.415] | 100% | -0.898 |
+| `ai_revenue_annual` | 245.0 | 215.358 | [157.981, 285.897] | 50% | +0.222 |
+| `log_token_price` | 0.0 | 0.008 | [-0.199, 0.221] | 100% | +0.066 |
+| `us_code_math` | 2.35 | 2.483 | [1.954, 3.039] | 100% | -1.095 |
+| `hbm_adequacy` | 0.76 | 0.745 | [0.699, 0.793] | 100% | -0.660 |
+| `us_open_gap` | 0.4 | 0.349 | [0.239, 0.491] | 75% | +0.790 |
+| `displacement_rate` | 0.035 | 0.037 | [0.02, 0.062] | 100% | +0.510 |
 
 ---
 
 ## Stage 2: 7-Agent IPPO Self-Play & Approximate Best-Response Stability Check
-- Seed `203611` (`empirical_balanced`): entropy=`0.866`, KL=`0.00076`, BR-Gain=`0.1893` (`0.051σ` shift-invariant / `0.9%` norm, gate=`PASS`)
-- Seed `203712` (`hubristic_fomo_race`): entropy=`0.8353`, KL=`0.00058`, BR-Gain=`0.1652` (`0.047σ` shift-invariant / `0.73%` norm, gate=`PASS`)
-- Seed `203813` (`precautionary_safety`): entropy=`0.9439`, KL=`0.00083`, BR-Gain=`0.2342` (`0.058σ` shift-invariant / `0.97%` norm, gate=`PASS`)
-- Seed `203914` (`geopolitical_hardline`): entropy=`0.8288`, KL=`0.00058`, BR-Gain=`0.1488` (`0.039σ` shift-invariant / `0.65%` norm, gate=`PASS`)
-- Seed `204015` (`frugal_roi_disciplined`): entropy=`0.875`, KL=`0.00068`, BR-Gain=`0.1734` (`0.05σ` shift-invariant / `0.91%` norm, gate=`PASS`)
-- **Stage 1→2 Policy Continuity Diagnostic (MARL rolled on 2022–2026):** `4/7` Q4 2026 targets inside MARL 90% band (capex P50=`$92.218B`, rev P50=`$84.036B`, GW P50=`97.226`)
+- Seed `203611` (`empirical_balanced`): entropy=`1.0441`, KL=`0.00077`, BR-Gain=`5.0702` (`1.004σ` shift-invariant / `30.27%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `203712` (`hubristic_fomo_race`): entropy=`1.0402`, KL=`0.0009`, BR-Gain=`4.115` (`0.868σ` shift-invariant / `21.44%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `203813` (`precautionary_safety`): entropy=`1.0494`, KL=`0.00053`, BR-Gain=`5.4332` (`1.004σ` shift-invariant / `27.89%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `203914` (`geopolitical_hardline`): entropy=`1.0418`, KL=`0.00051`, BR-Gain=`4.9759` (`0.984σ` shift-invariant / `27.25%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `204015` (`frugal_roi_disciplined`): entropy=`1.0442`, KL=`0.00076`, BR-Gain=`6.1564` (`1.136σ` shift-invariant / `45.4%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `204116` (`empirical_balanced`): entropy=`1.0464`, KL=`0.00051`, BR-Gain=`4.9702` (`0.992σ` shift-invariant / `29.51%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `204217` (`hubristic_fomo_race`): entropy=`1.0362`, KL=`0.00089`, BR-Gain=`4.1253` (`0.867σ` shift-invariant / `21.45%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `204318` (`precautionary_safety`): entropy=`1.0513`, KL=`0.00068`, BR-Gain=`5.424` (`1.007σ` shift-invariant / `27.8%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `204419` (`geopolitical_hardline`): entropy=`1.0429`, KL=`0.00079`, BR-Gain=`5.0233` (`0.998σ` shift-invariant / `27.38%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- Seed `204520` (`frugal_roi_disciplined`): entropy=`1.0432`, KL=`0.00037`, BR-Gain=`6.222` (`1.157σ` shift-invariant / `46.17%` norm, gate=`WARN_HIGH_EXPLOITABILITY`)
+- **Stage 1→2 Policy Continuity Diagnostic (MARL rolled on 2022–2026):** `7/7` Q4 2026 targets inside MARL 90% band (capex P50=`$814.005B`, rev P50=`$215.807B`, GW P50=`104.138`)
+- **Continuity gate:** `CONSISTENT` (needs >= 6/7 targets in band and |log(median/target)| <= 0.35 for capex & revenue; observed log-ratios: `{'q16_capex': -0.153, 'q16_rev': -0.127, 'q16_gw': -0.008}`). If INCONSISTENT, forecasts reflect agent behaviour that does not reproduce 2023-2026.
 
 ---
 
 ## 3-Year Horizon (Q4 2026 → Q4 2029)
-- **Rollouts (20k Micro-Coupled):** 65,536 | **RSI:** 0.01% (±15% cutoff band: `[0.0, 0.06, 2.27]%`) | **Cognitive AGI:** 0.0% | **Broad AGI Deployed:** 0.0% (±15% band: `[0.0, 0.0, 0.0]%`, Lag Gap: 0.0%) | **Taiwan Rupture:** 6.2%
-- **Energized GW (P10/P50/P90):** `[165.8, 186.9, 209.8]` (Spread: `44.0 GW`) | **K-Gini (P10/P50/P90):** `[0.168, 0.175, 0.183]` | **Rollover Cliff Ever Active:** `5.3%` | **Catastrophic Direct:** `0.003%`
+- **Rollouts (20k Micro-Coupled):** 65,536 | **RSI:** 0.02% (±15% cutoff band: `[0.0, 0.06, 1.95]%`) | **Cognitive AGI:** 0.0% | **Broad AGI Deployed:** 0.0% (±15% band: `[0.0, 0.0, 0.0]%`, Lag Gap: 0.0%) | **Taiwan Rupture:** 6.13%
+- **Energized GW (P10/P50/P90):** `[167.5, 193.8, 220.2]` (Spread: `52.7 GW`) | **K-Gini (P10/P50/P90):** `[0.167, 0.175, 0.183]` | **Rollover Cliff Ever Active:** `37.08%` | **Catastrophic Direct:** `0.002%`
 
-### BIC-GMM Regime Discovery (K=9, BIC=883023.6 | Discrete Attractors: 6.2% vs Continuous Bulk: 93.8%)
+### BIC-GMM Regime Discovery (K=9, BIC=928643.5 | Discrete Attractors: 6.13% vs Continuous Bulk: 93.87%)
 | Rank | Manifold | Emergent Descriptor | Prob (%) | AI R&D | Rev ($B) | GW | Max DD% | Def% | K-Gini | US-CN Gap |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `continuous_bulk` | **Continuous Baseline Manifold (Grinding Oligopoly)** (`G_3`) | **16.53%** | 2.779 | $549.933B | 186.751 | 43.5% | 0.1% | 0.175 | 0.658 |
-| 2 | `continuous_bulk` | **Unregulated Racing Regime** (`G_5`) | **14.25%** | 2.909 | $576.386B | 188.25 | 41.5% | 0.1% | 0.175 | 0.657 |
-| 3 | `continuous_bulk` | **US Frontier Lead** (`G_9`) | **14.08%** | 2.996 | $595.898B | 189.073 | 40.4% | 0.1% | 0.176 | 0.736 |
-| 4 | `continuous_bulk` | **High-ROI Post-Normalization Expansion** (`G_7`) | **14.00%** | 3.108 | $617.575B | 189.72 | 38.3% | 0.1% | 0.176 | 0.706 |
-| 5 | `continuous_bulk` | **Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization** (`G_2`) | **12.66%** | 2.575 | $501.506B | 184.755 | 47.4% | 0.4% | 0.174 | 0.553 |
-| 6 | `continuous_bulk` | **Bipolar US–China Parity + Open-Weight Commoditization** (`G_8`) | **9.65%** | 2.806 | $557.593B | 185.951 | 44.8% | 0.2% | 0.175 | 0.557 |
-| 7 | `continuous_bulk` | **High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead** (`G_1`) | **9.62%** | 3.251 | $649.219B | 191.222 | 35.8% | 0.1% | 0.177 | 0.779 |
-| 8 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Unregulated Racing Regime** (`G_6`) | **6.20%** | 2.875 | $479.135B | 177.723 | 50.7% | 22.9% | 0.173 | 0.658 |
-| 9 | `continuous_bulk` | **High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead** (`G_4`) | **3.00%** | 3.52 | $701.89B | 193.87 | 32.8% | 0.0% | 0.177 | 0.83 |
+| 1 | `continuous_bulk` | **Continuous Baseline Manifold (Grinding Oligopoly)** (`G_7`) | **16.52%** | 2.907 | $680.315B | 198.147 | 13.7% | 2.4% | 0.176 | 0.735 |
+| 2 | `continuous_bulk` | **Continuous Baseline Manifold (Grinding Oligopoly)** (`G_5`) | **15.89%** | 2.751 | $651.979B | 197.132 | 12.7% | 2.2% | 0.176 | 0.674 |
+| 3 | `continuous_bulk` | **Bipolar US–China Parity + Open-Weight Commoditization** (`G_8`) | **15.34%** | 2.562 | $607.948B | 193.944 | 12.8% | 2.5% | 0.175 | 0.593 |
+| 4 | `continuous_bulk` | **Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech) + Broadly Absorbed Labor Transition** (`G_3`) | **14.36%** | 2.544 | $526.463B | 188.623 | 35.2% | 12.1% | 0.171 | 0.657 |
+| 5 | `continuous_bulk` | **Multilateral Compute Governance + Populist Backlash & Regulatory Drag** (`G_4`) | **14.34%** | 2.807 | $642.575B | 192.981 | 22.8% | 6.8% | 0.175 | 0.675 |
+| 6 | `continuous_bulk` | **High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead** (`G_9`) | **14.32%** | 3.079 | $734.394B | 199.726 | 11.0% | 1.2% | 0.178 | 0.783 |
+| 7 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck** (`G_2`) | **3.69%** | 2.789 | $539.914B | 179.687 | 38.8% | 31.2% | 0.174 | 0.673 |
+| 8 | `continuous_bulk` | **High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead** (`G_1`) | **3.11%** | 3.401 | $809.263B | 202.647 | 10.6% | 1.0% | 0.179 | 0.883 |
+| 9 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck** (`G_6`) | **2.44%** | 2.664 | $406.048B | 157.577 | 79.3% | 78.0% | 0.168 | 0.687 |
 
 ### PRIM & CART Actionable Scenario Boxes (Absolute Structural Definitions)
-- **`capex_bust_or_credit_cliff`** (base=57.47%): When No single narrow parameter box isolates this regime -> regime density 57.5% (1.00x lift, 100.0% coverage)
-- **`taiwan_silicon_stagflation`** (base=5.99%): When taiwan_base_hazard >= 0.017 -> regime density 6.9% (1.14x lift, 75.5% coverage)
-- **`al5_rsi_breakout`** (base=0.01%): Regime too rare or universal for non-trivial PRIM box
+- **`capex_bust_or_credit_cliff`** (base=16.19%): When credit_crunch_sensitivity >= 0.912 -> regime density 18.1% (1.12x lift, 80.1% coverage)
+- **`taiwan_silicon_stagflation`** (base=5.93%): When taiwan_base_hazard >= 0.017 -> regime density 6.8% (1.14x lift, 75.5% coverage)
+- **`al5_rsi_breakout`** (base=0.01%): When No single narrow parameter box isolates this regime -> regime density 0.0% (1.00x lift, 100.0% coverage)
 - **`broad_agi_deployed`** (base=0.0%): Regime too rare or universal for non-trivial PRIM box
-- **`normal_tech_plateau`** (base=33.99%): When algo_efficiency_rate <= 2.437 AND rlvr_to_rd_generalization <= 0.397 -> regime density 66.6% (1.96x lift, 51.8% coverage)
+- **`normal_tech_plateau`** (base=48.45%): When rlvr_to_rd_generalization <= 0.497 -> regime density 64.5% (1.33x lift, 68.4% coverage)
 
 ### Matched-Control `do()` Policy Counterfactuals (Seed-Clustered 90% CIs & Placebo Flag)
 | Intervention | US-CN Gap ATE [90% CI] | Taiwan ATE | RSI ATE | Alignment ATE | Catastrophe ATE | Revenue ($B) ATE |
 |---|---:|---:|---:|---:|---:|---:|
-| **do(Strict Export Controls)** | +0.004 [-0.002, +0.013] | +0.05% | +0.00% | -0.003 (noise) | +0.00% (noise) | $-1.3B |
-| **do(Allied Fab & Grid Subsidy)** | +0.001 [-0.011, +0.012] | -0.05% | +0.02% | -0.000 (noise) | +0.00% (noise) | $+5.7B |
-| **do(Compute Licensing Cap)** | -0.131 [-0.144, -0.117] | +0.00% | +0.00% | +0.013 | +0.00% (noise) | $-43.6B |
-| **do(Mandatory Safety Eval Gate)** | -0.069 [-0.083, -0.056] | -0.20% | +0.00% | +0.124 | +0.00% (noise) | $-14.8B |
+| **do(Strict Export Controls)** | +0.019 [+0.017, +0.023] | +0.17% | +0.00% | +0.001 (noise) | +0.00% (noise) | $-0.2B |
+| **do(Allied Fab & Grid Subsidy)** | +0.008 [+0.004, +0.011] | +0.00% | +0.00% | -0.001 (noise) | +0.00% (noise) | $+7.0B |
+| **do(Compute Licensing Cap)** | -0.161 [-0.165, -0.158] | +0.00% | -0.02% | +0.021 | +0.00% (noise) | $-46.9B |
+| **do(Mandatory Safety Eval Gate)** | -0.073 [-0.076, -0.070] | +0.02% | +0.00% | +0.166 | +0.00% (noise) | $-7.7B |
 
 ### Worldview-Invariance Summary (Exact External-Prior Defensive-Mixture IS, Fixed Policies)
 - **ESS Ratio by Worldview:** `empirical_baseline`=71.18%, `scaling_maximalist`=20.55%, `normal_tech_skeptic`=12.25%, `fast_takeoff`=12.97%, `geopolitical_decoupling`=16.68%
-- **Worldview-Invariant (rel spread <= 0.25):** `mean_ai_revenue_usd_b`, `mean_us_china_gap`, `mean_gw_energized`, `broad_agi_pct`, `capex_drawdown_35_pct`, `mean_alignment`, `mean_k_gini`
-- **Prior-Sensitive (rel spread > 0.25):** `mean_us_ai_rd`, `rsi_activated_pct`, `taiwan_ruptured_pct`
+- **Worldview-Invariant (rel spread <= 0.25):** `mean_ai_revenue_usd_b`, `mean_us_ai_rd`, `mean_us_china_gap`, `mean_gw_energized`, `broad_agi_pct`, `mean_alignment`, `mean_k_gini`
+- **Prior-Sensitive (rel spread > 0.25):** `rsi_activated_pct`, `taiwan_ruptured_pct`, `capex_drawdown_35_pct`
 
-### Au & Beck Rare-Event Tails (Exact Log-Normal 95% CIs)
+### Au & Beck Rare-Event Tails (Log-Normal 95% CIs)
 | Tail Event | Prob (%) | 95% CI (%) | Levels |
 |---|---:|---:|---:|
-| `catastrophic_alignment_or_bio` | **0.025%** | [0.020, 0.032] | 5 |
+| `catastrophic_alignment_or_bio` | **0.000%** | [0.000, 0.000] | 5 |
 | `unipolar_asi_escape` | **0.000%** | [0.000, 0.000] | 5 |
-| `systemic_credit_collapse` | **0.301%** | [0.248, 0.366] | 4 |
-| `taiwan_kinetic_rupture` | **6.685%** | [5.974, 7.480] | 2 |
+| `systemic_credit_collapse` | **7.860%** | [7.153, 8.637] | 2 |
+| `taiwan_kinetic_rupture` | **6.415%** | [5.723, 7.191] | 2 |
+
+**Subset simulation vs direct Monte Carlo cross-check** (direct = main sweep, which includes micro-contagion coupling; subset simulation does not):
+
+| Event | Subset sim (%) | Direct MC (%) [95% CI] | z | Status |
+|---|---:|---:|---:|---|
+| `catastrophic_alignment_or_bio` | 0.000 | 0.002 [0.000, 0.005] | -1.14 | AGREE |
+| `taiwan_kinetic_rupture` | 6.415 | 6.130 [5.946, 6.314] | 0.74 | AGREE |
 
 ### Sobol Global Sensitivity (Total Effect S_T with Bootstrap 95% CIs & Parameter Variance Share)
-- **us_ai_rd** (mean=2.927, std=0.2698, param_var_share=78.6%): `rlvr_to_rd_generalization` (S_T=0.7363 [0.6566, 0.8217]), `algo_efficiency_rate` (S_T=0.1862 [0.159, 0.2145]), `paradigm_ceiling` (S_T=0.0851 [0.0656, 0.1068])
-- **ai_revenue_usd_b** (mean=575.4004, std=53.461, param_var_share=61.0%): `enterprise_overhead_mult` (S_T=0.3944 [0.3476, 0.4493]), `algo_efficiency_rate` (S_T=0.34 [0.2954, 0.3902]), `price_erosion_elasticity` (S_T=0.1732 [0.1502, 0.1984])
-- **us_china_gap** (mean=0.6719, std=0.0691, param_var_share=27.6%): `paradigm_ceiling` (S_T=0.3914 [0.3207, 0.4608]), `algo_efficiency_rate` (S_T=0.2364 [0.2024, 0.2744]), `rlvr_to_rd_generalization` (S_T=0.0699 [0.0595, 0.0812])
-- **gw_energized** (mean=187.4839, std=9.0912, param_var_share=29.4%): `grid_fab_lead_friction` (S_T=0.7968 [0.7238, 0.8701]), `enterprise_overhead_mult` (S_T=0.001 [0.0008, 0.0012]), `taiwan_base_hazard` (S_T=0.001 [0.0007, 0.0012])
-- **max_capex_drawdown** (mean=0.4207, std=0.0309, param_var_share=7.1%): `enterprise_overhead_mult` (S_T=0.0826 [0.0708, 0.0963]), `algo_efficiency_rate` (S_T=0.0555 [0.0471, 0.0654]), `price_erosion_elasticity` (S_T=0.0179 [0.0148, 0.0216])
-- **alignment_assurance** (mean=0.8195, std=0.051, param_var_share=43.7%): `safety_defense_scaling` (S_T=0.8048 [0.7195, 0.9011]), `algo_efficiency_rate` (S_T=0.0158 [0.0133, 0.0187]), `paradigm_ceiling` (S_T=0.009 [0.007, 0.0113])
-- **taiwan_rupture_prob** (mean=0.0634, std=0.0637, param_var_share=6.8%): `taiwan_base_hazard` (S_T=0.1991 [0.1528, 0.25]), `safety_defense_scaling` (S_T=0.0019 [0.0, 0.005]), `enterprise_overhead_mult` (S_T=0.0009 [0.0, 0.003])
+- **us_ai_rd** (mean=2.7918, std=0.2543, param_var_share=36.4%): `rlvr_to_rd_generalization` (S_T=0.6913 [0.6192, 0.7744]), `algo_efficiency_rate` (S_T=0.1579 [0.1364, 0.1833]), `paradigm_ceiling` (S_T=0.0779 [0.0589, 0.0988])
+- **ai_revenue_usd_b** (mean=640.2129, std=56.429, param_var_share=30.2%): `enterprise_overhead_mult` (S_T=0.4913 [0.439, 0.5563]), `algo_efficiency_rate` (S_T=0.3019 [0.2618, 0.3467]), `price_erosion_elasticity` (S_T=0.0637 [0.0545, 0.0739])
+- **us_china_gap** (mean=0.6932, std=0.0718, param_var_share=21.1%): `paradigm_ceiling` (S_T=0.3623 [0.2883, 0.438]), `algo_efficiency_rate` (S_T=0.2467 [0.2138, 0.2857]), `enterprise_overhead_mult` (S_T=0.1002 [0.0859, 0.1168])
+- **gw_energized** (mean=194.5033, std=9.9637, param_var_share=24.4%): `grid_fab_lead_friction` (S_T=0.7195 [0.6386, 0.809]), `credit_crunch_sensitivity` (S_T=0.0084 [0.0071, 0.0097]), `taiwan_base_hazard` (S_T=0.0031 [0.0023, 0.0042])
+- **max_capex_drawdown** (mean=0.1852, std=0.047, param_var_share=9.5%): `credit_crunch_sensitivity` (S_T=0.2377 [0.2032, 0.2739]), `capex_saturation_level` (S_T=0.1211 [0.103, 0.1432]), `enterprise_overhead_mult` (S_T=0.0742 [0.061, 0.0896])
+- **alignment_assurance** (mean=0.7759, std=0.0502, param_var_share=58.8%): `safety_defense_scaling` (S_T=0.9251 [0.8414, 1.0]), `algo_efficiency_rate` (S_T=0.0247 [0.0213, 0.0292]), `paradigm_ceiling` (S_T=0.0104 [0.0079, 0.013])
+- **taiwan_rupture_prob** (mean=0.0633, std=0.0626, param_var_share=6.6%): `taiwan_base_hazard` (S_T=0.2047 [0.1602, 0.2549]), `safety_defense_scaling` (S_T=0.0019 [0.0, 0.0051]), `labor_displacement_elasticity` (S_T=0.001 [0.0, 0.0031])
 - **broad_agi_prob** (mean=0.0, std=0.0, param_var_share=0.0%): N/A (near-zero variance)
 
 ---
 
 ## 5-Year Horizon (Q4 2026 → Q4 2031)
-- **Rollouts (20k Micro-Coupled):** 65,536 | **RSI:** 3.25% (±15% cutoff band: `[0.64, 4.5, 25.82]%`) | **Cognitive AGI:** 2.86% | **Broad AGI Deployed:** 0.02% (±15% band: `[0.0, 0.02, 4.25]%`, Lag Gap: 2.84%) | **Taiwan Rupture:** 10.46%
-- **Energized GW (P10/P50/P90):** `[209.7, 242.2, 276.8]` (Spread: `67.1 GW`) | **K-Gini (P10/P50/P90):** `[0.189, 0.202, 0.215]` | **Rollover Cliff Ever Active:** `5.35%` | **Catastrophic Direct:** `0.015%`
+- **Rollouts (20k Micro-Coupled):** 65,536 | **RSI:** 1.55% (±15% cutoff band: `[0.28, 2.04, 15.48]%`) | **Cognitive AGI:** 0.74% | **Broad AGI Deployed:** 0.02% (±15% band: `[0.0, 0.02, 2.74]%`, Lag Gap: 0.72%) | **Taiwan Rupture:** 10.25%
+- **Energized GW (P10/P50/P90):** `[214.7, 254.9, 295.6]` (Spread: `80.9 GW`) | **K-Gini (P10/P50/P90):** `[0.185, 0.2, 0.215]` | **Rollover Cliff Ever Active:** `74.91%` | **Catastrophic Direct:** `0.017%`
 
-### BIC-GMM Regime Discovery (K=9, BIC=911517.2 | Discrete Attractors: 13.45% vs Continuous Bulk: 86.55%)
+### BIC-GMM Regime Discovery (K=8, BIC=997816.9 | Discrete Attractors: 13.85% vs Continuous Bulk: 86.15%)
 | Rank | Manifold | Emergent Descriptor | Prob (%) | AI R&D | Rev ($B) | GW | Max DD% | Def% | K-Gini | US-CN Gap |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `continuous_bulk` | **High-ROI Post-Normalization Expansion** (`G_5`) | **19.23%** | 3.618 | $1008.465B | 244.533 | 40.4% | 0.0% | 0.204 | 0.587 |
-| 2 | `continuous_bulk` | **Bipolar US–China Parity** (`G_1`) | **17.25%** | 3.18 | $870.075B | 243.174 | 44.1% | 0.1% | 0.201 | 0.5 |
-| 3 | `continuous_bulk` | **Continuous Baseline Manifold (Grinding Oligopoly)** (`G_9`) | **13.94%** | 3.422 | $966.943B | 249.042 | 36.4% | 0.0% | 0.203 | 0.548 |
-| 4 | `continuous_bulk` | **Continuous Baseline Manifold (Grinding Oligopoly)** (`G_7`) | **12.71%** | 3.36 | $914.586B | 238.205 | 48.1% | 0.1% | 0.203 | 0.55 |
-| 5 | `continuous_bulk` | **Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization** (`G_8`) | **11.73%** | 2.93 | $775.407B | 241.112 | 46.9% | 0.1% | 0.2 | 0.426 |
-| 6 | `continuous_bulk` | **High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead** (`G_3`) | **11.68%** | 3.87 | $1091.552B | 248.345 | 35.6% | 0.0% | 0.206 | 0.638 |
-| 7 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Broadly Absorbed Labor Transition** (`G_2`) | **6.70%** | 3.182 | $720.561B | 230.14 | 50.0% | 16.2% | 0.195 | 0.508 |
-| 8 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Accelerated Frontier Scaling** (`G_4`) | **3.77%** | 3.776 | $875.571B | 233.487 | 43.6% | 15.0% | 0.197 | 0.622 |
-| 9 | `discrete_attractor` | **High-ROI Post-Normalization Expansion + AL5 RSI / Frontier Breakout + Closed-Weight Oligopoly Moat** (`G_6`) | **2.98%** | 4.852 | $1165.231B | 248.259 | 35.9% | 0.0% | 0.208 | 0.751 |
+| 1 | `continuous_bulk` | **High-ROI Post-Normalization Expansion + Accelerated Frontier Scaling + US Frontier Lead** (`G_5`) | **19.58%** | 3.533 | $1146.182B | 263.88 | 18.7% | 2.4% | 0.205 | 0.63 |
+| 2 | `continuous_bulk` | **Continuous Baseline Manifold (Grinding Oligopoly)** (`G_7`) | **19.09%** | 3.257 | $1049.175B | 261.686 | 20.7% | 2.4% | 0.202 | 0.577 |
+| 3 | `continuous_bulk` | **Continuous Baseline Manifold (Grinding Oligopoly)** (`G_8`) | **17.77%** | 3.06 | $975.538B | 259.08 | 23.4% | 2.7% | 0.198 | 0.528 |
+| 4 | `continuous_bulk` | **Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization** (`G_6`) | **16.06%** | 2.82 | $877.866B | 252.74 | 26.9% | 6.1% | 0.196 | 0.445 |
+| 5 | `continuous_bulk` | **Debt-Rollover Cliff & Credit Contagion + Populist Backlash & Regulatory Drag + Multilateral Compute Governance** (`G_3`) | **13.65%** | 3.239 | $1011.782B | 250.221 | 31.1% | 15.4% | 0.203 | 0.521 |
+| 6 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Unregulated Racing Regime** (`G_4`) | **5.88%** | 3.231 | $843.547B | 237.842 | 49.1% | 30.2% | 0.198 | 0.558 |
+| 7 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Transformer/Interconnect Grid Bottleneck** (`G_1`) | **4.37%** | 3.107 | $588.94B | 207.542 | 84.5% | 62.1% | 0.182 | 0.542 |
+| 8 | `discrete_attractor` | **Accelerated Frontier Scaling + US Frontier Lead + Closed-Weight Oligopoly Moat** (`G_2`) | **3.60%** | 4.245 | $1263.322B | 265.184 | 20.1% | 6.2% | 0.209 | 0.743 |
 
 ### PRIM & CART Actionable Scenario Boxes (Absolute Structural Definitions)
-- **`capex_bust_or_credit_cliff`** (base=58.14%): When No single narrow parameter box isolates this regime -> regime density 58.1% (1.00x lift, 100.0% coverage)
-- **`taiwan_silicon_stagflation`** (base=10.5%): When taiwan_base_hazard >= 0.017 -> regime density 12.3% (1.18x lift, 77.5% coverage)
-- **`al5_rsi_breakout`** (base=3.22%): When algo_efficiency_rate >= 2.060 AND rlvr_to_rd_generalization >= 0.685 AND paradigm_ceiling >= 4.520 -> regime density 27.5% (8.55x lift, 59.8% coverage)
-- **`broad_agi_deployed`** (base=0.01%): Regime too rare or universal for non-trivial PRIM box
-- **`normal_tech_plateau`** (base=30.54%): When algo_efficiency_rate <= 2.388 AND rlvr_to_rd_generalization <= 0.339 -> regime density 75.3% (2.47x lift, 39.5% coverage)
+- **`capex_bust_or_credit_cliff`** (base=44.2%): When No single narrow parameter box isolates this regime -> regime density 44.2% (1.00x lift, 100.0% coverage)
+- **`taiwan_silicon_stagflation`** (base=10.3%): When taiwan_base_hazard >= 0.017 -> regime density 12.1% (1.17x lift, 77.4% coverage)
+- **`al5_rsi_breakout`** (base=1.51%): When algo_efficiency_rate >= 2.170 AND rlvr_to_rd_generalization >= 0.641 AND paradigm_ceiling >= 4.764 -> regime density 12.6% (8.33x lift, 58.7% coverage)
+- **`broad_agi_deployed`** (base=0.04%): When No single narrow parameter box isolates this regime -> regime density 0.0% (1.00x lift, 100.0% coverage)
+- **`normal_tech_plateau`** (base=47.13%): When algo_efficiency_rate <= 2.593 AND rlvr_to_rd_generalization <= 0.460 -> regime density 70.7% (1.50x lift, 60.3% coverage)
 
 ### Matched-Control `do()` Policy Counterfactuals (Seed-Clustered 90% CIs & Placebo Flag)
 | Intervention | US-CN Gap ATE [90% CI] | Taiwan ATE | RSI ATE | Alignment ATE | Catastrophe ATE | Revenue ($B) ATE |
 |---|---:|---:|---:|---:|---:|---:|
-| **do(Strict Export Controls)** | +0.009 [+0.003, +0.015] | +0.17% | +0.59% | -0.002 | +0.02% | $-5.7B |
-| **do(Allied Fab & Grid Subsidy)** | -0.002 [-0.007, +0.003] | +0.05% | -0.22% | +0.002 (noise) | -0.02% | $+2.1B |
-| **do(Compute Licensing Cap)** | -0.087 [-0.098, -0.075] | +0.02% | -3.30% | +0.015 | -0.02% | $-110.5B |
-| **do(Mandatory Safety Eval Gate)** | -0.068 [-0.075, -0.061] | +0.12% | -0.88% | +0.077 | -0.02% | $-26.1B |
+| **do(Strict Export Controls)** | +0.015 [+0.013, +0.017] | +0.22% | +0.00% | -0.000 (noise) | +0.00% (noise) | $-0.7B |
+| **do(Allied Fab & Grid Subsidy)** | +0.007 [+0.004, +0.009] | -0.02% | +0.17% | -0.000 (noise) | +0.00% (noise) | $+11.9B |
+| **do(Compute Licensing Cap)** | -0.127 [-0.129, -0.125] | -0.17% | -1.51% | +0.025 | +0.00% (noise) | $-108.2B |
+| **do(Mandatory Safety Eval Gate)** | -0.069 [-0.071, -0.066] | -0.20% | -0.85% | +0.091 | +0.00% (noise) | $-19.8B |
 
 ### Worldview-Invariance Summary (Exact External-Prior Defensive-Mixture IS, Fixed Policies)
 - **ESS Ratio by Worldview:** `empirical_baseline`=71.72%, `scaling_maximalist`=21.18%, `normal_tech_skeptic`=12.05%, `fast_takeoff`=13.39%, `geopolitical_decoupling`=17.14%
-- **Worldview-Invariant (rel spread <= 0.25):** `mean_ai_revenue_usd_b`, `mean_gw_energized`, `capex_drawdown_35_pct`, `mean_alignment`, `mean_k_gini`
-- **Prior-Sensitive (rel spread > 0.25):** `mean_us_ai_rd`, `mean_us_china_gap`, `rsi_activated_pct`, `broad_agi_pct`, `taiwan_ruptured_pct`
+- **Worldview-Invariant (rel spread <= 0.25):** `mean_ai_revenue_usd_b`, `mean_gw_energized`, `mean_alignment`, `mean_k_gini`
+- **Prior-Sensitive (rel spread > 0.25):** `mean_us_ai_rd`, `mean_us_china_gap`, `rsi_activated_pct`, `broad_agi_pct`, `taiwan_ruptured_pct`, `capex_drawdown_35_pct`
 
-### Au & Beck Rare-Event Tails (Exact Log-Normal 95% CIs)
+### Au & Beck Rare-Event Tails (Log-Normal 95% CIs)
 | Tail Event | Prob (%) | 95% CI (%) | Levels |
 |---|---:|---:|---:|
-| `catastrophic_alignment_or_bio` | **0.005%** | [0.004, 0.008] | 5 |
+| `catastrophic_alignment_or_bio` | **0.066%** | [0.053, 0.082] | 5 |
 | `unipolar_asi_escape` | **0.000%** | [0.000, 0.000] | 5 |
-| `systemic_credit_collapse` | **0.291%** | [0.239, 0.354] | 4 |
-| `taiwan_kinetic_rupture` | **10.280%** | [9.398, 11.245] | 2 |
+| `systemic_credit_collapse` | **11.885%** | [10.994, 12.848] | 2 |
+| `taiwan_kinetic_rupture` | **10.150%** | [9.275, 11.107] | 2 |
+
+**Subset simulation vs direct Monte Carlo cross-check** (direct = main sweep, which includes micro-contagion coupling; subset simulation does not):
+
+| Event | Subset sim (%) | Direct MC (%) [95% CI] | z | Status |
+|---|---:|---:|---:|---|
+| `catastrophic_alignment_or_bio` | 0.066 | 0.017 [0.007, 0.027] | 5.48 | DISAGREE |
+| `taiwan_kinetic_rupture` | 10.150 | 10.250 [10.018, 10.482] | -0.21 | AGREE |
 
 ### Sobol Global Sensitivity (Total Effect S_T with Bootstrap 95% CIs & Parameter Variance Share)
-- **us_ai_rd** (mean=3.4407, std=0.4164, param_var_share=83.6%): `rlvr_to_rd_generalization` (S_T=0.6865 [0.6133, 0.765]), `algo_efficiency_rate` (S_T=0.2047 [0.1741, 0.2427]), `paradigm_ceiling` (S_T=0.1621 [0.1302, 0.1954])
-- **ai_revenue_usd_b** (mean=930.4045, std=119.1495, param_var_share=66.6%): `algo_efficiency_rate` (S_T=0.3709 [0.3211, 0.4265]), `enterprise_overhead_mult` (S_T=0.2424 [0.2134, 0.2787]), `paradigm_ceiling` (S_T=0.1591 [0.1305, 0.1898])
-- **us_china_gap** (mean=0.5479, std=0.0772, param_var_share=42.0%): `paradigm_ceiling` (S_T=0.5431 [0.4543, 0.6314]), `algo_efficiency_rate` (S_T=0.1645 [0.1315, 0.2058]), `enterprise_overhead_mult` (S_T=0.1199 [0.0992, 0.1419])
-- **gw_energized** (mean=243.2753, std=14.6045, param_var_share=32.3%): `grid_fab_lead_friction` (S_T=0.7993 [0.726, 0.8756]), `taiwan_base_hazard` (S_T=0.0014 [0.0011, 0.0018]), `labor_displacement_elasticity` (S_T=0.0013 [0.0011, 0.0016])
-- **max_capex_drawdown** (mean=0.4223, std=0.0312, param_var_share=7.5%): `enterprise_overhead_mult` (S_T=0.0951 [0.0819, 0.1096]), `algo_efficiency_rate` (S_T=0.068 [0.0554, 0.0813]), `price_erosion_elasticity` (S_T=0.0201 [0.0167, 0.0241])
-- **alignment_assurance** (mean=0.8805, std=0.0552, param_var_share=43.3%): `safety_defense_scaling` (S_T=0.884 [0.801, 0.9734]), `algo_efficiency_rate` (S_T=0.0256 [0.0189, 0.0337]), `paradigm_ceiling` (S_T=0.0187 [0.0145, 0.0234])
-- **taiwan_rupture_prob** (mean=0.1081, std=0.0813, param_var_share=6.9%): `taiwan_base_hazard` (S_T=0.3228 [0.2503, 0.399]), `espionage_leak_rate` (S_T=0.0023 [0.0006, 0.005]), `labor_displacement_elasticity` (S_T=0.0017 [0.0, 0.0039])
-- **broad_agi_prob** (mean=0.0001, std=0.002, param_var_share=6.2%): N/A (near-zero variance)
+- **us_ai_rd** (mean=3.2295, std=0.3812, param_var_share=54.1%): `rlvr_to_rd_generalization` (S_T=0.6088 [0.5412, 0.6853]), `algo_efficiency_rate` (S_T=0.1701 [0.1441, 0.1964]), `paradigm_ceiling` (S_T=0.0969 [0.0761, 0.1218])
+- **ai_revenue_usd_b** (mean=1007.5721, std=106.4798, param_var_share=41.6%): `algo_efficiency_rate` (S_T=0.3122 [0.2713, 0.355]), `enterprise_overhead_mult` (S_T=0.2807 [0.249, 0.32]), `paradigm_ceiling` (S_T=0.13 [0.1041, 0.1601])
+- **us_china_gap** (mean=0.5551, std=0.0815, param_var_share=30.8%): `paradigm_ceiling` (S_T=0.3358 [0.2751, 0.4008]), `enterprise_overhead_mult` (S_T=0.2392 [0.2048, 0.2777]), `algo_efficiency_rate` (S_T=0.1305 [0.1061, 0.156])
+- **gw_energized** (mean=256.2246, std=16.394, param_var_share=28.6%): `grid_fab_lead_friction` (S_T=0.7902 [0.7075, 0.8762]), `credit_crunch_sensitivity` (S_T=0.0173 [0.0149, 0.02]), `taiwan_base_hazard` (S_T=0.0039 [0.0031, 0.0049])
+- **max_capex_drawdown** (mean=0.2589, std=0.0521, param_var_share=9.7%): `capex_saturation_level` (S_T=0.2666 [0.2278, 0.3119]), `credit_crunch_sensitivity` (S_T=0.1887 [0.1603, 0.2219]), `taiwan_base_hazard` (S_T=0.0711 [0.056, 0.0881])
+- **alignment_assurance** (mean=0.8709, std=0.0631, param_var_share=55.7%): `safety_defense_scaling` (S_T=0.9498 [0.8642, 1.0]), `algo_efficiency_rate` (S_T=0.037 [0.03, 0.0446]), `paradigm_ceiling` (S_T=0.016 [0.0123, 0.0206])
+- **taiwan_rupture_prob** (mean=0.1067, std=0.0807, param_var_share=6.8%): `taiwan_base_hazard` (S_T=0.2969 [0.2427, 0.3581]), `espionage_leak_rate` (S_T=0.0012 [0.0, 0.0031]), `algo_efficiency_rate` (S_T=0.0006 [0.0, 0.0018])
+- **broad_agi_prob** (mean=0.0004, std=0.0048, param_var_share=6.2%): N/A (near-zero variance)
 
 ---
 
 ## 10-Year Horizon (Q4 2026 → Q4 2036)
-- **Rollouts (20k Micro-Coupled):** 65,536 | **RSI:** 45.41% (±15% cutoff band: `[23.68, 47.24, 78.87]%`) | **Cognitive AGI:** 67.48% | **Broad AGI Deployed:** 64.13% (±15% band: `[21.37, 64.11, 93.45]%`, Lag Gap: 3.35%) | **Taiwan Rupture:** 20.69%
-- **Energized GW (P10/P50/P90):** `[274.7, 330.3, 392.8]` (Spread: `118.1 GW`) | **K-Gini (P10/P50/P90):** `[0.256, 0.283, 0.306]` | **Rollover Cliff Ever Active:** `5.7%` | **Catastrophic Direct:** `0.49%`
+- **Rollouts (20k Micro-Coupled):** 65,536 | **RSI:** 20.69% (±15% cutoff band: `[7.97, 21.93, 54.69]%`) | **Cognitive AGI:** 26.48% | **Broad AGI Deployed:** 20.38% (±15% band: `[3.03, 20.37, 74.73]%`, Lag Gap: 6.11%) | **Taiwan Rupture:** 19.23%
+- **Energized GW (P10/P50/P90):** `[320.7, 406.1, 483.3]` (Spread: `162.6 GW`) | **K-Gini (P10/P50/P90):** `[0.22, 0.248, 0.275]` | **Rollover Cliff Ever Active:** `99.95%` | **Catastrophic Direct:** `0.327%`
 
-### BIC-GMM Regime Discovery (K=9, BIC=863174.8 | Discrete Attractors: 27.69% vs Continuous Bulk: 72.31%)
+### BIC-GMM Regime Discovery (K=9, BIC=972509.7 | Discrete Attractors: 25.84% vs Continuous Bulk: 74.16%)
 | Rank | Manifold | Emergent Descriptor | Prob (%) | AI R&D | Rev ($B) | GW | Max DD% | Def% | K-Gini | US-CN Gap |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `continuous_bulk` | **High Alignment Assurance** (`G_4`) | **15.95%** | 3.99 | $1738.317B | 329.99 | 43.9% | 0.0% | 0.282 | 0.431 |
-| 2 | `continuous_bulk` | **Broad Deployed AGI Transition + High Alignment Assurance + Open-Weight Commoditization** (`G_1`) | **15.83%** | 4.074 | $1879.768B | 340.954 | 41.0% | 0.0% | 0.284 | 0.448 |
-| 3 | `continuous_bulk` | **Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization** (`G_9`) | **14.23%** | 3.537 | $1537.186B | 329.41 | 43.8% | 0.0% | 0.274 | 0.355 |
-| 4 | `continuous_bulk` | **Broad Deployed AGI Transition + Eroded Alignment Margin** (`G_3`) | **13.89%** | 4.9 | $1944.271B | 339.188 | 41.7% | 0.0% | 0.289 | 0.496 |
-| 5 | `continuous_bulk` | **High-ROI Post-Normalization Expansion + Broad Deployed AGI Transition + Eroded Alignment Margin** (`G_8`) | **12.41%** | 5.331 | $2115.674B | 342.652 | 39.6% | 0.0% | 0.295 | 0.569 |
-| 6 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Architectural Scaling Plateau (Normal Tech) + Broadly Absorbed Labor Transition** (`G_6`) | **11.34%** | 3.827 | $1555.95B | 312.801 | 45.7% | 6.2% | 0.262 | 0.428 |
-| 7 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Broad Deployed AGI Transition + Closed-Weight Oligopoly Moat** (`G_7`) | **8.42%** | 5.362 | $1938.733B | 320.515 | 43.6% | 5.7% | 0.273 | 0.575 |
-| 8 | `discrete_attractor` | **High-ROI Post-Normalization Expansion + Broad Deployed AGI Transition + US Frontier Lead** (`G_5`) | **6.18%** | 6.534 | $2491.414B | 349.917 | 37.6% | 0.0% | 0.306 | 0.669 |
-| 9 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + AL5 RSI / Frontier Breakout** (`G_2`) | **1.74%** | 5.037 | $1484.385B | 294.312 | 52.9% | 5.8% | 0.274 | 0.495 |
+| 1 | `continuous_bulk` | **Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Bipolar US–China Parity** (`G_5`) | **15.26%** | 3.529 | $1473.212B | 402.829 | 40.2% | 14.6% | 0.244 | 0.226 |
+| 2 | `continuous_bulk` | **Debt-Rollover Cliff & Credit Contagion + Broad Deployed AGI Transition + K-Shaped Labor Polarization** (`G_3`) | **13.42%** | 4.427 | $1826.038B | 428.496 | 36.5% | 13.1% | 0.258 | 0.354 |
+| 3 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Unregulated Racing Regime** (`G_6`) | **13.06%** | 3.598 | $1302.652B | 346.531 | 68.9% | 17.8% | 0.229 | 0.324 |
+| 4 | `continuous_bulk` | **Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Populist Backlash & Regulatory Drag** (`G_1`) | **12.37%** | 4.0 | $1554.463B | 396.083 | 39.7% | 16.1% | 0.252 | 0.284 |
+| 5 | `continuous_bulk` | **Debt-Rollover Cliff & Credit Contagion + Low-Friction Enterprise Diffusion + Unregulated Racing Regime** (`G_2`) | **11.61%** | 3.597 | $1604.965B | 428.021 | 39.3% | 15.2% | 0.25 | 0.302 |
+| 6 | `continuous_bulk` | **BTM Gas/SMR Grid Unlock + Low-Friction Enterprise Diffusion** (`G_9`) | **10.92%** | 3.774 | $1758.127B | 432.974 | 37.2% | 10.6% | 0.251 | 0.279 |
+| 7 | `continuous_bulk` | **Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech) + Open-Weight Commoditization** (`G_4`) | **10.58%** | 3.202 | $1348.385B | 406.159 | 41.6% | 13.9% | 0.238 | 0.206 |
+| 8 | `discrete_attractor` | **Broad Deployed AGI Transition + Eroded Alignment Margin + Closed-Weight Oligopoly Moat** (`G_7`) | **6.53%** | 5.534 | $2120.997B | 432.629 | 34.5% | 11.4% | 0.272 | 0.533 |
+| 9 | `discrete_attractor` | **Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Broad Deployed AGI Transition** (`G_8`) | **6.25%** | 4.842 | $1640.566B | 346.486 | 66.2% | 15.9% | 0.241 | 0.501 |
 
 ### PRIM & CART Actionable Scenario Boxes (Absolute Structural Definitions)
-- **`capex_bust_or_credit_cliff`** (base=57.92%): When No single narrow parameter box isolates this regime -> regime density 57.9% (1.00x lift, 100.0% coverage)
-- **`taiwan_silicon_stagflation`** (base=20.16%): When taiwan_base_hazard >= 0.018 -> regime density 23.9% (1.18x lift, 71.8% coverage)
-- **`al5_rsi_breakout`** (base=45.84%): When algo_efficiency_rate >= 1.889 AND rlvr_to_rd_generalization >= 0.442 AND paradigm_ceiling >= 4.867 -> regime density 87.7% (1.91x lift, 64.9% coverage)
-- **`broad_agi_deployed`** (base=64.45%): When algo_efficiency_rate >= 1.896 AND paradigm_ceiling >= 4.626 -> regime density 87.4% (1.36x lift, 82.3% coverage)
-- **`normal_tech_plateau`** (base=15.89%): When rlvr_to_rd_generalization <= 0.444 AND paradigm_ceiling <= 4.273 AND paradigm_jump_hazard <= 0.087 -> regime density 74.8% (4.71x lift, 33.2% coverage)
+- **`capex_bust_or_credit_cliff`** (base=62.52%): When capex_saturation_level >= 973.543 -> regime density 66.3% (1.06x lift, 89.8% coverage)
+- **`taiwan_silicon_stagflation`** (base=18.59%): When taiwan_base_hazard >= 0.018 -> regime density 22.0% (1.18x lift, 71.8% coverage)
+- **`al5_rsi_breakout`** (base=20.81%): When algo_efficiency_rate >= 2.141 AND rlvr_to_rd_generalization >= 0.628 AND paradigm_ceiling >= 4.693 -> regime density 80.6% (3.87x lift, 32.2% coverage)
+- **`broad_agi_deployed`** (base=20.42%): When algo_efficiency_rate >= 2.368 AND rlvr_to_rd_generalization >= 0.378 AND paradigm_ceiling >= 5.169 -> regime density 62.3% (3.05x lift, 29.9% coverage)
+- **`normal_tech_plateau`** (base=38.89%): When algo_efficiency_rate <= 2.474 AND rlvr_to_rd_generalization <= 0.414 -> regime density 72.5% (1.86x lift, 53.8% coverage)
 
 ### Matched-Control `do()` Policy Counterfactuals (Seed-Clustered 90% CIs & Placebo Flag)
 | Intervention | US-CN Gap ATE [90% CI] | Taiwan ATE | RSI ATE | Alignment ATE | Catastrophe ATE | Revenue ($B) ATE |
 |---|---:|---:|---:|---:|---:|---:|
-| **do(Strict Export Controls)** | -0.001 [-0.008, +0.006] | -0.07% | -0.61% | +0.004 (noise) | +0.02% (noise) | $+8.6B |
-| **do(Allied Fab & Grid Subsidy)** | +0.001 [-0.000, +0.003] | -0.02% | -1.12% | -0.002 (noise) | +0.00% (noise) | $-1.6B |
-| **do(Compute Licensing Cap)** | -0.057 [-0.061, -0.052] | -0.10% | -24.17% | +0.045 | -0.54% | $-246.3B |
-| **do(Mandatory Safety Eval Gate)** | -0.047 [-0.058, -0.037] | +0.05% | +1.00% | +0.076 | -0.54% | $-1.2B |
+| **do(Strict Export Controls)** | +0.006 [+0.005, +0.008] | +0.22% | +0.12% | -0.000 (noise) | -0.05% (noise) | $-1.1B |
+| **do(Allied Fab & Grid Subsidy)** | +0.009 [+0.007, +0.011] | +0.05% | +0.10% | -0.001 (noise) | +0.00% (noise) | $+14.2B |
+| **do(Compute Licensing Cap)** | -0.102 [-0.105, -0.099] | -0.12% | -14.31% | +0.024 | -0.27% | $-197.6B |
+| **do(Mandatory Safety Eval Gate)** | -0.050 [-0.052, -0.048] | +0.02% | -5.42% | +0.031 | -0.27% | $-40.5B |
 
 ### Worldview-Invariance Summary (Exact External-Prior Defensive-Mixture IS, Fixed Policies)
 - **ESS Ratio by Worldview:** `empirical_baseline`=71.36%, `scaling_maximalist`=21.29%, `normal_tech_skeptic`=11.82%, `fast_takeoff`=13.41%, `geopolitical_decoupling`=17.56%
-- **Worldview-Invariant (rel spread <= 0.25):** `mean_gw_energized`, `capex_drawdown_35_pct`, `mean_k_gini`
-- **Prior-Sensitive (rel spread > 0.25):** `mean_ai_revenue_usd_b`, `mean_us_ai_rd`, `mean_us_china_gap`, `rsi_activated_pct`, `broad_agi_pct`, `taiwan_ruptured_pct`, `mean_alignment`
+- **Worldview-Invariant (rel spread <= 0.25):** `mean_ai_revenue_usd_b`, `mean_gw_energized`, `capex_drawdown_35_pct`, `mean_alignment`, `mean_k_gini`
+- **Prior-Sensitive (rel spread > 0.25):** `mean_us_ai_rd`, `mean_us_china_gap`, `rsi_activated_pct`, `broad_agi_pct`, `taiwan_ruptured_pct`
 
-### Au & Beck Rare-Event Tails (Exact Log-Normal 95% CIs)
+### Au & Beck Rare-Event Tails (Log-Normal 95% CIs)
 | Tail Event | Prob (%) | 95% CI (%) | Levels |
 |---|---:|---:|---:|
-| `catastrophic_alignment_or_bio` | **0.533%** | [0.447, 0.635] | 4 |
-| `unipolar_asi_escape` | **0.283%** | [0.236, 0.339] | 4 |
-| `systemic_credit_collapse` | **1.032%** | [0.867, 1.228] | 3 |
-| `taiwan_kinetic_rupture` | **21.050%** | [19.824, 22.352] | 1 |
+| `catastrophic_alignment_or_bio` | **0.264%** | [0.219, 0.317] | 4 |
+| `unipolar_asi_escape` | **0.024%** | [0.019, 0.030] | 5 |
+| `systemic_credit_collapse` | **35.675%** | [34.221, 37.191] | 1 |
+| `taiwan_kinetic_rupture` | **19.510%** | [18.322, 20.775] | 2 |
+
+**Subset simulation vs direct Monte Carlo cross-check** (direct = main sweep, which includes micro-contagion coupling; subset simulation does not):
+
+| Event | Subset sim (%) | Direct MC (%) [95% CI] | z | Status |
+|---|---:|---:|---:|---|
+| `catastrophic_alignment_or_bio` | 0.264 | 0.327 [0.283, 0.371] | -1.89 | AGREE |
+| `taiwan_kinetic_rupture` | 19.510 | 19.230 [18.928, 19.532] | 0.43 | AGREE |
 
 ### Sobol Global Sensitivity (Total Effect S_T with Bootstrap 95% CIs & Parameter Variance Share)
-- **us_ai_rd** (mean=4.4885, std=0.8442, param_var_share=87.0%): `rlvr_to_rd_generalization` (S_T=0.5685 [0.496, 0.6524]), `paradigm_ceiling` (S_T=0.3189 [0.2624, 0.3867]), `algo_efficiency_rate` (S_T=0.1166 [0.0956, 0.1385])
-- **ai_revenue_usd_b** (mean=1838.091, std=243.1418, param_var_share=64.5%): `paradigm_ceiling` (S_T=0.5168 [0.4259, 0.6217]), `algo_efficiency_rate` (S_T=0.2476 [0.2053, 0.2917]), `rlvr_to_rd_generalization` (S_T=0.177 [0.1434, 0.222])
-- **us_china_gap** (mean=0.4755, std=0.0986, param_var_share=48.0%): `paradigm_ceiling` (S_T=0.4954 [0.4036, 0.6028]), `rlvr_to_rd_generalization` (S_T=0.3081 [0.248, 0.3742]), `enterprise_overhead_mult` (S_T=0.0977 [0.0803, 0.1168])
-- **gw_energized** (mean=332.9972, std=25.896, param_var_share=31.8%): `grid_fab_lead_friction` (S_T=0.8079 [0.7294, 0.8838]), `enterprise_overhead_mult` (S_T=0.0239 [0.0202, 0.0282]), `algo_efficiency_rate` (S_T=0.0141 [0.0116, 0.017])
-- **max_capex_drawdown** (mean=0.4234, std=0.0318, param_var_share=7.5%): `enterprise_overhead_mult` (S_T=0.108 [0.0881, 0.1292]), `algo_efficiency_rate` (S_T=0.0773 [0.0559, 0.1091]), `safety_defense_scaling` (S_T=0.053 [0.0157, 0.1192])
-- **alignment_assurance** (mean=0.8521, std=0.0987, param_var_share=60.7%): `rlvr_to_rd_generalization` (S_T=0.4344 [0.3711, 0.5188]), `safety_defense_scaling` (S_T=0.2734 [0.2328, 0.3205]), `paradigm_ceiling` (S_T=0.2137 [0.1643, 0.268])
-- **taiwan_rupture_prob** (mean=0.2089, std=0.1197, param_var_share=8.7%): `taiwan_base_hazard` (S_T=0.3528 [0.298, 0.4126]), `safety_defense_scaling` (S_T=0.0072 [0.0048, 0.0098]), `cyber_offense_asymmetry` (S_T=0.0053 [0.0033, 0.0077])
-- **broad_agi_prob** (mean=0.6504, std=0.3649, param_var_share=58.5%): `paradigm_ceiling` (S_T=0.6155 [0.5341, 0.6977]), `algo_efficiency_rate` (S_T=0.295 [0.2408, 0.3538]), `rlvr_to_rd_generalization` (S_T=0.1191 [0.0891, 0.1492])
+- **us_ai_rd** (mean=3.9362, std=0.646, param_var_share=68.9%): `rlvr_to_rd_generalization` (S_T=0.6502 [0.562, 0.756]), `paradigm_ceiling` (S_T=0.202 [0.1585, 0.252]), `algo_efficiency_rate` (S_T=0.1558 [0.1274, 0.1901])
+- **ai_revenue_usd_b** (mean=1612.0173, std=176.7602, param_var_share=42.5%): `paradigm_ceiling` (S_T=0.4129 [0.3367, 0.5014]), `algo_efficiency_rate` (S_T=0.3048 [0.2558, 0.3635]), `rlvr_to_rd_generalization` (S_T=0.147 [0.1145, 0.1842])
+- **us_china_gap** (mean=0.3061, std=0.085, param_var_share=36.0%): `enterprise_overhead_mult` (S_T=0.3568 [0.2918, 0.4362]), `paradigm_ceiling` (S_T=0.3448 [0.2617, 0.4329]), `rlvr_to_rd_generalization` (S_T=0.2906 [0.2178, 0.3705])
+- **gw_energized** (mean=407.2733, std=35.6373, param_var_share=36.0%): `grid_fab_lead_friction` (S_T=0.816 [0.7386, 0.8895]), `credit_crunch_sensitivity` (S_T=0.0296 [0.0247, 0.0347]), `labor_displacement_elasticity` (S_T=0.0119 [0.0101, 0.014])
+- **max_capex_drawdown** (mean=0.4199, std=0.0529, param_var_share=10.8%): `capex_saturation_level` (S_T=0.4157 [0.3604, 0.4798]), `taiwan_base_hazard` (S_T=0.1254 [0.1008, 0.1524]), `credit_crunch_sensitivity` (S_T=0.0851 [0.0709, 0.1008])
+- **alignment_assurance** (mean=0.9247, std=0.053, param_var_share=32.1%): `rlvr_to_rd_generalization` (S_T=0.7078 [0.5144, 0.9795]), `algo_efficiency_rate` (S_T=0.3399 [0.232, 0.4708]), `safety_defense_scaling` (S_T=0.2832 [0.2008, 0.3858])
+- **taiwan_rupture_prob** (mean=0.1972, std=0.1124, param_var_share=8.0%): `taiwan_base_hazard` (S_T=0.4222 [0.3557, 0.5016]), `cyber_offense_asymmetry` (S_T=0.0075 [0.0037, 0.0121]), `safety_defense_scaling` (S_T=0.0057 [0.0034, 0.0084])
+- **broad_agi_prob** (mean=0.2104, std=0.2397, param_var_share=34.6%): `algo_efficiency_rate` (S_T=0.4771 [0.4019, 0.5624]), `paradigm_ceiling` (S_T=0.373 [0.2973, 0.4508]), `rlvr_to_rd_generalization` (S_T=0.2958 [0.236, 0.3533])

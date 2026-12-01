@@ -2,147 +2,159 @@
   "worldview": "empirical_baseline",
   "n_particles_total": 4096,
   "n_chains": 4,
-  "n_smc_params": 6,
+  "n_smc_params": 7,
   "n_external_params": 8,
-  "shrunk_smc_params_lt_085": "3/6",
-  "max_split_rhat": 1.0012,
-  "map_final_loss": 8.5,
+  "shrunk_smc_params_lt_085": "3/7",
+  "max_split_rhat": 1.005,
+  "map_final_loss": 11.545,
   "chain_diagnostics": [
     {
       "final_beta": 1.0,
       "beta_schedule": [
         0.0,
-        0.4457,
+        0.3306,
+        0.8103,
         1.0
       ],
       "ess_trace": [
         1024.0,
         614.4,
-        694.3
+        614.4,
+        956.1
       ],
       "mh_accept_trace": [
-        0.408,
-        0.342
+        0.355,
+        0.26,
+        0.216
       ]
     },
     {
       "final_beta": 1.0,
       "beta_schedule": [
         0.0,
-        0.452,
+        0.3297,
+        0.7878,
         1.0
       ],
       "ess_trace": [
         1024.0,
         614.4,
-        694.5
+        614.4,
+        941.2
       ],
       "mh_accept_trace": [
-        0.392,
-        0.336
+        0.369,
+        0.27,
+        0.214
       ]
     },
     {
       "final_beta": 1.0,
       "beta_schedule": [
         0.0,
-        0.4319,
+        0.324,
+        0.7689,
         1.0
       ],
       "ess_trace": [
         1024.0,
         614.4,
-        701.7
+        614.4,
+        924.7
       ],
       "mh_accept_trace": [
-        0.412,
-        0.343
+        0.373,
+        0.264,
+        0.206
       ]
     },
     {
       "final_beta": 1.0,
       "beta_schedule": [
         0.0,
-        0.4643,
+        0.3302,
+        0.8056,
         1.0
       ],
       "ess_trace": [
         1024.0,
         614.4,
-        723.9
+        614.4,
+        958.3
       ],
       "mh_accept_trace": [
-        0.417,
-        0.341
+        0.357,
+        0.253,
+        0.199
       ]
     }
   ],
   "ppc_targets_within_90pct": "9/10",
-  "ppc_negative_fcf_rate_pct": 98.4,
+  "ppc_negative_fcf_rate_pct": 99.1,
   "ppc_pre_rsi_rate_pct": 100.0,
   "posterior_summary": {
     "algo_efficiency_rate": {
       "group": "smc_calibrated",
       "prior_mean": 2.15,
       "prior_std": 0.4,
-      "map_estimate": 2.1582,
-      "post_mean": 2.1755,
-      "effective_worldview_mean": 2.1755,
-      "post_std": 0.2651,
-      "std_shrinkage_ratio": 0.663,
-      "kl_divergence_nats": 0.1331,
-      "split_rhat": 1.001,
+      "map_estimate": 2.1602,
+      "post_mean": 2.1803,
+      "effective_worldview_mean": 2.1803,
+      "post_std": 0.2737,
+      "std_shrinkage_ratio": 0.684,
+      "kl_divergence_nats": 0.1163,
+      "split_rhat": 1.0004,
       "ci90": [
-        1.7553,
-        2.6274
+        1.7474,
+        2.6466
       ]
     },
     "enterprise_overhead_mult": {
       "group": "smc_calibrated",
       "prior_mean": 2.75,
       "prior_std": 0.55,
-      "map_estimate": 2.458,
-      "post_mean": 2.5564,
-      "effective_worldview_mean": 2.5564,
-      "post_std": 0.4901,
-      "std_shrinkage_ratio": 0.891,
-      "kl_divergence_nats": 0.0743,
-      "split_rhat": 1.0002,
+      "map_estimate": 2.4496,
+      "post_mean": 2.5108,
+      "effective_worldview_mean": 2.5108,
+      "post_std": 0.4756,
+      "std_shrinkage_ratio": 0.865,
+      "kl_divergence_nats": 0.1138,
+      "split_rhat": 1.005,
       "ci90": [
-        1.7753,
-        3.392
+        1.7763,
+        3.3381
       ]
     },
     "grid_fab_lead_friction": {
       "group": "smc_calibrated",
       "prior_mean": 1.05,
       "prior_std": 0.22,
-      "map_estimate": 1.0082,
-      "post_mean": 1.0657,
-      "effective_worldview_mean": 1.0657,
-      "post_std": 0.0988,
-      "std_shrinkage_ratio": 0.449,
-      "kl_divergence_nats": 0.404,
-      "split_rhat": 1.0,
+      "map_estimate": 1.0062,
+      "post_mean": 1.0672,
+      "effective_worldview_mean": 1.0672,
+      "post_std": 0.0985,
+      "std_shrinkage_ratio": 0.448,
+      "kl_divergence_nats": 0.4066,
+      "split_rhat": 1.0019,
       "ci90": [
-        0.9139,
-        1.2304
+        0.9108,
+        1.2303
       ]
     },
     "price_erosion_elasticity": {
       "group": "smc_calibrated",
       "prior_mean": 0.38,
       "prior_std": 0.15,
-      "map_estimate": 0.3861,
-      "post_mean": 0.3948,
-      "effective_worldview_mean": 0.3948,
-      "post_std": 0.1312,
-      "std_shrinkage_ratio": 0.875,
-      "kl_divergence_nats": 0.0213,
-      "split_rhat": 1.0,
+      "map_estimate": 0.3863,
+      "post_mean": 0.3934,
+      "effective_worldview_mean": 0.3934,
+      "post_std": 0.1302,
+      "std_shrinkage_ratio": 0.868,
+      "kl_divergence_nats": 0.0222,
+      "split_rhat": 1.0018,
       "ci90": [
-        0.181,
-        0.6207
+        0.1778,
+        0.614
       ]
     },
     "china_indigenization_rate": {
@@ -150,31 +162,47 @@
       "prior_mean": 1.02,
       "prior_std": 0.25,
       "map_estimate": 1.0201,
-      "post_mean": 1.0284,
-      "effective_worldview_mean": 1.0284,
-      "post_std": 0.2312,
-      "std_shrinkage_ratio": 0.925,
-      "kl_divergence_nats": 0.0064,
-      "split_rhat": 1.0012,
+      "post_mean": 1.0215,
+      "effective_worldview_mean": 1.0215,
+      "post_std": 0.2347,
+      "std_shrinkage_ratio": 0.939,
+      "kl_divergence_nats": 0.0038,
+      "split_rhat": 1.0,
       "ci90": [
-        0.6398,
-        1.4136
+        0.6375,
+        1.4206
       ]
     },
     "labor_displacement_elasticity": {
       "group": "smc_calibrated",
       "prior_mean": 1.05,
       "prior_std": 0.32,
-      "map_estimate": 1.0453,
-      "post_mean": 1.0527,
-      "effective_worldview_mean": 1.0527,
-      "post_std": 0.2399,
-      "std_shrinkage_ratio": 0.75,
-      "kl_divergence_nats": 0.0691,
-      "split_rhat": 1.0011,
+      "map_estimate": 1.0436,
+      "post_mean": 1.0382,
+      "effective_worldview_mean": 1.0382,
+      "post_std": 0.2439,
+      "std_shrinkage_ratio": 0.762,
+      "kl_divergence_nats": 0.0626,
+      "split_rhat": 1.0032,
       "ci90": [
-        0.6714,
-        1.4608
+        0.6557,
+        1.4591
+      ]
+    },
+    "capex_saturation_level": {
+      "group": "smc_calibrated",
+      "prior_mean": 1400.0,
+      "prior_std": 450.0,
+      "map_estimate": 925.5211,
+      "post_mean": 1364.4437,
+      "effective_worldview_mean": 1364.4437,
+      "post_std": 384.558,
+      "std_shrinkage_ratio": 0.855,
+      "kl_divergence_nats": 0.0254,
+      "split_rhat": 1.0038,
+      "ci90": [
+        805.7354,
+        2047.2169
       ]
     },
     "rlvr_to_rd_generalization": {
@@ -308,102 +336,102 @@
   },
   "posterior_predictive_check": {
     "q8_capex": {
-      "empirical_target": 360.0,
-      "ppc_median": 450.34,
+      "empirical_target": 334.0,
+      "ppc_median": 464.995,
       "ppc_ci90": [
-        377.21,
-        482.484
+        383.828,
+        508.216
       ],
-      "z_score": -2.42,
-      "crps": 65.4843,
+      "z_score": -3.18,
+      "crps": 102.4261,
       "within_90pct_ppc": false
     },
     "q8_gw": {
       "empirical_target": 72.0,
-      "ppc_median": 68.249,
+      "ppc_median": 68.224,
       "ppc_ci90": [
-        64.361,
-        73.109
+        64.31,
+        73.139
       ],
-      "z_score": 1.31,
-      "crps": 2.346,
+      "z_score": 1.32,
+      "crps": 2.3966,
       "within_90pct_ppc": true
     },
     "q16_capex": {
-      "empirical_target": 800.0,
-      "ppc_median": 876.737,
+      "empirical_target": 949.0,
+      "ppc_median": 931.176,
       "ppc_ci90": [
-        756.919,
-        964.881
+        784.464,
+        1082.068
       ],
-      "z_score": -1.11,
-      "crps": 46.2979,
+      "z_score": 0.19,
+      "crps": 22.3667,
       "within_90pct_ppc": true
     },
     "q16_gw": {
       "empirical_target": 105.0,
-      "ppc_median": 104.59,
+      "ppc_median": 104.368,
       "ppc_ci90": [
-        95.372,
-        115.481
+        95.143,
+        115.963
       ],
-      "z_score": 0.01,
-      "crps": 1.4618,
+      "z_score": 0.03,
+      "crps": 1.4405,
       "within_90pct_ppc": true
     },
     "q16_shortfall": {
       "empirical_target": 13.0,
-      "ppc_median": 14.293,
+      "ppc_median": 19.832,
       "ppc_ci90": [
-        0.0,
-        26.793
+        1.232,
+        33.246
       ],
-      "z_score": -0.12,
-      "crps": 2.1269,
+      "z_score": -0.67,
+      "crps": 4.0116,
       "within_90pct_ppc": true
     },
     "q16_rev": {
       "empirical_target": 245.0,
-      "ppc_median": 216.839,
+      "ppc_median": 218.984,
       "ppc_ci90": [
-        170.411,
-        269.806
+        171.229,
+        273.521
       ],
-      "z_score": 0.88,
-      "crps": 16.8102,
+      "z_score": 0.79,
+      "crps": 15.2655,
       "within_90pct_ppc": true
     },
     "q16_code": {
       "empirical_target": 2.35,
-      "ppc_median": 2.45,
+      "ppc_median": 2.444,
       "ppc_ci90": [
         2.018,
-        2.927
+        2.932
       ],
-      "z_score": -0.39,
-      "crps": 0.08,
+      "z_score": -0.38,
+      "crps": 0.0797,
       "within_90pct_ppc": true
     },
     "q16_open_gap": {
       "empirical_target": 0.4,
-      "ppc_median": 0.352,
+      "ppc_median": 0.349,
       "ppc_ci90": [
-        0.244,
-        0.489
+        0.242,
+        0.485
       ],
-      "z_score": 0.57,
-      "crps": 0.029,
+      "z_score": 0.62,
+      "crps": 0.0309,
       "within_90pct_ppc": true
     },
     "q16_hbm": {
       "empirical_target": 0.76,
-      "ppc_median": 0.757,
+      "ppc_median": 0.746,
       "ppc_ci90": [
-        0.715,
-        0.8
+        0.701,
+        0.793
       ],
-      "z_score": 0.11,
-      "crps": 0.0062,
+      "z_score": 0.5,
+      "crps": 0.0092,
       "within_90pct_ppc": true
     },
     "q16_disp": {
@@ -413,8 +441,8 @@
         0.023,
         0.056
       ],
-      "z_score": -0.32,
-      "crps": 0.0026,
+      "z_score": -0.31,
+      "crps": 0.0025,
       "within_90pct_ppc": true
     }
   }

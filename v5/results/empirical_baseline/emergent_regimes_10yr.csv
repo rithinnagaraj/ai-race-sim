@@ -1,10 +1,10 @@
 rank,cluster_id,manifold_type,emergent_descriptor,probability_pct,rollout_count,us_ai_rd,ai_revenue_usd_b,gw_energized,max_capex_drawdown,micro_default_rate,micro_gini_labor_stress,us_vs_china_gap,taiwan_ruptured,broad_agi_activated
-1,G_4,continuous_bulk,"High Alignment Assurance",15.95,10453,3.99,1738.317,329.99,0.439,0.0,0.282,0.431,0.0,0.172
-2,G_1,continuous_bulk,"Broad Deployed AGI Transition + High Alignment Assurance + Open-Weight Commoditization",15.83,10375,4.074,1879.768,340.954,0.41,0.0,0.284,0.448,0.0,1.0
-3,G_9,continuous_bulk,"Architectural Scaling Plateau (Normal Tech) + Bipolar US–China Parity + Open-Weight Commoditization",14.23,9328,3.537,1537.186,329.41,0.438,0.0,0.274,0.355,0.0,0.0
-4,G_3,continuous_bulk,"Broad Deployed AGI Transition + Eroded Alignment Margin",13.89,9105,4.9,1944.271,339.188,0.417,0.0,0.289,0.496,0.0,1.0
-5,G_8,continuous_bulk,"High-ROI Post-Normalization Expansion + Broad Deployed AGI Transition + Eroded Alignment Margin",12.41,8131,5.331,2115.674,342.652,0.396,0.0,0.295,0.569,0.0,1.0
-6,G_6,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Architectural Scaling Plateau (Normal Tech) + Broadly Absorbed Labor Transition",11.34,7432,3.827,1555.95,312.801,0.457,0.062,0.262,0.428,1.0,0.372
-7,G_7,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Broad Deployed AGI Transition + Closed-Weight Oligopoly Moat",8.42,5516,5.362,1938.733,320.515,0.436,0.057,0.273,0.575,1.0,1.0
-8,G_5,discrete_attractor,"High-ROI Post-Normalization Expansion + Broad Deployed AGI Transition + US Frontier Lead",6.18,4053,6.534,2491.414,349.917,0.376,0.0,0.306,0.669,0.0,1.0
-9,G_2,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + AL5 RSI / Frontier Breakout",1.74,1143,5.037,1484.385,294.312,0.529,0.058,0.274,0.495,0.533,0.255
+1,G_5,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Bipolar US–China Parity",15.26,9998,3.529,1473.212,402.829,0.402,0.146,0.244,0.226,0.0,0.0
+2,G_3,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Broad Deployed AGI Transition + K-Shaped Labor Polarization",13.42,8798,4.427,1826.038,428.496,0.365,0.131,0.258,0.354,0.0,0.742
+3,G_6,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Unregulated Racing Regime",13.06,8559,3.598,1302.652,346.531,0.689,0.178,0.229,0.324,1.0,0.0
+4,G_1,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Multilateral Compute Governance + Populist Backlash & Regulatory Drag",12.37,8108,4.0,1554.463,396.083,0.397,0.161,0.252,0.284,0.0,0.0
+5,G_2,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Low-Friction Enterprise Diffusion + Unregulated Racing Regime",11.61,7608,3.597,1604.965,428.021,0.393,0.152,0.25,0.302,0.0,0.0
+6,G_9,continuous_bulk,"BTM Gas/SMR Grid Unlock + Low-Friction Enterprise Diffusion",10.92,7155,3.774,1758.127,432.974,0.372,0.106,0.251,0.279,0.0,0.0
+7,G_4,continuous_bulk,"Debt-Rollover Cliff & Credit Contagion + Architectural Scaling Plateau (Normal Tech) + Open-Weight Commoditization",10.58,6936,3.202,1348.385,406.159,0.416,0.139,0.238,0.206,0.0,0.0
+8,G_7,discrete_attractor,"Broad Deployed AGI Transition + Eroded Alignment Margin + Closed-Weight Oligopoly Moat",6.53,4277,5.534,2120.997,432.629,0.345,0.114,0.272,0.533,0.0,1.0
+9,G_8,discrete_attractor,"Taiwan Dual-Channel Silicon Rupture & Stagflation + Debt-Rollover Cliff & Credit Contagion + Broad Deployed AGI Transition",6.25,4097,4.842,1640.566,346.486,0.662,0.159,0.241,0.501,0.988,0.623
